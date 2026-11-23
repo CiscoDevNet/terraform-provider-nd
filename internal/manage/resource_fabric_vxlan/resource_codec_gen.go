@@ -1161,17 +1161,20 @@ func (v *FabricVxlanModel) SetModelData(jsonData *resource_fabric_common.NDFCFab
 		v.LeafibgpPeerTemplate = types.StringNull()
 	}
 
-	if input := any(jsonData.Management.SecurityGroupTag); input == nil {
-		v.SecurityGroupTag = types.BoolNull()
-	} else {
+	{
+		var input any = jsonData.Management.SecurityGroupTag
 
-		converted, conversionErr := AnyToBool(input)
-		if conversionErr != nil {
-			err.AddError("Invalid API response", "Unable to convert API value for Terraform attribute security_group_tag: "+conversionErr.Error())
-			return err
+		if input == nil {
+			v.SecurityGroupTag = types.BoolNull()
+		} else {
+			converted, conversionErr := AnyToBool(input)
+			if conversionErr != nil {
+				err.AddError("Invalid API response", "Unable to convert API value for Terraform attribute security_group_tag: "+conversionErr.Error())
+				return err
+			}
+			v.SecurityGroupTag = types.BoolValue(converted)
+
 		}
-		v.SecurityGroupTag = types.BoolValue(converted)
-
 	}
 
 	if jsonData.Management.SecurityGroupTagPrefix != "" {
