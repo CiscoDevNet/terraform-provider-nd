@@ -1,0 +1,2890 @@
+---
+datasource:
+  name: interface
+  generate_tf_resource: true
+  skip_equality: true
+  category: manage
+  doc_category: Interface Management
+  description: Reads interfaces from Nexus Dashboard into a flat, typed union of
+    interface attributes. Nested policy, tunnel, and operational fields are
+    prefixed by their response group.
+  attributes:
+  - model_name: fabricName
+    tf_name: fabric_name
+    description: Fabric containing the interfaces.
+    type: String
+    mandatory: true
+  - model_name: switchId
+    tf_name: switch_id
+    description: Required switch serial number or management IP address.
+    type: String
+    mandatory: true
+  - model_name: interfaceType
+    tf_name: interface_type
+    description: Required interface type to return.
+    type: String
+    mandatory: true
+    enum_values:
+    - ethernet
+    - portChannel
+    - vpc
+    - loopback
+    - svi
+    - management
+    - nve
+    - subInterface
+    - tunnel
+  - model_name: interfaceNames
+    tf_name: interface_names
+    description: Optional interface names to include; omit to return all interfaces
+      of the selected type.
+    type: List:String
+    optional: true
+  - model_name: interfaces
+    tf_name: interfaces
+    description: Interfaces keyed by interface name. The flat map contains the
+      attribute union for all supported interface types; nested fields are prefixed
+      by their response group and structured collections remain typed lists/maps.
+    type: Map
+    computed: true
+    attributes:
+    - model_name: interfaceName
+      tf_name: interface_name
+      description: >-
+        Interface name (populated from the map key) Applies to interface types: all supported
+        interface types. Not marked required by the API schema, but required by the datasource at
+        runtime to construct the map key. This is computed Terraform output, not an input.
+      type: String
+      example: Ethernet1/13
+      computed: true
+    - model_name: interfaceType
+      tf_name: interface_type
+      description: >-
+        Interface type (fixed per resource; populated by the backend) Applies to interface types:
+        all supported interface types. The API schema requires it in at least one response branch
+        for: ethernet, loopback, management, nve, portChannel, subInterface, svi, tunnel, vpc. This
+        is computed Terraform output, not an input.
+      type: String
+      example: ethernet
+      computed: true
+    - model_name: switchId
+      tf_name: switch_id
+      description: >-
+        Switch serial number or management IP address owning this interface. Mutually exclusive with
+        resource-level switch_id — set it on each interface entry or at the resource level, not
+        both. Applies to interface types: all supported interface types. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+    - model_name: mode
+      tf_name: config_mode
+      description: >-
+        Interface operational mode. Allowed values depend on the interface type (e.g.
+        access/trunk/routed/pvlan/dot1qTunnel/managed/ unmanaged for ethernet). Applies to interface
+        types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API
+        schema requires it in at least one response branch for: ethernet, loopback, management, nve,
+        portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.
+      type: String
+      ndfc_nested:
+      - configData
+      example: access
+      computed: true
+    - model_name: networkOSType
+      tf_name: config_network_os_type
+      description: >-
+        Network operating system of the switch (nx-os, ios-xe, ios-xr). Allowed values depend on the
+        interface type and mode. Applies to interface types: ethernet, loopback, management, nve,
+        portChannel, subInterface, svi, vpc. The API schema requires it in at least one response
+        branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This
+        is computed Terraform output, not an input.
+      type: String
+      ndfc_nested:
+      - configData
+      - networkOS
+      example: nx-os
+      computed: true
+    - model_name: policyType
+      tf_name: policy_type
+      description: >-
+        Built-in policy type for the (interface_type, mode, network_os_type) combination, or
+        `userDefined` to select a custom template via template_name. Applies to interface types:
+        ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema
+        requires it in at least one response branch for: ethernet, loopback, management, nve,
+        portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.
+      type: String
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: accessHost
+      computed: true
+    - model_name: templateName
+      tf_name: policy_template_name
+      description: >-
+        Name of the user-defined template. Required when policy_type is `userDefined`; must be null
+        otherwise. Applies to interface types: ethernet, loopback, management, nve, portChannel,
+        subInterface, svi, vpc. The API schema requires it in at least one response branch for:
+        ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed
+        Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: my_custom_template
+    - model_name: templateConfig
+      tf_name: policy_template_config
+      description: >-
+        Name/value pairs defined by the selected user-defined template. Only valid when policy_type
+        is `userDefined`. Applies to interface types: ethernet, loopback, management, nve,
+        portChannel, subInterface, svi, vpc. Optional in the API response. This is computed
+        Terraform output, not an input.
+      type: Map:String
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '{"ADMIN_STATE" = "true", "SPEED" = "Auto"}'
+      computed: true
+    - model_name: adminState
+      tf_name: policy_admin_state
+      description: >-
+        Administrative state. Uncheck to disable the interface. Applies to interface types:
+        ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: description
+      tf_name: policy_description
+      description: >-
+        Free-form description applied to the interface config. Applies to interface types: ethernet,
+        loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: access port for lab host
+    - model_name: mtu
+      tf_name: policy_mtu
+      description: >-
+        MTU of the interface. The wire representation is template- dependent — a JSON integer for
+        L3/ios-xe templates (e.g. 1500..9216) and a JSON string enum (`default`|`jumbo`) for nx-os
+        L2 templates. Exposed as a String; the dual-form marshal lives in resource_custom_codec.go.
+        Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: default
+    - model_name: extraConfig
+      tf_name: policy_extra_config
+      description: >-
+        Additional raw configuration appended to the interface. Applies to interface types:
+        ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: logging event port link-status
+    - model_name: accessVlan
+      tf_name: policy_access_vlan
+      description: >-
+        VLAN for this access port. Applies to interface types: ethernet, portChannel, vpc. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100
+    - model_name: allowedVlans
+      tf_name: policy_allowed_vlans
+      description: >-
+        Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000.
+        Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: none
+    - model_name: bandwidth
+      tf_name: policy_bandwidth
+      description: >-
+        Configure the bandwidth value for this interface. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1000
+    - model_name: bandwidthCapacityPercent
+      tf_name: policy_bandwidth_capacity_percent
+      description: >-
+        Percentage of bandwidth capacity for this interface. Applies to interface types: ethernet,
+        subInterface. Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 50
+    - model_name: borderRouter
+      tf_name: policy_border_router
+      description: >-
+        Indicates if the interface is a boundary of a PIM-SM domain. Applies to interface types:
+        ethernet, subInterface. Optional in the API response. This is computed Terraform output, not
+        an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: bpduFilter
+      tf_name: policy_bpdu_filter
+      description: >-
+        Configure spanning-tree bpdu filter (enable/disable/default). Applies to interface types:
+        ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: default
+    - model_name: bpduGuard
+      tf_name: policy_bpdu_guard
+      description: >-
+        Enable or disable spanning-tree bpdu guard (enable/disable/default). Applies to interface
+        types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: enable
+    - model_name: cdp
+      tf_name: policy_cdp
+      description: >-
+        Enable Cisco Discovery Protocol (CDP) on the interface. Applies to interface types:
+        ethernet, management, portChannel, vpc. Optional in the API response. This is computed
+        Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: debounceLinkupTimer
+      tf_name: policy_debounce_linkup_timer
+      description: >-
+        Debounce timer for link-up transitions (1000..10000). Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1000
+    - model_name: debounceTimer
+      tf_name: policy_debounce_timer
+      description: >-
+        Debounce timer (0..20000). Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100
+    - model_name: duplexMode
+      tf_name: policy_duplex_mode
+      description: >-
+        Port duplex mode (auto/full/half). Applies to interface types: ethernet, portChannel, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: auto
+    - model_name: errorDetectionAcl
+      tf_name: policy_error_detection_acl
+      description: >-
+        Enable error detection for access-list installation failures. Applies to interface types:
+        ethernet. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: fec
+      tf_name: policy_fec
+      description: >-
+        Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Applies to interface
+        types: ethernet. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: auto
+    - model_name: guardMode
+      tf_name: policy_guard_mode
+      description: >-
+        Spanning-tree guard mode (root/none/loop/delete). Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: root
+    - model_name: ifName
+      tf_name: policy_if_name
+      description: >-
+        Internal interface name selector used by csr_multisite_ifc_underlay. Applies to interface
+        types: ethernet. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: GigabitEthernet0
+    - model_name: inheritBandwidth
+      tf_name: policy_inherit_bandwidth
+      description: >-
+        Sub-interfaces inherit this bandwidth value. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1000
+    - model_name: ip
+      tf_name: policy_ip
+      description: >-
+        IP address of the interface. Applies to interface types: ethernet, loopback, management,
+        portChannel, subInterface, svi. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.1.1.1
+    - model_name: ipRedirects
+      tf_name: policy_ip_redirects
+      description: >-
+        Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: ethernet,
+        portChannel, subInterface, svi. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: ipv6
+      tf_name: policy_ipv6
+      description: >-
+        IPv6 address of the interface. Applies to interface types: ethernet, loopback, portChannel,
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: fd00::1
+    - model_name: ipv6Prefix
+      tf_name: policy_ipv6_prefix
+      description: >-
+        Prefix length associated with the IPv6 address (64..127). Applies to interface types:
+        ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed
+        Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 64
+    - model_name: linkType
+      tf_name: policy_link_type
+      description: >-
+        Link type for spanning tree (auto/pointToPoint/shared). Applies to interface types:
+        ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: auto
+    - model_name: mask
+      tf_name: policy_mask
+      description: >-
+        Subnet mask for the IP address (csr_multisite_ifc_underlay). Applies to interface types:
+        ethernet. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 255.255.255.252
+    - model_name: monitor
+      tf_name: policy_monitor
+      description: >-
+        Enable switchport monitoring for SPAN or ERSPAN. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: nativeVlan
+      tf_name: policy_native_vlan
+      description: >-
+        Native VLAN for the interface (1..4094). Applies to interface types: ethernet, portChannel,
+        vpc. Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1
+    - model_name: negotiateAuto
+      tf_name: policy_negotiate_auto
+      description: >-
+        Enable link auto-negotiation. Applies to interface types: ethernet, portChannel, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: netflow
+      tf_name: policy_netflow
+      description: >-
+        Enable netflow collection (requires fabric netflow enabled). Applies to interface types:
+        ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: netflowMonitor
+      tf_name: policy_netflow_monitor
+      description: >-
+        Layer 2 monitor name for netflow. Applies to interface types: ethernet, portChannel,
+        subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not
+        an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: NFMon
+    - model_name: netflowSampler
+      tf_name: policy_netflow_sampler
+      description: >-
+        Netflow sampler name (N7K only). Applies to interface types: ethernet, portChannel,
+        subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not
+        an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: NFSamp
+    - model_name: orphanPort
+      tf_name: policy_orphan_port
+      description: >-
+        Configure the interface as a VPC orphan port. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: pathCost
+      tf_name: policy_path_cost
+      description: >-
+        Spanning-tree port path cost (1..200000000). Applies to interface types: ethernet. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 2000
+    - model_name: pfc
+      tf_name: policy_pfc
+      description: >-
+        Enable priority flow control. Applies to interface types: ethernet, portChannel, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: pimDrPriority
+      tf_name: policy_pim_dr_priority
+      description: >-
+        Priority for PIM DR election (1..4294967295). Applies to interface types: ethernet,
+        portChannel, subInterface, svi. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1
+    - model_name: pimSparse
+      tf_name: policy_pim_sparse
+      description: >-
+        Enable PIM sparse mode on the interface. Applies to interface types: ethernet, portChannel,
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: portChannelId
+      tf_name: policy_port_channel_id
+      description: >-
+        Port-channel identifier the member belongs to. Applies to interface types: ethernet, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '10'
+    - model_name: portChannelMode
+      tf_name: policy_port_channel_mode
+      description: >-
+        Port-channel mode (on/active/passive/auto/desirable). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: active
+    - model_name: portTypeEdgeTrunk
+      tf_name: policy_port_type_edge_trunk
+      description: >-
+        Enables spanning-tree edge port (PortFast) behaviour. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: prefix
+      tf_name: policy_prefix
+      description: >-
+        Netmask length for the IP address. Represented as String — serialised as a JSON integer in
+        L3/ios-xe templates and as a JSON string in a subset of templates. Dual-form marshaling in
+        resource_custom_codec.go. Applies to interface types: ethernet, loopback, management,
+        portChannel, subInterface, svi. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '30'
+    - model_name: ptp
+      tf_name: policy_ptp
+      description: >-
+        Enable precision time protocol (PTP) on the interface. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: ptpProfile
+      tf_name: policy_ptp_profile
+      description: >-
+        PTP profile (ieee1588v2/smpte20592/aes672015). Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: smpte20592
+    - model_name: ptpRole
+      tf_name: policy_ptp_role
+      description: >-
+        Set PTP role to primary-only. Applies to interface types: ethernet, portChannel. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: ptpVlan
+      tf_name: policy_ptp_vlan
+      description: >-
+        VLAN for PTP traffic (1..4094). Applies to interface types: ethernet, portChannel, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100
+    - model_name: pvlanAllowedVlans
+      tf_name: policy_pvlan_allowed_vlans
+      description: >-
+        Private-VLAN allowed VLANs (none or ranges). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: none
+    - model_name: pvlanMode
+      tf_name: policy_pvlan_mode
+      description: >-
+        Private-VLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary). Applies to interface
+        types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: host
+    - model_name: pvlanNativeVlan
+      tf_name: policy_pvlan_native_vlan
+      description: >-
+        Native VLAN on a promiscuous PVLAN port (1..4094). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 1
+    - model_name: qos
+      tf_name: policy_qos
+      description: >-
+        Enable a QoS policy for this interface. Applies to interface types: ethernet, portChannel,
+        vpc. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: qosPolicy
+      tf_name: policy_qos_policy
+      description: >-
+        Custom QoS policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: QOSP
+    - model_name: queuingPolicy
+      tf_name: policy_queuing_policy
+      description: >-
+        Queuing policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: QPol
+    - model_name: routingTag
+      tf_name: policy_routing_tag
+      description: >-
+        Routing tag associated with the interface IP. Represented as String — JSON integer in some
+        templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in
+        resource_custom_codec.go. Applies to interface types: ethernet, loopback, portChannel,
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '12345'
+    - model_name: securityGroupProxy
+      tf_name: policy_security_group_proxy
+      description: >-
+        Enable host group proxy functionality. Applies to interface types: ethernet, subInterface.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: speed
+      tf_name: policy_speed
+      description: >-
+        Speed setting (auto, 10Mb..800Gb depending on template). Applies to interface types:
+        ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: auto
+    - model_name: stormControl
+      tf_name: policy_storm_control
+      description: >-
+        Configure storm control on this interface. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: stormControlAction
+      tf_name: policy_storm_control_action
+      description: >-
+        Storm-control action (shutdown/trap/default). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: default
+    - model_name: stormControlBroadcastLevel
+      tf_name: policy_storm_control_broadcast_level
+      description: >-
+        Broadcast storm-control level (percentage). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Float64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.5
+    - model_name: stormControlBroadcastLevelPps
+      tf_name: policy_storm_control_broadcast_level_pps
+      description: >-
+        Broadcast storm-control level (packets per second). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100000
+    - model_name: stormControlMulticastLevel
+      tf_name: policy_storm_control_multicast_level
+      description: >-
+        Multicast storm-control level (percentage). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Float64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.5
+    - model_name: stormControlMulticastLevelPps
+      tf_name: policy_storm_control_multicast_level_pps
+      description: >-
+        Multicast storm-control level (packets per second). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100000
+    - model_name: stormControlUnicastLevel
+      tf_name: policy_storm_control_unicast_level
+      description: >-
+        Unicast storm-control level (percentage). Applies to interface types: ethernet, portChannel,
+        vpc. Optional in the API response. This is computed Terraform output, not an input.
+      type: Float64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.5
+    - model_name: stormControlUnicastLevelPps
+      tf_name: policy_storm_control_unicast_level_pps
+      description: >-
+        Unicast storm-control level (packets per second). Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 100000
+    - model_name: unicastBandwidthPercent
+      tf_name: policy_unicast_bandwidth_percent
+      description: >-
+        Local override for percentage of bandwidth set aside for unicast. Applies to interface
+        types: ethernet, subInterface. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 50
+    - model_name: v6prefix
+      tf_name: policy_v6prefix
+      description: >-
+        IPv6 netmask length used with the IPv6 address (iosXeNumbered). Applies to interface types:
+        ethernet, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 64
+    - model_name: vlanMapping
+      tf_name: policy_vlan_mapping
+      description: >-
+        Enable VLAN mapping. Applies to interface types: ethernet, portChannel, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: vrfInterface
+      tf_name: policy_vrf_interface
+      description: >-
+        VRF name for the interface. Uses default VRF if not specified. Applies to interface types:
+        ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: default
+    - model_name: wanLink
+      tf_name: policy_wan_link
+      description: >-
+        Indicates if the interface is connected to an external network. Applies to interface types:
+        ethernet, subInterface, svi. Optional in the API response. This is computed Terraform
+        output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: associationList
+      tf_name: policy_association_list
+      description: >-
+        Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN
+        (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: pVlan
+        tf_name: p_vlan
+        type: Int64
+        description: >-
+          Primary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet,
+          portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+          input.
+        example: 100
+        computed: true
+      - model_name: sVlan
+        tf_name: s_vlan
+        type: Int64
+        description: >-
+          Secondary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet,
+          portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+          input.
+        example: 200
+        computed: true
+    - model_name: mappingList
+      tf_name: policy_mapping_list
+      description: >-
+        Private VLAN promiscuous mapping. Each entry maps a primary VLAN (pVlan) to a secondary VLAN
+        (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: pVlan
+        tf_name: p_vlan
+        type: Int64
+        description: >-
+          Primary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet,
+          portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+          input.
+        example: 100
+        computed: true
+      - model_name: sVlan
+        tf_name: s_vlan
+        type: Int64
+        description: >-
+          Secondary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet,
+          portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+          input.
+        example: 200
+        computed: true
+    - model_name: igmpGroupRanges
+      tf_name: policy_igmp_group_ranges
+      description: >-
+        Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table
+        to control which source groups are forwarded upstream. Maximum 20 entries. Applies to
+        interface types: ethernet, subInterface. Optional in the API response. This is computed
+        Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: groupAddress
+        tf_name: group_address
+        type: String
+        description: >-
+          Source host group proxy subnet (IPv4 address). Applies to interface types: ethernet,
+          subInterface. Optional in the API response. This is computed Terraform output, not an input.
+        example: 239.1.1.0
+        computed: true
+      - model_name: prefix
+        tf_name: prefix
+        type: Int64
+        description: >-
+          Subnet mask length (4-32). Applies to interface types: ethernet, subInterface. Optional in
+          the API response. This is computed Terraform output, not an input.
+        example: 24
+        computed: true
+    - model_name: mstPathCostList
+      tf_name: policy_mst_path_cost_list
+      description: >-
+        MST instance lists (0-4094) with different port path costs. Applies to interface types:
+        ethernet. Optional in the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: mstInstanceList
+        tf_name: mst_instance_list
+        type: List:String
+        description: >-
+          Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types:
+          ethernet. Optional in the API response. This is computed Terraform output, not an input.
+        example: '["0"]'
+        computed: true
+      - model_name: pathCost
+        tf_name: path_cost
+        type: Int64
+        description: >-
+          Spanning tree port path cost (1-200000000). Applies to interface types: ethernet. Optional
+          in the API response. This is computed Terraform output, not an input.
+        example: 1
+        computed: true
+    - model_name: mstPortPrioList
+      tf_name: policy_mst_port_prio_list
+      description: >-
+        MST instance lists with different port priorities. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: mstInstanceList
+        tf_name: mst_instance_list
+        type: List:String
+        description: >-
+          Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types:
+          ethernet. Optional in the API response. This is computed Terraform output, not an input.
+        example: '["0"]'
+        computed: true
+      - model_name: portPriority
+        tf_name: port_priority
+        type: Int64
+        description: >-
+          Port priority (0, 32, 64, 96, 128, 160, 192, 224). Applies to interface types: ethernet.
+          Optional in the API response. This is computed Terraform output, not an input.
+        example: 128
+        computed: true
+    - model_name: vlanMappingEntries
+      tf_name: policy_vlan_mapping_entries
+      description: >-
+        Configured rules on a network device that allow the modification of VLAN tags in Ethernet
+        frames as they traverse an interface. Applies to interface types: ethernet, portChannel,
+        vpc. Optional in the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: customerVlanId
+        tf_name: customer_vlan_id
+        type: List:String
+        description: >-
+          Customer VLAN ID ranges (1-4094). Applies to interface types: ethernet, portChannel, vpc.
+          Optional in the API response. This is computed Terraform output, not an input.
+        example: '["100"]'
+        computed: true
+      - model_name: dot1qTunnel
+        tf_name: dot1q_tunnel
+        type: Bool
+        ndfc_type: bool
+        description: >-
+          Enable flexible S-VLAN tag configuration based on inner C-VLAN tag. Applies to interface
+          types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform
+          output, not an input.
+        example: false
+        computed: true
+      - model_name: customerInnerVlanId
+        tf_name: customer_inner_vlan_id
+        type: Int64
+        description: >-
+          Customer inner VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc.
+          Optional in the API response. This is computed Terraform output, not an input.
+        example: 100
+        computed: true
+      - model_name: providerVlanId
+        tf_name: provider_vlan_id
+        type: Int64
+        description: >-
+          Service provider VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc.
+          Optional in the API response. This is computed Terraform output, not an input.
+        example: 200
+        computed: true
+    - model_name: action
+      tf_name: policy_action
+      description: >-
+        Policy action configured for the interface. Applies to interface types: ethernet. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: advertiseLoopback
+      tf_name: policy_advertise_loopback
+      description: >-
+        Advertise the loopback interface in the underlay. Applies to interface types: loopback.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: advertiseSubnetInUnderlay
+      tf_name: policy_advertise_subnet_in_underlay
+      description: >-
+        Advertise the interface subnet in the underlay. Applies to interface types: svi. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: anycastInterfaceName
+      tf_name: policy_anycast_interface_name
+      description: >-
+        Anycast interface name associated with the interface policy. Applies to interface types:
+        nve. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: autoNegotiate
+      tf_name: policy_auto_negotiate
+      description: >-
+        Enable automatic link negotiation. Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: bfd
+      tf_name: policy_bfd
+      description: >-
+        Enable BFD on the interface. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: bfdAuth
+      tf_name: policy_bfd_auth
+      description: >-
+        Enable BFD authentication. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: bfdAuthKey
+      tf_name: policy_bfd_auth_key
+      description: >-
+        BFD authentication key. Applies to interface types: svi. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: bfdAuthKeyId
+      tf_name: policy_bfd_auth_key_id
+      description: >-
+        BFD authentication key identifier. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: bfdEchoDisable
+      tf_name: policy_bfd_echo_disable
+      description: >-
+        Disable BFD echo mode. Applies to interface types: svi. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: copyDescription
+      tf_name: policy_copy_description
+      description: >-
+        Copy the interface description to associated interfaces. Applies to interface types:
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dciRoutingProtocol
+      tf_name: policy_dci_routing_protocol
+      description: >-
+        Routing protocol used for DCI connectivity. Applies to interface types: ethernet, loopback,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dciRoutingTag
+      tf_name: policy_dci_routing_tag
+      description: >-
+        Routing tag used for DCI connectivity. Applies to interface types: ethernet, loopback,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: destinationPrefix
+      tf_name: policy_destination_prefix
+      description: >-
+        Destination prefix configured by the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: deployDciTracking
+      tf_name: policy_deploy_dci_tracking
+      description: >-
+        Enable DCI tracking deployment. Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: deployFabricTracking
+      tf_name: policy_deploy_fabric_tracking
+      description: >-
+        Enable fabric tracking deployment. Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: deviceTrackingPolicy
+      tf_name: policy_device_tracking_policy
+      description: >-
+        Device tracking policy applied to the interface. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dhcpServerAddress1
+      tf_name: policy_dhcp_server_address_1
+      description: >-
+        Primary DHCP server address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dhcpServerAddress2
+      tf_name: policy_dhcp_server_address_2
+      description: >-
+        Secondary DHCP server address. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dhcpServerAddress3
+      tf_name: policy_dhcp_server_address_3
+      description: >-
+        Tertiary DHCP server address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: disableIpRedirects
+      tf_name: policy_disable_ip_redirects
+      description: >-
+        Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: subInterface,
+        svi. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: enablePim
+      tf_name: policy_enable_pim
+      description: >-
+        Enable PIM on the interface. Applies to interface types: loopback. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: fabricSubInterface
+      tf_name: policy_fabric_sub_interface
+      description: >-
+        Mark the interface as a fabric subinterface. Applies to interface types: subInterface.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: fabricType
+      tf_name: policy_fabric_type
+      description: >-
+        Fabric type associated with the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: fexId
+      tf_name: policy_fex_id
+      description: >-
+        FEX identifier associated with the interface. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: fhrpPriority
+      tf_name: policy_fhrp_priority
+      description: >-
+        First-hop redundancy protocol priority. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: flowFilterInward
+      tf_name: policy_flow_filter_inward
+      description: >-
+        Inbound flow filter applied to the interface. Applies to interface types: ethernet,
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: flowFilterOutward
+      tf_name: policy_flow_filter_outward
+      description: >-
+        Outbound flow filter applied to the interface. Applies to interface types: ethernet,
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrp
+      tf_name: policy_hsrp
+      description: >-
+        Enable HSRP on the interface. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpGroup
+      tf_name: policy_hsrp_group
+      description: >-
+        HSRP group identifier. Applies to interface types: svi. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpGroupv6
+      tf_name: policy_hsrp_group_v6
+      description: >-
+        IPv6 HSRP group identifier. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpPriority
+      tf_name: policy_hsrp_priority
+      description: >-
+        HSRP priority. Applies to interface types: svi. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpVersion
+      tf_name: policy_hsrp_version
+      description: >-
+        HSRP version. Applies to interface types: svi. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpVip
+      tf_name: policy_hsrp_vip
+      description: >-
+        HSRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: hsrpVipv6
+      tf_name: policy_hsrp_vip_v6
+      description: >-
+        HSRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: inheritTtag
+      tf_name: policy_inherit_ttag
+      description: >-
+        Inherit the tag from the parent interface. Applies to interface types: ethernet. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ipMask
+      tf_name: policy_ip_mask
+      description: >-
+        IPv4 subnet mask configured by the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ipv4pim
+      tf_name: policy_ipv4_pim
+      description: >-
+        Enable IPv4 PIM on the interface. Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ipv6Mask
+      tf_name: policy_ipv6_mask
+      description: >-
+        IPv6 subnet mask configured by the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ipv6VirtualLinkLocalIp
+      tf_name: policy_ipv6_virtual_link_local_ip
+      description: >-
+        IPv6 virtual link-local address. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ipv6pim
+      tf_name: policy_ipv6_pim
+      description: >-
+        Enable IPv6 PIM on the interface. Applies to interface types: ethernet. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isPortChannel
+      tf_name: policy_is_port_channel
+      description: >-
+        Port-channel association indicator. Applies to interface types: ethernet. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isServiceReflect
+      tf_name: policy_is_service_reflect
+      description: >-
+        Enable service reflection for the interface. Applies to interface types: loopback. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isType
+      tf_name: policy_is_type
+      description: >-
+        Interface type selector used by the policy. Applies to interface types: svi. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isisAuthKeychainName
+      tf_name: policy_isis_auth_keychain_name
+      description: >-
+        IS-IS authentication keychain name. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isisP2p
+      tf_name: policy_isis_p2p
+      description: >-
+        Enable point-to-point IS-IS on the interface. Applies to interface types: svi. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: lacpPortPriority
+      tf_name: policy_lacp_port_priority
+      description: >-
+        LACP port priority. Applies to interface types: ethernet, portChannel, vpc. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: lacpRate
+      tf_name: policy_lacp_rate
+      description: >-
+        LACP rate configured for the port channel. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: lacpSuspend
+      tf_name: policy_lacp_suspend
+      description: >-
+        Enable LACP suspend-individual behavior. Applies to interface types: portChannel, vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: lacpVpcConvergence
+      tf_name: policy_lacp_vpc_convergence
+      description: >-
+        Enable LACP VPC convergence behavior. Applies to interface types: portChannel, vpc. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: linkStateRouting
+      tf_name: policy_link_state_routing
+      description: >-
+        Link-state routing protocol configured for the interface. Applies to interface types:
+        loopback, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: linkStateRoutingTag
+      tf_name: policy_link_state_routing_tag
+      description: >-
+        Link-state routing tag configured for the interface. Applies to interface types: loopback,
+        svi. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: mac
+      tf_name: policy_mac
+      description: >-
+        MAC address configured by the interface policy. Applies to interface types: svi. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: memberDescription
+      tf_name: policy_member_description
+      description: >-
+        Member interface description for a port channel. Applies to interface types: portChannel.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: mirrorConfig
+      tf_name: policy_mirror_config
+      description: >-
+        Enable mirror configuration for the interface. Applies to interface types: vpc. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: mplsFabric
+      tf_name: policy_mpls_fabric
+      description: >-
+        MPLS fabric associated with the interface. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: nbrInterfaceName
+      tf_name: policy_nbr_interface_name
+      description: >-
+        Neighbor interface name configured for the interface. Applies to interface types:
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: nbrSwitchId
+      tf_name: policy_nbr_switch_id
+      description: >-
+        Neighbor switch identifier configured for the interface. Applies to interface types:
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: networkName
+      tf_name: policy_network_name
+      description: >-
+        Network name associated with the interface. Applies to interface types: svi. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ospfAreaId
+      tf_name: policy_ospf_area_id
+      description: >-
+        OSPF area identifier. Applies to interface types: ethernet, loopback, portChannel, svi.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ospfAuthKey
+      tf_name: policy_ospf_auth_key
+      description: >-
+        OSPF authentication key. Applies to interface types: loopback, svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ospfAuthKeyId
+      tf_name: policy_ospf_auth_key_id
+      description: >-
+        OSPF authentication key identifier. Applies to interface types: loopback, svi. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: outgoingInterfaceList
+      tf_name: policy_outgoing_interface_list
+      description: >-
+        Outgoing interface list used by the routing policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer1PortChannelConfiguration
+      tf_name: policy_peer1_port_channel_configuration
+      description: >-
+        Peer 1 port-channel configuration for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer1PortChannelDescription
+      tf_name: policy_peer1_port_channel_description
+      description: >-
+        Peer 1 port-channel description for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer1PortChannelId
+      tf_name: policy_peer1_port_channel_id
+      description: >-
+        Peer 1 port-channel identifier for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer2PortChannelConfiguration
+      tf_name: policy_peer2_port_channel_configuration
+      description: >-
+        Peer 2 port-channel configuration for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer2PortChannelDescription
+      tf_name: policy_peer2_port_channel_description
+      description: >-
+        Peer 2 port-channel description for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer2PortChannelId
+      tf_name: policy_peer2_port_channel_id
+      description: >-
+        Peer 2 port-channel identifier for a VPC interface. Applies to interface types: vpc.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: pfmSdBoundary
+      tf_name: policy_pfm_sd_boundary
+      description: >-
+        Mark the interface as an SD boundary. Applies to interface types: ethernet, subInterface,
+        svi. Optional in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: portChannelConfiguration
+      tf_name: policy_port_channel_configuration
+      description: >-
+        Port-channel configuration string. Applies to interface types: portChannel, vpc. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: portChannelDescription
+      tf_name: policy_port_channel_description
+      description: >-
+        Port-channel description. Applies to interface types: portChannel, vpc. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: portTypeEdge
+      tf_name: policy_port_type_edge
+      description: >-
+        Enable spanning-tree edge-port behavior. Applies to interface types: ethernet. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: preempt
+      tf_name: policy_preempt
+      description: >-
+        Enable first-hop redundancy protocol preemption. Applies to interface types: svi. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: prefixV6
+      tf_name: policy_prefix_v6
+      description: >-
+        IPv6 prefix length configured by the interface policy. Applies to interface types: svi.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: prefixv6
+      tf_name: policy_prefix_v6_lowercase
+      description: >-
+        Lowercase-v6 prefix variant used by some interface payloads. Applies to interface types:
+        ethernet, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: primaryInterface
+      tf_name: policy_primary_interface
+      description: >-
+        Primary interface associated with this interface policy. Applies to interface types:
+        ethernet, portChannel. Optional in the API response. This is computed Terraform output, not
+        an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: primaryIp
+      tf_name: policy_primary_ip
+      description: >-
+        Primary IP address configured by the interface policy. Applies to interface types: loopback.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: replication
+      tf_name: policy_replication
+      description: >-
+        Replication value configured by the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: replicationMode
+      tf_name: policy_replication_mode
+      description: >-
+        Replication mode configured by the interface policy. Applies to interface types: loopback,
+        svi. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: routeMapTag
+      tf_name: policy_route_map_tag
+      description: >-
+        Route-map tag configured for the interface. Applies to interface types: loopback. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: routerId
+      tf_name: policy_router_id
+      description: >-
+        Router identifier configured by the interface policy. Applies to interface types: loopback.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: secondaryIp
+      tf_name: policy_secondary_ip
+      description: >-
+        Secondary IP address configured by the interface policy. Applies to interface types:
+        loopback. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: sourceInterfaceName
+      tf_name: policy_source_interface_name
+      description: >-
+        Source interface name used by the interface policy. Applies to interface types: nve.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: subnetMask
+      tf_name: policy_subnet_mask
+      description: >-
+        Subnet mask configured by the interface policy. Applies to interface types: ethernet.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: switchPortMode
+      tf_name: policy_switch_port_mode
+      description: >-
+        Switch-port mode configured by the interface policy. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: switchRole
+      tf_name: policy_switch_role
+      description: >-
+        Switch role configured by the interface policy. Applies to interface types: ethernet,
+        portChannel, vpc. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: tag
+      tf_name: policy_tag
+      description: >-
+        Tag configured by the interface policy. Applies to interface types: loopback, svi. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: trmEnabled
+      tf_name: policy_trm_enabled
+      description: >-
+        Enable TRM for the interface. Applies to interface types: subInterface, svi. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: trmV6Enabled
+      tf_name: policy_trm_v6_enabled
+      description: >-
+        Enable IPv6 TRM for the interface. Applies to interface types: subInterface, svi. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vlanId
+      tf_name: policy_vlan_id
+      description: >-
+        VLAN identifier configured by the interface policy. Applies to interface types:
+        subInterface, svi. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vlanName
+      tf_name: policy_vlan_name
+      description: >-
+        VLAN name associated with the interface. Applies to interface types: svi. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrrp
+      tf_name: policy_vrrp
+      description: >-
+        Enable VRRP on the interface. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrrpGroup
+      tf_name: policy_vrrp_group
+      description: >-
+        VRRP group identifier. Applies to interface types: svi. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrrpIp
+      tf_name: policy_vrrp_ip
+      description: >-
+        VRRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrrpIpv6
+      tf_name: policy_vrrp_ip_v6
+      description: >-
+        VRRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrfDhcp1
+      tf_name: policy_vrf_dhcp_1
+      description: >-
+        VRF for the primary DHCP server. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrfDhcp2
+      tf_name: policy_vrf_dhcp_2
+      description: >-
+        VRF for the secondary DHCP server. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrfDhcp3
+      tf_name: policy_vrf_dhcp_3
+      description: >-
+        VRF for the tertiary DHCP server. Applies to interface types: svi. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: dhcpServers
+      tf_name: policy_dhcp_servers
+      description: >-
+        DHCP relay server addresses and associated VRFs. Applies to interface types: svi. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: serverIpAddress
+        tf_name: server_ip_address
+        type: String
+        description: >-
+          DHCP server IP address. Applies to interface types: svi. The API schema requires it in at
+          least one response branch for: svi. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: serverVrf
+        tf_name: server_vrf
+        type: String
+        description: >-
+          VRF used to reach the DHCP server. Applies to interface types: svi. Optional in the API
+          response. This is computed Terraform output, not an input.
+        computed: true
+    - model_name: flowMonitors
+      tf_name: policy_flow_monitors
+      description: >-
+        NetFlow monitors associated with the interface. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: direction
+        tf_name: direction
+        type: String
+        description: >-
+          Monitor direction. Applies to interface types: ethernet, portChannel. Optional in the API
+          response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: ipVersion
+        tf_name: ip_version
+        type: String
+        description: >-
+          IP version monitored. Applies to interface types: ethernet, portChannel. Optional in the API
+          response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: monitorName
+        tf_name: monitor_name
+        type: String
+        description: >-
+          Flow monitor name. Applies to interface types: ethernet, portChannel. The API schema
+          requires it in at least one response branch for: ethernet, portChannel. This is computed
+          Terraform output, not an input.
+        computed: true
+    - model_name: peer1MemberPorts
+      tf_name: policy_peer1_member_ports
+      description: >-
+        Member ports on VPC peer 1. Applies to interface types: vpc. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: List:String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peer2MemberPorts
+      tf_name: policy_peer2_member_ports
+      description: >-
+        Member ports on VPC peer 2. Applies to interface types: vpc. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: List:String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ports
+      tf_name: policy_ports
+      description: >-
+        Member ports associated with the interface. Applies to interface types: ethernet,
+        portChannel. Optional in the API response. This is computed Terraform output, not an input.
+      type: List:String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: peerSwitchId
+      tf_name: policy_peer_switch_id
+      description: >-
+        Peer switch identifier for a VPC interface. Applies to interface types: ethernet, loopback,
+        management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: secondaryIpList
+      tf_name: policy_secondary_ip_list
+      description: >-
+        Secondary IP addresses and prefix lengths. Applies to interface types: loopback. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: ip
+        tf_name: ip
+        type: String
+        description: >-
+          Secondary IP address. Applies to interface types: loopback. Optional in the API response.
+          This is computed Terraform output, not an input.
+        computed: true
+      - model_name: prefix
+        tf_name: prefix
+        type: Int64
+        description: >-
+          Secondary IP prefix length. Applies to interface types: loopback. Optional in the API
+          response. This is computed Terraform output, not an input.
+        computed: true
+    - model_name: meta
+      tf_name: meta
+      description: >-
+        Interface response metadata returned by Nexus Dashboard. Applies to interface types: all
+        supported interface types. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: Map:String
+      computed: true
+    - model_name: mode
+      tf_name: tunnel_mode
+      description: >-
+        Mode selected for a tunnel interface. Applies to interface types: tunnel. The API schema
+        requires it in at least one response branch for: tunnel. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+    - model_name: networkOSType
+      tf_name: tunnel_network_os_type
+      description: >-
+        Network operating system reported for the tunnel policy. Applies to interface types: tunnel.
+        The API schema requires it in at least one response branch for: tunnel. This is computed
+        Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+    - model_name: cryptoProfileName
+      tf_name: tunnel_policy_crypto_profile_name
+      description: >-
+        Crypto profile applied to the tunnel. Applies to interface types: tunnel. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: dciInterface
+      tf_name: tunnel_policy_dci_interface
+      description: >-
+        DCI interface associated with the tunnel. Applies to interface types: tunnel. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: destIp
+      tf_name: tunnel_policy_dest_ip
+      description: >-
+        Tunnel destination IP address. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: ipsecProfile
+      tf_name: tunnel_policy_ipsec_profile
+      description: >-
+        IPsec profile applied to the tunnel. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: mss
+      tf_name: tunnel_policy_mss
+      description: >-
+        Maximum segment size configured for the tunnel. Applies to interface types: tunnel. Optional
+        in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: peerSwitchId
+      tf_name: tunnel_policy_peer_switch_id
+      description: >-
+        Peer switch identifier associated with the tunnel. Applies to interface types: tunnel.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: remoteTunnelIp
+      tf_name: tunnel_policy_remote_tunnel_ip
+      description: >-
+        Remote tunnel IP address. Applies to interface types: tunnel. Optional in the API response.
+        This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: srcIntf
+      tf_name: tunnel_policy_src_interface
+      description: >-
+        Source interface used by the tunnel. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: subnetMask
+      tf_name: tunnel_policy_subnet_mask
+      description: >-
+        Tunnel subnet mask. Applies to interface types: tunnel. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: tunnelIp
+      tf_name: tunnel_policy_tunnel_ip
+      description: >-
+        Tunnel IP address. Applies to interface types: tunnel. Optional in the API response. This is
+        computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: tunnelPrefix
+      tf_name: tunnel_policy_tunnel_prefix
+      description: >-
+        Tunnel prefix length. Applies to interface types: tunnel. Optional in the API response. This
+        is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: adminState
+      tf_name: tunnel_policy_admin_state
+      description: >-
+        Administrative state of the tunnel. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: description
+      tf_name: tunnel_policy_description
+      description: >-
+        Tunnel interface description. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: extraConfig
+      tf_name: tunnel_policy_extra_config
+      description: >-
+        Additional raw configuration for the tunnel. Applies to interface types: tunnel. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: ip
+      tf_name: tunnel_policy_ip
+      description: >-
+        IP address configured for the tunnel. Applies to interface types: tunnel. Optional in the
+        API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: mtu
+      tf_name: tunnel_policy_mtu
+      description: >-
+        MTU configured for the tunnel. Applies to interface types: tunnel. Optional in the API
+        response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: policyType
+      tf_name: tunnel_policy_type
+      description: >-
+        Policy type selected for the tunnel. Applies to interface types: tunnel. The API schema
+        requires it in at least one response branch for: tunnel. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: templateName
+      tf_name: tunnel_policy_template_name
+      description: >-
+        User-defined template selected for the tunnel. Applies to interface types: tunnel. The API
+        schema requires it in at least one response branch for: tunnel. This is computed Terraform
+        output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: templateConfig
+      tf_name: tunnel_policy_template_config
+      description: >-
+        User-defined tunnel template name/value configuration. Applies to interface types: tunnel.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: Map:String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: vrfInterface
+      tf_name: tunnel_policy_vrf_interface
+      description: >-
+        VRF associated with the tunnel interface. Applies to interface types: tunnel. Optional in
+        the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - mode
+      - networkOs
+      - POLICY
+    - model_name: adminStatus
+      tf_name: oper_data_admin_status
+      description: >-
+        Operational administrative status reported by the switch. Applies to interface types: all
+        supported interface types. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: ipAddress
+      tf_name: oper_data_ip_address
+      description: >-
+        Operational IP address reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: mode
+      tf_name: oper_data_mode
+      description: >-
+        Operational interface mode reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: mtu
+      tf_name: oper_data_mtu
+      description: >-
+        Operational MTU reported by the switch. Applies to interface types: all supported interface
+        types. Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: operationalDescription
+      tf_name: oper_data_operational_description
+      description: >-
+        Operational description reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: operationalStatus
+      tf_name: oper_data_operational_status
+      description: >-
+        Operational link status reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: peerSwitchName
+      tf_name: oper_data_peer_switch_name
+      description: >-
+        Operational peer switch name. Applies to interface types: all supported interface types.
+        Optional in the API response. This is computed Terraform output, not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: switchName
+      tf_name: oper_data_switch_name
+      description: >-
+        Operational switch name reported by the interface endpoint. Applies to interface types: all
+        supported interface types. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: portChannelId
+      tf_name: oper_data_port_channel_id
+      description: >-
+        Operational port-channel identifier. Applies to interface types: all supported interface
+        types. Optional in the API response. This is computed Terraform output, not an input.
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: speed
+      tf_name: oper_data_speed
+      description: >-
+        Operational interface speed reported by the switch. Applies to interface types: all
+        supported interface types. Optional in the API response. This is computed Terraform output,
+        not an input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: vlanRange
+      tf_name: oper_data_vlan_range
+      description: >-
+        Operational VLAN range reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: vrfName
+      tf_name: oper_data_vrf_name
+      description: >-
+        Operational VRF name reported by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: String
+      computed: true
+      ndfc_nested:
+      - operData
+    - model_name: neighbors
+      tf_name: oper_data_neighbors
+      description: >-
+        Neighbor interfaces discovered by the switch. Applies to interface types: all supported
+        interface types. Optional in the API response. This is computed Terraform output, not an
+        input.
+      type: List
+      computed: true
+      ndfc_nested:
+      - operData
+      attributes:
+      - model_name: fabricName
+        tf_name: fabric_name
+        type: String
+        description: >-
+          Neighbor fabric name. Applies to interface types: all supported interface types. Optional in
+          the API response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: interfaceName
+        tf_name: interface_name
+        type: String
+        description: >-
+          Neighbor interface name. Applies to interface types: all supported interface types. Optional
+          in the API response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: switchName
+        tf_name: switch_name
+        type: String
+        description: >-
+          Neighbor switch name. Applies to interface types: all supported interface types. Optional in
+          the API response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: switchId
+        tf_name: switch_id
+        type: String
+        description: >-
+          Neighbor switch identifier. Applies to interface types: all supported interface types.
+          Optional in the API response. This is computed Terraform output, not an input.
+        computed: true
+      - model_name: discovered
+        tf_name: discovered
+        type: Bool
+        ndfc_type: bool
+        description: >-
+          Whether the neighbor was discovered. Applies to interface types: all supported interface
+          types. Optional in the API response. This is computed Terraform output, not an input.
+        computed: true

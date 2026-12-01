@@ -241,6 +241,14 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 				panic(fmt.Sprintf("Failed to execute ND_TENANT_DS template: %v", err))
 			}
 
+		case *InterfaceDataSourceTestData:
+			args["InterfaceDataSource"] = v
+			args["RscName"] = rscName
+			err = t.ExecuteTemplate(&output, "ND_INTERFACE_DS", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_INTERFACE_DS template: %v", err))
+			}
+
 		case *resource_multi_cluster_connectivity.NDFCMultiClusterConnectivityModel:
 			args["MultiClusterConnectivity"] = v
 			args["RscName"] = rscName
