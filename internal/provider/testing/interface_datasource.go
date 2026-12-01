@@ -11,14 +11,14 @@ package testing
 // InterfaceDataSourceTestData contains the inputs rendered into one
 // nd_interface data-source block in an acceptance-test configuration.
 type InterfaceDataSourceTestData struct {
-	RscName              string
-	FabricName           string
-	SwitchID             string
-	InterfaceType        string
-	InterfaceNames       []string
-	IncludeFabricName    bool
-	IncludeSwitchID      bool
-	IncludeInterfaceType bool
+	RscName               string
+	FabricName            string
+	SwitchID              string
+	InterfaceType         string
+	InterfaceNames        []string
+	IncludeFabricName     bool
+	IncludeSwitchID       bool
+	IncludeInterfaceType  bool
 	IncludeInterfaceNames bool
 }
 
