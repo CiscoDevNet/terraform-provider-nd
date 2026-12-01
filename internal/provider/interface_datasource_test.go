@@ -11,7 +11,6 @@ package provider
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -36,156 +35,108 @@ var interfaceDataSourceTypes = []string{
 
 func TestAccInterfaceDataSourceValidSingleType(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0], "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "valid_single_type", terraformConfig, nil,
+	runInterfaceDataSourceAcceptance(t, "valid_single_type", cfg, nil, []*helper.InterfaceDataSourceTestData{dataSource},
 		resource.TestCheckResourceAttr("data.nd_interface.test", "interface_type", "ethernet"),
 	)
 }
 
 func TestAccInterfaceDataSourceValidAllTypes(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	dataSourceBlocks := make([]string, 0, len(interfaceDataSourceTypes))
+	dataSources := make([]*helper.InterfaceDataSourceTestData, 0, len(interfaceDataSourceTypes))
 	checks := make([]resource.TestCheckFunc, 0, len(interfaceDataSourceTypes))
 	for _, interfaceType := range interfaceDataSourceTypes {
 		name := "by_" + strings.ToLower(interfaceType)
-		dataSourceBlocks = append(dataSourceBlocks, fmt.Sprintf(`data "nd_interface" "%s" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = %q
-}`, name, cfg.ND.Fabric, cfg.ND.Switches[0], interfaceType))
-		address := "data.nd_interface." + name
-		checks = append(checks, resource.TestCheckResourceAttr(address, "interface_type", interfaceType))
+		dataSources = append(dataSources, helper.InterfaceDataSource(name, cfg.ND.Fabric, cfg.ND.Switches[0], interfaceType))
+		checks = append(checks, resource.TestCheckResourceAttr("data.nd_interface."+name, "interface_type", interfaceType))
 	}
-	terraformConfig := interfaceDataSourceConfig(cfg, strings.Join(dataSourceBlocks, "\n\n"))
 
-	runInterfaceDataSourceAcceptance(t, "valid_all_types", terraformConfig, nil, checks...)
+	runInterfaceDataSourceAcceptance(t, "valid_all_types", cfg, nil, dataSources, checks...)
 }
 
 func TestAccInterfaceDataSourceMissingInterfaceNamesReturnsAll(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0], "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "missing_optional_interface_names", terraformConfig, nil,
+	runInterfaceDataSourceAcceptance(t, "missing_optional_interface_names", cfg, nil, []*helper.InterfaceDataSourceTestData{dataSource},
 		resource.TestCheckResourceAttr("data.nd_interface.test", "interface_type", "ethernet"),
 	)
 }
 
 func TestAccInterfaceDataSourceMissingFabricName(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", "", cfg.ND.Switches[0], "ethernet")
+	dataSource.IncludeFabricName = false
 
-	runInterfaceDataSourceAcceptance(t, "missing_fabric_name", terraformConfig, regexp.MustCompile(`(?i)fabric_name.*required`))
+	runInterfaceDataSourceAcceptance(t, "missing_fabric_name", cfg, regexp.MustCompile(`(?i)fabric_name.*required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceInvalidFabricName(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
 	fabricName := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, fabricName, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", fabricName, cfg.ND.Switches[0], "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "invalid_fabric_name", terraformConfig, regexp.MustCompile(`Error Reading Interfaces`))
+	runInterfaceDataSourceAcceptance(t, "invalid_fabric_name", cfg, regexp.MustCompile(`Error Reading Interfaces`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceMissingInterfaceType(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name = %q
-  switch_id   = %q
-}`, cfg.ND.Fabric, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0], "")
+	dataSource.IncludeInterfaceType = false
 
-	runInterfaceDataSourceAcceptance(t, "missing_interface_type", terraformConfig, regexp.MustCompile(`(?i)interface_type.*required`))
+	runInterfaceDataSourceAcceptance(t, "missing_interface_type", cfg, regexp.MustCompile(`(?i)interface_type.*required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceInvalidInterfaceType(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = "invalidType"
-}`, cfg.ND.Fabric, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0], "invalidType")
 
-	runInterfaceDataSourceAcceptance(t, "invalid_interface_type", terraformConfig, regexp.MustCompile(`(?is)Invalid Interface Type.*not supported`))
+	runInterfaceDataSourceAcceptance(t, "invalid_interface_type", cfg, regexp.MustCompile(`(?is)Invalid Interface Type.*not supported`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceMissingSwitchID(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, "", "ethernet")
+	dataSource.IncludeSwitchID = false
 
-	runInterfaceDataSourceAcceptance(t, "missing_switch_id", terraformConfig, regexp.MustCompile(`(?i)switch_id.*required`))
+	runInterfaceDataSourceAcceptance(t, "missing_switch_id", cfg, regexp.MustCompile(`(?i)switch_id.*required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceInvalidSwitchID(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
 	switchID := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric, switchID))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, switchID, "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "invalid_switch_id", terraformConfig, regexp.MustCompile(`Error Reading Interfaces`))
+	runInterfaceDataSourceAcceptance(t, "invalid_switch_id", cfg, regexp.MustCompile(`Error Reading Interfaces`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceEmptyFabricName(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = ""
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", "", cfg.ND.Switches[0], "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "empty_fabric_name", terraformConfig, regexp.MustCompile(`Interface Filters Required`))
+	runInterfaceDataSourceAcceptance(t, "empty_fabric_name", cfg, regexp.MustCompile(`Interface Filters Required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceWhitespaceFabricName(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = " "
-  switch_id      = %q
-  interface_type = "ethernet"
-}`, cfg.ND.Switches[0]))
+	dataSource := helper.InterfaceDataSource("test", " ", cfg.ND.Switches[0], "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "whitespace_fabric_name", terraformConfig, regexp.MustCompile(`Interface Filters Required`))
+	runInterfaceDataSourceAcceptance(t, "whitespace_fabric_name", cfg, regexp.MustCompile(`Interface Filters Required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceEmptySwitchID(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = ""
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, "", "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "empty_switch_id", terraformConfig, regexp.MustCompile(`Interface Filters Required`))
+	runInterfaceDataSourceAcceptance(t, "empty_switch_id", cfg, regexp.MustCompile(`Interface Filters Required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func TestAccInterfaceDataSourceWhitespaceSwitchID(t *testing.T) {
 	cfg := interfaceDataSourceTestbed(t)
-	terraformConfig := interfaceDataSourceConfig(cfg, fmt.Sprintf(`data "nd_interface" "test" {
-  fabric_name    = %q
-  switch_id      = " "
-  interface_type = "ethernet"
-}`, cfg.ND.Fabric))
+	dataSource := helper.InterfaceDataSource("test", cfg.ND.Fabric, " ", "ethernet")
 
-	runInterfaceDataSourceAcceptance(t, "whitespace_switch_id", terraformConfig, regexp.MustCompile(`Interface Filters Required`))
+	runInterfaceDataSourceAcceptance(t, "whitespace_switch_id", cfg, regexp.MustCompile(`Interface Filters Required`), []*helper.InterfaceDataSourceTestData{dataSource})
 }
 
 func interfaceDataSourceTestbed(t *testing.T) *helper.Config {
@@ -201,52 +152,32 @@ func interfaceDataSourceTestbed(t *testing.T) *helper.Config {
 	return cfg
 }
 
-func interfaceDataSourceConfig(cfg *helper.Config, dataSourceBlock string) string {
-	return fmt.Sprintf(`variable "nd_url" {
-	type = string
-}
-
-variable "nd_username" {
-	type = string
-}
-
-variable "nd_password" {
-	type      = string
-	sensitive = true
-}
-
-provider "nd" {
-	url      = var.nd_url
-	username = var.nd_username
-	password = var.nd_password
-	insecure = %t
-	domain   = "local"
-}
-
-%s
-`, cfg.ND.Insecure == "true", dataSourceBlock)
-}
-
-func runInterfaceDataSourceAcceptance(t *testing.T, name, terraformConfig string, expectedError *regexp.Regexp, checks ...resource.TestCheckFunc) {
+func runInterfaceDataSourceAcceptance(t *testing.T, name string, cfg *helper.Config, expectedError *regexp.Regexp, dataSources []*helper.InterfaceDataSourceTestData, checks ...resource.TestCheckFunc) {
 	t.Helper()
-	cfg := helper.GetConfig("global")
-	t.Setenv("TF_VAR_nd_url", cfg.ND.URL)
-	t.Setenv("TF_VAR_nd_username", cfg.ND.User)
-	t.Setenv("TF_VAR_nd_password", cfg.ND.Password)
+	resourceNames := make([]string, len(dataSources))
+	for index, dataSource := range dataSources {
+		resourceNames[index] = dataSource.RscName
+	}
+	providerConfig := map[string]string{
+		"User":     cfg.ND.User,
+		"Password": cfg.ND.Password,
+		"Host":     cfg.ND.URL,
+		"Insecure": fmt.Sprintf("%t", cfg.ND.Insecure == "true"),
+		"RscName":  strings.Join(resourceNames, ","),
+	}
 
-	snapshotPath := helper.SnapshotPath("interface_datasource_" + name)
-	if err := os.MkdirAll(filepath.Dir(snapshotPath), 0755); err != nil {
-		t.Fatalf("create Terraform snapshot directory: %v", err)
-	}
-	if err := os.WriteFile(snapshotPath, []byte(terraformConfig), 0600); err != nil {
-		t.Fatalf("write Terraform config snapshot: %v", err)
-	}
-	t.Logf("Terraform config saved to %s", snapshotPath)
+	terraformConfig := new(string)
+	helper.GetTFConfigWithSingleResource(
+		"interface_datasource_"+name,
+		providerConfig,
+		toInterfaceDataSourceValues(dataSources),
+		&terraformConfig,
+	)
 
 	step := resource.TestStep{
-		Config:      terraformConfig,
+		Config:      *terraformConfig,
 		ExpectError: expectedError,
-		PreConfig:   func() { helper.LogStep(t, 1, "interface_datasource_"+name, terraformConfig) },
+		PreConfig:   func() { helper.LogStep(t, 1, "interface_datasource_"+name, *terraformConfig) },
 	}
 	if expectedError == nil {
 		step.Check = resource.ComposeTestCheckFunc(checks...)
@@ -256,4 +187,12 @@ func runInterfaceDataSourceAcceptance(t *testing.T, name, terraformConfig string
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps:                    []resource.TestStep{step},
 	})
+}
+
+func toInterfaceDataSourceValues(dataSources []*helper.InterfaceDataSourceTestData) []interface{} {
+	values := make([]interface{}, len(dataSources))
+	for index, dataSource := range dataSources {
+		values[index] = dataSource
+	}
+	return values
 }

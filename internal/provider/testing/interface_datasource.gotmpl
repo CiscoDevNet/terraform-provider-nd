@@ -1,0 +1,18 @@
+{{define "ND_INTERFACE_DS"}}
+{{with .InterfaceDataSource}}
+data "nd_interface" "{{.RscName}}" {
+    {{- if .IncludeFabricName}}
+    fabric_name = {{printf "%q" .FabricName}}
+    {{- end}}
+    {{- if .IncludeSwitchID}}
+    switch_id = {{printf "%q" .SwitchID}}
+    {{- end}}
+    {{- if .IncludeInterfaceType}}
+    interface_type = {{printf "%q" .InterfaceType}}
+    {{- end}}
+    {{- if .IncludeInterfaceNames}}
+    interface_names = {{quote_list .InterfaceNames}}
+    {{- end}}
+}
+{{end}}
+{{end}}
