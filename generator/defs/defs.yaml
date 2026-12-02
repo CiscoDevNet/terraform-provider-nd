@@ -20,5 +20,6 @@ files:
   - tenant_domain.yaml
   - interface_common.yaml
   - interface_ethernet.yaml
+  - deploy_history.yaml
   - policy.yaml
   #- sample.yaml
