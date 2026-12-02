@@ -281,17 +281,17 @@ func (p *NexusDashboardProvider) Resources(_ context.Context) []func() resource.
 }
 ```
 
-### Step 7: Import for Side-Effects (`provider/provider.go`)
+### Step 7: Generate the Side-Effect Import
 
-Add blank import to trigger resource registration:
+Resource registration imports are generated. Add the resource to the generator
+definitions and run `go generate`; do not hand-edit `provider.go`. Generation
+creates a small file under `internal/provider/` that imports the resource
+package for its `init()` side effect:
 
 ```go
-import (
-	// ... other imports ...
-	
-	_ "terraform-provider-nd/internal/manage/resource_fabric_vxlan"
-	_ "terraform-provider-nd/internal/onemanage/resource_example"  // Add this
-)
+package provider
+
+import _ "terraform-provider-nd/internal/onemanage/resource_example"
 ```
 
 ## Important Concepts
@@ -381,7 +381,7 @@ client, ok := req.ProviderData.(registry.ClientProvider)
 - [ ] Implemented resources using `registry.ClientProvider`
 - [ ] Added module to `provider.go` Configure method
 - [ ] Added module to `DataSources()` and `Resources()` functions
-- [ ] Added blank import in `provider.go`
+- [ ] Generated and inspected the side-effect import under `internal/provider/`
 - [ ] Tested that resources work correctly
 - [ ] Verified shared client is used by all modules
 
@@ -392,7 +392,7 @@ Run Terraform and check that all modules log the **same pointer address**.
 
 1. **Forgetting `init.go`**: Resources won't auto-register
 2. **Wrong ModuleKey**: Must match between resource and module
-3. **Missing blank import**: Resource `init()` never runs
+3. **Missing generated side-effect import**: Resource `init()` never runs
 4. **Importing provider package**: Creates cyclic import
 5. **Creating separate clients**: Defeats shared client benefits
 
@@ -427,7 +427,9 @@ var (
 
 ### Level 1 — Global RWMutex
 
-A single provider-wide lock. CRUD and deploy operations acquire it as a **read lock**; only truly global exclusive operations (e.g. provider shutdown) would need a **write lock**. Currently no operations use `LockGlobal`.
+A single provider-wide lock. CRUD and fabric-scoped deploy operations acquire
+it as a **read lock**. Provider-wide deployment coordination uses `LockGlobal`
+to acquire it as a **write lock**.
 
 ### Level 2 — Per-Fabric RWMutex
 
@@ -442,8 +444,8 @@ One per (fabric, resource) pair — e.g. `"global:fabric"`, `"global:inventory_s
 | Mode | Global | Fabric | Resource | Used by |
 |---|---|---|---|---|
 | **`LockCRUD`** | `RLock` | `RLock` | `Lock` | `Get`, `Post`, `Put`, `Delete` on a specific resource |
-| **`LockDeploy`** | `RLock` | **`WLock`** | — | `ConfigSaveAndDeploy` (config-save + config-deploy) |
-| **`LockGlobal`** | **`WLock`** | — | — | Reserved for provider-wide exclusive operations |
+| **`LockDeploy`** | `RLock` | **`WLock`** | — | Resource-scoped deployment for one fabric |
+| **`LockGlobal`** | **`WLock`** | — | — | Provider-wide config-save and deployment coordination |
 
 ## The `Acquire` / `LockGuard` API
 
@@ -465,20 +467,22 @@ The standard HTTP methods in `NexusDashboardAPICommon` (`Get`, `Post`, `Put`, `D
 
 ```go
 // From ndapi.go — Post acquires locks automatically
-func (c NexusDashboardAPICommon) Post(payload []byte, disablePayloadLog ...bool) (gjson.Result, error) {
+func (c NexusDashboardAPICommon) Post(payload []byte, opts *APIOptions) (gjson.Result, error) {
     guard := Acquire(c.FabricScope(), c.NexusDashboardAPI.RscName(), LockCRUD)
     defer guard.Release()
 
     url := c.NexusDashboardAPI.PostUrl()
     // Panic guard: deploy URLs must use DeployPost, not Post
-    if strings.Contains(url, "deploy") {
+    path, _, _ := strings.Cut(url, "?")
+    if strings.HasSuffix(path, "/deploy") {
         panic("Deploy URL detected in Post call. Use DeployPost method for deployments")
     }
     // ... HTTP call ...
 }
 ```
 
-`DeployPost` is the exception — it acquires **no locks** because it is always called within a deploy context where `LockDeploy` is already held by the caller.
+`DeployPost` is the exception — it acquires **no locks** because the caller
+already holds the appropriate `LockDeploy` or `LockGlobal` guard.
 
 ## Adding a New Resource — Step by Step
 
@@ -510,7 +514,7 @@ type NexusDashboardAPI interface {
     PostUrl() string
     PutUrl() string
     DeleteUrl() string
-    GetDeleteQP() []string
+    GetQueryParams() []string
     RscName() string
 }
 ```
@@ -543,7 +547,7 @@ func NewInventoryAPI(client *nd.Client, fabric string) *InventoryAPI {
 }
 
 func (c *InventoryAPI) RscName() string      { return RscNameInventorySwitch }
-func (c *InventoryAPI) GetDeleteQP() []string { return nil }
+func (c *InventoryAPI) GetQueryParams() []string { return nil }
 
 // PostUrl dispatches to the correct endpoint based on the current operation:
 func (c *InventoryAPI) PostUrl() string {
@@ -561,7 +565,9 @@ func (c *InventoryAPI) PostUrl() string {
 
 **Key constructor points:**
 - Takes `(client *nd.Client, fabric string)` — `Fabric` is used by `FabricScope()` for lock scoping.
-- `papi.NexusDashboardAPI = papi` is **mandatory** — enables self-referencing interface dispatch that makes `Post()`, `Get()`, etc. call your `PostUrl()`, `GetUrl()`, etc.
+- Before common CRUD dispatch, `NexusDashboardAPI` must reference the concrete
+  API value that owns the selected endpoint. Constructors normally bind this
+  self-reference. An immutable endpoint selector binds it on the returned copy.
 - No `mutex` field or `GetLock()` method — locking is handled internally by `Acquire`.
 
 ### Step 3: The `SetOperation` Pattern
@@ -594,18 +600,25 @@ invAPI.FabricName = fabricName
 
 // Discover
 invAPI.SetOperation(api.OpShallowDiscovery)
-resp, err := invAPI.Post(discoveryPayload, true)  // true = suppress payload logging
+opts := &ndapi.APIOptions{DisablePayloadLog: true}
+resp, err := invAPI.Post(discoveryPayload, opts)
 
 // Add switches
 invAPI.SetOperation(api.OpAddSwitches)
-resp, err = invAPI.Post(addPayload)
+resp, err = invAPI.Post(addPayload, nil)
 
 // Remove switches
 invAPI.SetOperation(api.OpRemoveSwitches)
-resp, err = invAPI.Post(removePayload)
+resp, err = invAPI.Post(removePayload, nil)
 ```
 
 Each `Post()` call automatically acquires `LockCRUD` for `inventory_switch` — no manual locking needed.
+
+For an API with dynamic path segments, an immutable endpoint selector is also
+valid. Each selector returns a copied API value bound to one concrete endpoint
+and sets the self-reference on that copy before common CRUD dispatch. Use one
+selection pattern consistently; do not create separate API structs for each
+operation.
 
 ### Step 4: Use in Resource CRUD Methods
 
@@ -615,7 +628,7 @@ Locking is **automatic** — just create the API instance and call methods:
 func (r *myResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
     myApi := api.NewMyResourceAPI(r.manageClient.ApiClient, ndapi.DefaultFabric)
     // Post() automatically acquires Global.RLock → Fabric.RLock → Resource.Lock
-    result, err := myApi.Post(payload)
+    result, err := myApi.Post(payload, nil)
     // ...
 }
 ```
@@ -624,18 +637,22 @@ You do **not** need to manually call `Acquire` in resource CRUD methods — the 
 
 ### Step 5: Suppress Payload Logging for Sensitive Data
 
-`Post()` and `Put()` accept an optional `disablePayloadLog` flag:
+`Post()` and `Put()` accept `APIOptions`:
 
 ```go
 // Credentials payload — suppress logging
-resp, err := invAPI.Post(credentialPayload, true)
+opts := &ndapi.APIOptions{DisablePayloadLog: true}
+resp, err := invAPI.Post(credentialPayload, opts)
 ```
 
 Use this whenever the payload contains passwords or other sensitive data.
 
 ## Deploy Operations — Critical Section
 
-**Deploy operations require special handling.** A deploy acquires `LockDeploy` (fabric write lock) to prevent any concurrent CRUD operations from running on that fabric during the deploy.
+**Deploy operations require special handling.** Resource-scoped deploys acquire
+`LockDeploy` for one fabric. Provider-wide config-save and deployment
+coordination uses `LockGlobal`. Both prevent conflicting CRUD while the
+deployment operation is active.
 
 ### Why This Matters
 
@@ -649,50 +666,58 @@ Without the fabric write lock:
 From `internal/manage/deployment/deployment.go`:
 
 ```go
-func ConfigSaveAndDeploy(ctx context.Context, client *nd.Client, fabricName string,
-    recalculate bool, deploy bool, dg *diag.Diagnostics) {
-    // Acquire fabric write lock — blocks all CRUD on this fabric
-    guard := ndapi.Acquire(ndapi.DefaultFabric, "", ndapi.LockDeploy)
-    defer guard.Release()
+func ConfigSaveAndDeployWithOpts(ctx context.Context, client *nd.Client,
+    fabricName string, recalculate bool, deploy bool, opts *DeployOptions,
+    dg *diag.Diagnostics) *DeployResult {
+    // Current config-save/deploy spans resources with different lock scopes.
+    guard := ndapi.Acquire("", "", ndapi.LockGlobal)
+    result := &DeployResult{}
+    var deployErr error
 
     if recalculate {
-        respMsg, err := configSave(ctx, client, fabricName, dg)
-        if err != nil {
-            dg.AddError("Error Saving Config", fmt.Sprintf("%v: %s", err, respMsg))
-            return
+        if _, err := doConfigSave(ctx, client, fabricName, opts); err != nil {
+            guard.Release()
+            dg.AddError("Error Saving Config", err.Error())
+            return result
         }
     }
     if deploy {
-        respMsg, err := configDeploy(ctx, client, fabricName)
-        if err != nil {
-            dg.AddError("Error Deploying Config", fmt.Sprintf("%v: %s", err, respMsg))
-            return
-        }
+        _, deployErr = doDeploy(ctx, client, fabricName, opts)
     }
+
+    // Deployment-history lookup takes the common CRUD lock.
+    guard.Release()
+    if deployErr != nil {
+        history := fetchDeploymentFailures(client, fabricName, 5)
+        // ... add the combined diagnostic
+    }
+    return result
 }
 ```
 
-Inside `configSave` and `configDeploy`:
+Inside `doConfigSave` and `doDeploy`:
 ```go
-func configSave(ctx context.Context, client *nd.Client, fabricName string, dg *diag.Diagnostics) (string, error) {
+func doConfigSave(ctx context.Context, client *nd.Client, fabricName string, opts *DeployOptions) (string, error) {
     configAPI := api.NewConfigAPI(client, ndapi.DefaultFabric)
     configAPI.FabricName = fabricName
     configAPI.SetOperation(api.OpConfigSave)
-    resp, err := configAPI.DeployPost(nil)   // DeployPost — no CRUD locks
+    resp, err := configAPI.DeployPost(nil, nil) // DeployPost — no CRUD locks
     // ...
 }
 ```
 
 ### Rules for Deploy
 
-1. **Acquire `LockDeploy` before calling `DeployPost()`** — `DeployPost()` intentionally acquires no locks; the caller controls the scope via `Acquire`.
-2. **Always `defer guard.Release()`** — ensures locks are released even if the deploy fails.
+1. **Acquire the appropriate deploy or global guard before calling `DeployPost()`** — `DeployPost()` intentionally acquires no locks; the caller controls the scope via `Acquire`.
+2. **Release the guard on every exit path.** Use `defer` when all remaining work belongs inside the guard. Release explicitly before any follow-up call that acquires a common CRUD lock, and release on earlier returns.
 3. **Never call `Post()` for deploy URLs** — `Post()` has a **panic guard** that detects deploy URLs and crashes immediately. Always use `DeployPost()` instead.
-4. **Use `DeployPost()` for all API calls within a deploy context** — calling `Post()`, `Put()`, etc. inside a `LockDeploy` scope will deadlock because those methods attempt to acquire `LockCRUD` (which takes a Fabric RLock, but the deploy already holds the Fabric WLock).
+4. **Use `DeployPost()` for all API calls within a deploy context** — calling `Post()`, `Put()`, etc. while holding `LockDeploy` or `LockGlobal` can deadlock because those methods acquire `LockCRUD`.
 
 ### Deadlock Prevention
 
-The key invariant: **never acquire a `LockCRUD` while holding `LockDeploy`** on the same fabric. The `LockCRUD` path takes `Fabric.RLock`, which will deadlock against the `Fabric.WLock` held by `LockDeploy`. This is why `configSave` and `configDeploy` use `DeployPost()` instead of `Post()`.
+The key invariant: **never acquire `LockCRUD` while holding an overlapping
+`LockDeploy` or `LockGlobal` guard**. This is why deployment paths use
+`DeployPost()` instead of `Post()`.
 
 ## Custom API Methods
 
@@ -718,9 +743,15 @@ This uses a POST to a `/remove` endpoint for deletion — the standard `Delete()
 
 The `InventoryFSM` (in `inventory_fsm.go`) drives multi-step workflows like discovery → add → wait → credentials → roles → config-save → deploy. Each step calls the API methods which acquire and release locks independently per call.
 
-**Key principle:** Locks are held only for the duration of a single API call, not across the entire FSM lifecycle. This allows other resources to interleave their operations between FSM steps.
+**Key principle:** Locks are not held across asynchronous convergence polling
+or the entire FSM lifecycle. A multi-request submission may hold `LockDeploy`
+across the synchronous preview and deploy calls when they form one logical
+submission, but it releases the lock before waits and status polling. This
+allows other resources to interleave their operations while the controller and
+devices converge.
 
-The FSM handles deploy via `ConfigSaveAndDeploy`, which acquires `LockDeploy` only for the config-save + deploy steps — not for the entire workflow.
+The FSM handles deploy via `ConfigSaveAndDeploy`, which acquires `LockGlobal`
+only for the config-save and deploy steps.
 
 ## Source Files
 
@@ -728,7 +759,7 @@ The FSM handles deploy via `ConfigSaveAndDeploy`, which acquires `LockDeploy` on
 |---|---|
 | `internal/common/ndapi/locks.go` | Lock hierarchy (`globalMu`, `fabricMu`, `resourceMu`), `LockMode`, `LockGuard`, `Acquire()`, `DefaultFabric` |
 | `internal/common/ndapi/ndapi.go` | `NexusDashboardAPI` interface, `NexusDashboardAPICommon` with `Get`/`Post`/`Put`/`Delete`/`DeployPost`, `FabricScope()` |
-| `internal/manage/deployment/deployment.go` | Reference deploy implementation using `Acquire(fabric, "", LockDeploy)` |
+| `internal/manage/deployment/deployment.go` | Reference config-save and deploy implementation using `Acquire("", "", LockGlobal)` |
 | `internal/manage/api/inventory_api.go` | Real example: `InventoryAPI` with `SetOperation` pattern |
 | `internal/manage/api/config_api.go` | `ConfigAPI` used by deploy (`DeployPost`) |
 | `internal/manage/api/fabric_api.go` | `FabricAPI` — simple single-endpoint example |
@@ -739,15 +770,15 @@ The FSM handles deploy via `ConfigSaveAndDeploy`, which acquires `LockDeploy` on
 - [ ] Defined resource name constant in your own API file (never in `common/ndapi/`)
 - [ ] API struct embeds `ndapi.NexusDashboardAPICommon`
 - [ ] Constructor takes `(client *nd.Client, fabric string)` and sets `papi.Fabric = fabric`
-- [ ] `papi.NexusDashboardAPI = papi` (self-reference for interface dispatch)
+- [ ] `NexusDashboardAPI` is bound to the concrete endpoint value before common CRUD dispatch
 - [ ] `RscName()` returns the resource name constant
-- [ ] All interface methods implemented: `GetUrl`, `PostUrl`, `PutUrl`, `DeleteUrl`, `GetDeleteQP`
-- [ ] Multi-endpoint API uses `SetOperation` pattern (not multiple API structs)
-- [ ] Sensitive payloads use `Post(payload, true)` to suppress logging
+- [ ] All interface methods implemented: `GetUrl`, `PostUrl`, `PutUrl`, `DeleteUrl`, `GetQueryParams`
+- [ ] Multi-endpoint API consistently uses `SetOperation` or immutable endpoint selectors (not multiple API structs)
+- [ ] Sensitive payloads use `APIOptions{DisablePayloadLog: true}`
 - [ ] Any custom mutating methods use `ndapi.Acquire(..., ndapi.LockCRUD)`
 - [ ] Deploy operations use `ndapi.Acquire(..., ndapi.LockDeploy)` + `DeployPost()`
 - [ ] No `Post()`/`Put()`/`Delete()` calls inside a `LockDeploy` scope (deadlock risk)
-- [ ] Tested concurrent operations to verify no deadlocks or races
+- [ ] If concurrent same-fabric instances are supported, acceptance coverage verifies no deadlocks or races
 
 ---
 
@@ -965,6 +996,8 @@ The provider includes a **SwitchDB** — a lazily-loaded, thread-safe, per-fabri
 NexusDashboardManage
   └── SwitchDB                          ← internal/manage/switch_db.go
         ├── byIP map[fabric]map[IP]*SwitchEntry   ← primary index (O(1) by IP)
+        ├── collidingBySerial map[fabric]map[serial]*SwitchEntry
+        │                                          ← serial fallback for ambiguous IPs
         ├── client *nd.Client                      ← for lazy loading
         └── sync.RWMutex                           ← thread safety
 ```
@@ -988,13 +1021,13 @@ type SwitchEntry struct {
 
 All lookups accept `(ctx context.Context, fabricName string, ...)` and return `(result, bool)`.
 
-### IP → Serial (O(1))
+### Unique IP → Serial (O(1))
 
 ```go
 serial, ok := r.manageClient.SwitchDB.GetSerialByIP(ctx, fabricName, ipAddress)
 ```
 
-### Serial → IP (O(n) scan)
+### Serial → IP (O(n) scan with collision fallback)
 
 ```go
 ip, ok := r.manageClient.SwitchDB.GetIPBySerial(ctx, fabricName, serialNumber)
@@ -1028,11 +1061,16 @@ The first lookup for a given fabric triggers `GET /manage/fabrics/{fabric}/switc
 
 ### IP Indexing
 
-Switches are indexed by IP address. `FabricManagementIp` is preferred; if empty, `IPAddress` is used as fallback. This matches how NDFC reports switch addresses.
+Switches are indexed under both `FabricManagementIp` and `IPAddress` when
+the values are present and distinct. If different serial numbers report the
+same IP, that IP is omitted because it is ambiguous. Both switches remain
+available through exact serial-number lookup.
 
 ### Cache Invalidation
 
-Call `ClearFabric(fabricName)` after any operation that adds, removes, or modifies switches in a fabric. This drops the cached data for that fabric; the next lookup will trigger a fresh API fetch.
+Call `ClearFabric(fabricName)` after any operation that adds, removes, or
+modifies switches in a fabric. This drops both indexes for that fabric; the
+next lookup will trigger a fresh API fetch.
 
 ## Usage in Resources
 
@@ -1090,8 +1128,7 @@ The `inventory_switch` resource continues to use its own direct `getAllSwitchesB
 
 | File | Contents |
 |---|---|
-| `internal/manage/switch_db.go` | `SwitchDB` struct, `SwitchEntry`, all lookup/clear methods, `ensureLoaded` with API fetch |
-| `internal/manage/switch_db_test.go` | Unit tests: IP lookup, serial lookup, clear, concurrent reads, JSON parsing, IP indexing preference |
+| `internal/manage/switch_db.go` | `SwitchDB` struct, `SwitchEntry`, lookup/clear methods, and `loadFabricLocked` with API fetch |
 | `internal/manage/manage.go` | `NexusDashboardManage.SwitchDB` field, initialized in `NewManage()` |
 | `internal/manage/resource_inventory_switch/inventory_switch_crud.go` | `ClearFabric` calls after Create/Update/Delete |
 | `internal/manage/resource_config_deploy/config_deploy_crud.go` | `resolveSwitchIds` — reference implementation of IP-to-serial resolution |
@@ -1102,4 +1139,4 @@ The `inventory_switch` resource continues to use its own direct `getAllSwitchesB
 - [ ] Using `net.ParseIP(id)` to detect IP addresses vs serial numbers
 - [ ] Calling `ClearFabric(fabricName)` after any operation that changes the fabric inventory
 - [ ] Not using SwitchDB from `inventory_switch` (it's the exception)
-- [ ] Unit tests pass: `./run_unit_tests.sh ./internal/manage/...`
+- [ ] Relevant resource acceptance cases cover the required lookup behavior
