@@ -9,7 +9,9 @@
 package ndapi
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"strings"
 
@@ -35,7 +37,11 @@ type NexusDashboardAPICommon struct {
 
 // APIOptions encapsulates optional settings for API calls.
 type APIOptions struct {
-	DisablePayloadLog bool // suppress body logging for sensitive payloads
+	// DisablePayloadLog suppresses SDK logging of request and response bodies.
+	DisablePayloadLog bool
+
+	// Context is the optional operation context for the SDK request.
+	Context context.Context
 }
 
 // Mods builds the request modifier list from the options and payload.
@@ -45,6 +51,13 @@ func (o *APIOptions) Mods(payload []byte) []func(*nd.Req) {
 	var mods []func(*nd.Req)
 	if o != nil && o.DisablePayloadLog {
 		mods = append(mods, nd.NoLogPayload)
+	}
+	// Apply the operation deadline to in-flight requests. WithContext returns
+	// a copy, so replace the request the SDK will send.
+	if o != nil && o.Context != nil {
+		mods = append(mods, func(req *nd.Req) {
+			req.HttpReq = req.HttpReq.WithContext(o.Context)
+		})
 	}
 	if !json.Valid(payload) {
 		mods = append(mods, nd.RemoveContentType)
@@ -58,9 +71,24 @@ func (c NexusDashboardAPICommon) FabricScope() string {
 	return fabricOrDefault(c.Fabric)
 }
 
-func (c NexusDashboardAPICommon) Get() ([]byte, error) {
+// Get reads under the standard CRUD lock and forwards request modifiers such
+// as payload-log suppression and operation context.
+func (c NexusDashboardAPICommon) Get(mods ...func(*nd.Req)) ([]byte, error) {
 	guard := Acquire(c.FabricScope(), c.NexusDashboardAPI.RscName(), LockCRUD)
 	defer guard.Release()
+	return c.get(mods...)
+}
+
+// GetWithDeployLock reads status during deployment using the caller's active
+// fabric write lock. Taking the normal CRUD lock here would deadlock.
+func (c NexusDashboardAPICommon) GetWithDeployLock(guard *LockGuard, mods ...func(*nd.Req)) ([]byte, error) {
+	if !guard.holdsDeployLock(c.FabricScope()) {
+		return nil, fmt.Errorf("active deploy lock required for fabric %q", c.FabricScope())
+	}
+	return c.get(mods...)
+}
+
+func (c NexusDashboardAPICommon) get(mods ...func(*nd.Req)) ([]byte, error) {
 	url := c.NexusDashboardAPI.GetUrl()
 	// Append query parameters (e.g. configOnly=true) if the resource provides them.
 	if qp := c.NexusDashboardAPI.GetQueryParams(); len(qp) > 0 {
@@ -74,7 +102,7 @@ func (c NexusDashboardAPICommon) Get() ([]byte, error) {
 	if c.Client == nil {
 		log.Printf("************Client is nil********************")
 	}
-	res, err := c.Client.GetRawJson(url)
+	res, err := c.Client.GetRawJson(url, mods...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,9 +115,23 @@ func (c NexusDashboardAPICommon) Get() ([]byte, error) {
 func (c NexusDashboardAPICommon) Post(payload []byte, opts *APIOptions) (gjson.Result, error) {
 	guard := Acquire(c.FabricScope(), c.NexusDashboardAPI.RscName(), LockCRUD)
 	defer guard.Release()
+	return c.post(payload, opts)
+}
 
+// PostWithDeployLock runs a status query that uses POST while the caller holds
+// the fabric write lock. Deployment submissions still use DeployPost.
+func (c NexusDashboardAPICommon) PostWithDeployLock(guard *LockGuard, payload []byte, opts *APIOptions) (gjson.Result, error) {
+	if !guard.holdsDeployLock(c.FabricScope()) {
+		return gjson.Result{}, fmt.Errorf("active deploy lock required for fabric %q", c.FabricScope())
+	}
+	return c.post(payload, opts)
+}
+
+func (c NexusDashboardAPICommon) post(payload []byte, opts *APIOptions) (gjson.Result, error) {
 	url := c.NexusDashboardAPI.PostUrl()
-	if strings.Contains(url, "deploy") {
+	path, _, _ := strings.Cut(url, "?")
+	// Match the operation segment so fabric names containing "deploy" work.
+	if strings.HasSuffix(path, "/deploy") {
 		panic("Deploy URL detected in Post call. Use DeployPost method for deployments")
 	}
 
@@ -102,8 +144,14 @@ func (c NexusDashboardAPICommon) Put(payload []byte, opts *APIOptions) (gjson.Re
 	defer guard.Release()
 
 	url := c.NexusDashboardAPI.PutUrl()
-	if strings.Contains(url, "deploy") {
-		panic("Deploy URL detected in Put call. Use DeployPost method for deployments")
+	path, _, _ := strings.Cut(url, "?")
+	if parent, deploy := strings.CutSuffix(path, "/deploy"); deploy {
+		// Restrict the guard to Manage action collections so a CRUD item can
+		// use the literal name "deploy".
+		switch parent[strings.LastIndexByte(parent, '/')+1:] {
+		case "actions", "switchActions", "interfaceActions", "networkActions", "tenantActions", "vrfActions":
+			panic("Deploy URL detected in Put call. Use DeployPost method for deployments")
+		}
 	}
 
 	return c.Client.Put(url, string(payload), opts.Mods(payload)...)
@@ -136,7 +184,8 @@ func (c NexusDashboardAPICommon) Delete(payload ...[]byte) (gjson.Result, error)
 	return res, err
 }
 
-// DeployPost performs a POST for deploy/save operations (no CRUD locks).
+// DeployPost performs a caller-locked deployment POST and forwards SDK options.
+// It does not acquire a CRUD lock.
 func (c NexusDashboardAPICommon) DeployPost(payload []byte, opts *APIOptions) (gjson.Result, error) {
 	url := c.NexusDashboardAPI.PostUrl()
 	log.Printf("Deploy Post URL: %s\n", url)
