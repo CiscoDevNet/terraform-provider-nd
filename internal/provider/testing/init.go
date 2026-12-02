@@ -24,9 +24,11 @@ type Config struct {
 
 // NDConfig represents the ND controller configuration
 type NDConfig struct {
-	URL                      string                         `yaml:"url"`
-	User                     string                         `yaml:"user"`
-	Password                 string                         `yaml:"pwd"`
+	URL      string `yaml:"url"`
+	User     string `yaml:"user"`
+	Password string `yaml:"pwd"`
+	// Domain is optional; empty preserves go-nd DefaultAuth behavior for existing testbeds.
+	Domain                   string                         `yaml:"domain"`
 	Insecure                 string                         `yaml:"insecure"`
 	Fabric                   string                         `yaml:"fabric"`
 	DeployHistoryDataSource  DeployHistoryDataSourceConfig  `yaml:"deploy_history_datasource"`

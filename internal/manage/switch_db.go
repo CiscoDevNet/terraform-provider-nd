@@ -12,6 +12,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"sync"
 
 	"terraform-provider-nd/internal/common/ndapi"
@@ -24,6 +25,7 @@ import (
 // SwitchEntry represents essential switch information cached from the inventory API.
 type SwitchEntry struct {
 	SerialNumber       string
+	SwitchID           string
 	IPAddress          string
 	FabricManagementIp string
 	Hostname           string
@@ -38,27 +40,35 @@ type switchInventoryResponse struct {
 
 // switchInventoryItem represents a single switch in the inventory API response.
 type switchInventoryItem struct {
-	SerialNumber       string `json:"serialNumber,omitempty"`
-	IPAddress          string `json:"ip,omitempty"`
-	FabricManagementIp string `json:"fabricManagementIp,omitempty"`
-	Hostname           string `json:"hostname,omitempty"`
-	SwitchRole         string `json:"switchRole,omitempty"`
-	Model              string `json:"model,omitempty"`
+	SerialNumber       string          `json:"serialNumber,omitempty"`
+	SwitchID           json.RawMessage `json:"switchId,omitempty"`
+	IPAddress          string          `json:"ip,omitempty"`
+	FabricManagementIp string          `json:"fabricManagementIp,omitempty"`
+	Hostname           string          `json:"hostname,omitempty"`
+	SwitchRole         string          `json:"switchRole,omitempty"`
+	Model              string          `json:"model,omitempty"`
 }
 
 // SwitchDB is a thread-safe, lazily-populated cache of switch information
-// indexed by fabric name and IP address. Serial lookups scan the fabric map.
+// indexed by fabric name and IP address. Serial lookups scan the unique-IP map
+// and fall back to the collision index when an IP is ambiguous.
 //
 // The cache is populated on first access per fabric via the inventory API
 // (GET /manage/fabrics/{fabric}/switches). The write lock is held during
 // the API call to prevent duplicate concurrent loads for the same fabric.
 //
+// Duplicate IP safety: if different switch serials report the same IP, that
+// IP is deliberately omitted from the cache. SwitchDB consumers must then
+// fail IP resolution. The entries remain available by serial number.
+//
 // Invalidation: callers must call ClearFabric after inventory mutations
 // (switch add/remove/update) so subsequent lookups see fresh data.
 type SwitchDB struct {
-	mu     sync.RWMutex
-	byIP   map[string]map[string]*SwitchEntry // fabric → IP → entry
-	client *nd.Client
+	mu                    sync.RWMutex
+	byIP                  map[string]map[string]*SwitchEntry // fabric → IP → entry
+	collidingBySerial     map[string]map[string]*SwitchEntry
+	switchesWithoutSerial map[string][]*SwitchEntry
+	client                *nd.Client
 }
 
 // switchDBInstance is the process-wide singleton, initialised once in
@@ -93,8 +103,10 @@ func ResetSwitchDBForTest() {
 // NewSwitchDB creates a new SwitchDB backed by the given API client.
 func NewSwitchDB(client *nd.Client) *SwitchDB {
 	return &SwitchDB{
-		byIP:   make(map[string]map[string]*SwitchEntry),
-		client: client,
+		byIP:                  make(map[string]map[string]*SwitchEntry),
+		collidingBySerial:     make(map[string]map[string]*SwitchEntry),
+		switchesWithoutSerial: make(map[string][]*SwitchEntry),
+		client:                client,
 	}
 }
 
@@ -118,7 +130,8 @@ func (db *SwitchDB) GetSwitchByIP(ctx context.Context, fabricName, ipAddress str
 }
 
 // GetIPBySerial returns the IP address for a switch identified by serial number.
-// Auto-loads the fabric's switch data on first access. O(n) scan over the fabric's switches.
+// Auto-loads the fabric's switch data on first access. The common path scans
+// the fabric's unique-IP entries and ambiguous-IP entries use the serial index.
 func (db *SwitchDB) GetIPBySerial(ctx context.Context, fabricName, serialNumber string) (string, bool) {
 	entry, ok := db.GetSwitchBySerial(ctx, fabricName, serialNumber)
 	if !ok {
@@ -132,16 +145,64 @@ func (db *SwitchDB) GetIPBySerial(ctx context.Context, fabricName, serialNumber 
 }
 
 // GetSwitchBySerial returns the full SwitchEntry for a switch identified by serial number.
-// Auto-loads the fabric's switch data on first access. O(n) scan over the fabric's switches.
+// Auto-loads the fabric's switch data on first access. The common path scans
+// the fabric's unique-IP entries and ambiguous-IP entries use the serial index.
 func (db *SwitchDB) GetSwitchBySerial(ctx context.Context, fabricName, serialNumber string) (*SwitchEntry, bool) {
 	return db.lookup(ctx, fabricName, func(fabricMap map[string]*SwitchEntry) (*SwitchEntry, bool) {
-		for _, entry := range fabricMap {
-			if entry.SerialNumber == serialNumber {
-				return entry, true
+		return db.findBySerialLocked(fabricName, fabricMap, serialNumber)
+	})
+}
+
+func (db *SwitchDB) findBySerialLocked(fabricName string, fabricMap map[string]*SwitchEntry, serialNumber string) (*SwitchEntry, bool) {
+	for _, entry := range fabricMap {
+		if entry.SerialNumber == serialNumber {
+			return entry, true
+		}
+	}
+	entry, ok := db.collidingBySerial[fabricName][serialNumber]
+	return entry, ok
+}
+
+// ResolveVXLANSerial is for callers that have verified a standalone VXLAN
+// fabric. Its inventory can omit serialNumber and return the serial as
+// switchId. Other consumers keep using the existing serial-only lookups.
+func (db *SwitchDB) ResolveVXLANSerial(ctx context.Context, fabricName, selector string, byIP bool) (string, bool) {
+	if selector == "" {
+		return "", false
+	}
+	entry, found := db.lookup(ctx, fabricName, func(fabricMap map[string]*SwitchEntry) (*SwitchEntry, bool) {
+		withoutSerial := db.switchesWithoutSerial[fabricName]
+		if byIP {
+			entry, ok := fabricMap[selector]
+			if !ok || entry.SerialNumber != "" {
+				return entry, ok
+			}
+			// The legacy IP index treats blank serials as equal. Check their
+			// switch IDs before using an IP to resolve a VXLAN attachment.
+			for _, candidate := range withoutSerial {
+				if (candidate.IPAddress == selector || candidate.FabricManagementIp == selector) && candidate.SwitchID != entry.SwitchID {
+					return nil, false
+				}
+			}
+			return entry, true
+		}
+		if entry, ok := db.findBySerialLocked(fabricName, fabricMap, selector); ok {
+			return entry, true
+		}
+		for _, candidate := range withoutSerial {
+			if candidate.SwitchID == selector {
+				return candidate, true
 			}
 		}
 		return nil, false
 	})
+	if !found {
+		return "", false
+	}
+	if entry.SerialNumber != "" {
+		return entry.SerialNumber, true
+	}
+	return entry.SwitchID, entry.SwitchID != ""
 }
 
 // lookup searches a fabric's switch map using the provided match function.
@@ -189,6 +250,8 @@ func (db *SwitchDB) ClearFabric(fabricName string) {
 	db.mu.Lock()
 	defer db.mu.Unlock()
 	delete(db.byIP, fabricName)
+	delete(db.collidingBySerial, fabricName)
+	delete(db.switchesWithoutSerial, fabricName)
 }
 
 // IsFabricLoaded returns true if the fabric's switch data has been loaded.
@@ -221,35 +284,69 @@ func (db *SwitchDB) loadFabricLocked(ctx context.Context, fabricName string) err
 	}
 
 	fabricMap := make(map[string]*SwitchEntry, len(resp.Switches)*2)
-	for _, sw := range resp.Switches {
-		if sw.FabricManagementIp == "" && sw.IPAddress == "" {
-			continue // skip entries without any IP
+	// SwitchDB is shared by config-deploy, interfaces, VRFs, and future manage
+	// resources. Keep an ambiguous IP unavailable to every caller rather than
+	// relying on inventory order and silently choosing the last matching row.
+	ambiguousIPs := make(map[string]struct{})
+	colliding := make(map[string]*SwitchEntry)
+	indexIP := func(ipAddress string, entry *SwitchEntry) {
+		if ipAddress == "" {
+			return
 		}
-
+		if _, ambiguous := ambiguousIPs[ipAddress]; ambiguous {
+			colliding[entry.SerialNumber] = entry
+			return
+		}
+		if existing, found := fabricMap[ipAddress]; found && existing.SerialNumber != entry.SerialNumber {
+			delete(fabricMap, ipAddress)
+			ambiguousIPs[ipAddress] = struct{}{}
+			colliding[existing.SerialNumber] = existing
+			colliding[entry.SerialNumber] = entry
+			tflog.Warn(ctx, "SwitchDB: duplicate switch IP omitted from lookup", map[string]interface{}{
+				"fabric": fabricName,
+				"ip":     ipAddress,
+			})
+			return
+		}
+		fabricMap[ipAddress] = entry
+	}
+	var withoutSerial []*SwitchEntry
+	for _, sw := range resp.Switches {
+		var switchID string
+		// Legacy inventory consumers never needed switchId. Decode the
+		// optional fallback independently so it cannot invalidate a serial row.
+		if len(sw.SwitchID) != 0 {
+			_ = json.Unmarshal(sw.SwitchID, &switchID)
+		}
 		entry := &SwitchEntry{
 			SerialNumber:       sw.SerialNumber,
+			SwitchID:           switchID,
 			IPAddress:          sw.IPAddress,
 			FabricManagementIp: sw.FabricManagementIp,
 			Hostname:           sw.Hostname,
 			SwitchRole:         sw.SwitchRole,
 			Model:              sw.Model,
 		}
+		if entry.SerialNumber == "" {
+			withoutSerial = append(withoutSerial, entry)
+		}
 
 		// Index under both IP addresses so lookups work regardless of
 		// which address the user specifies. Both point to the same entry.
-		if sw.FabricManagementIp != "" {
-			fabricMap[sw.FabricManagementIp] = entry
-		}
+		indexIP(sw.FabricManagementIp, entry)
 		if sw.IPAddress != "" && sw.IPAddress != sw.FabricManagementIp {
-			fabricMap[sw.IPAddress] = entry
+			indexIP(sw.IPAddress, entry)
 		}
 	}
 
 	db.byIP[fabricName] = fabricMap
+	db.collidingBySerial[fabricName] = colliding
+	db.switchesWithoutSerial[fabricName] = withoutSerial
 
 	tflog.Debug(ctx, "SwitchDB: loaded fabric inventory", map[string]interface{}{
-		"fabric":   fabricName,
-		"switches": len(fabricMap),
+		"fabric":         fabricName,
+		"unique_ip_keys": len(fabricMap),
+		"collisions":     len(colliding),
 	})
 
 	return nil
@@ -259,10 +356,17 @@ func (db *SwitchDB) loadFabricLocked(ctx context.Context, fabricName string) err
 // Uses CRUD lock scoping to participate in the provider's lock hierarchy.
 func (db *SwitchDB) fetchSwitches(ctx context.Context, fabricName string) ([]byte, error) {
 	invAPI := api.NewInventoryAPI(db.client, ndapi.DefaultFabric)
-	invAPI.FabricName = fabricName
+	// SwitchDB keeps raw fabric names as cache keys, but InventoryAPI formats its
+	// path directly. Escape here so every consumer of the shared cache sends the
+	// fabric as one URL segment without changing other InventoryAPI call sites.
+	invAPI.FabricName = url.PathEscape(fabricName)
 	invAPI.SetOperation(api.OpGetAllSwitches)
 
-	respData, err := invAPI.Get()
+	// SwitchDB is shared by multiple manage resources. Forward the caller's
+	// context through the existing common API path so a cache-miss read observes
+	// Terraform cancellation, while keeping inventory response bodies out of logs.
+	opts := ndapi.APIOptions{DisablePayloadLog: true, Context: ctx}
+	respData, err := invAPI.Get(opts.Mods(nil)...)
 	if err != nil {
 		return nil, fmt.Errorf("inventory API error: %w", err)
 	}

@@ -19,10 +19,11 @@ import (
 // Inventory API endpoints
 const (
 	// Switch management endpoints
-	UrlFabricSwitches     = "/manage/fabrics/%s/switches"
-	UrlFabricSwitch       = "/manage/fabrics/%s/switches/%s"
-	UrlFabricSwitchRole   = "/manage/fabrics/%s/switchActions/changeRoles"
-	UrlFabricSwitchRemove = "/manage/fabrics/%s/switchActions/remove"
+	UrlFabricSwitches      = "/manage/fabrics/%s/switches"
+	UrlFabricSwitch        = "/manage/fabrics/%s/switches/%s"
+	UrlSwitchPendingConfig = "/manage/fabrics/%s/switches/%s/pendingConfig"
+	UrlFabricSwitchRole    = "/manage/fabrics/%s/switchActions/changeRoles"
+	UrlFabricSwitchRemove  = "/manage/fabrics/%s/switchActions/remove"
 
 	// Discovery endpoints
 	UrlShallowDiscovery = "/manage/fabrics/%s/actions/shallowDiscovery"
@@ -78,6 +79,7 @@ const (
 	OpChangeDiscoveryCredentials
 	OpChangeIpCollection
 	OpChangeDiscoveryInterfaceOrVrf
+	OpGetSwitchPendingConfig
 )
 
 func NewInventoryAPI(client *nd.Client, fabric string) *InventoryAPI {
@@ -94,6 +96,8 @@ func (c *InventoryAPI) GetUrl() string {
 		return fmt.Sprintf(UrlFabricSwitch, c.FabricName, c.SerialNumber)
 	case OpGetAllSwitches:
 		return fmt.Sprintf(UrlFabricSwitches, c.FabricName)
+	case OpGetSwitchPendingConfig:
+		return fmt.Sprintf(UrlSwitchPendingConfig, c.FabricName, c.SerialNumber)
 	case OpGetDiscoveryStatus:
 		return fmt.Sprintf(UrlDiscoveryStatus, c.FabricName)
 	case OpValidateCredentials:

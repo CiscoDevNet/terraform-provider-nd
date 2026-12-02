@@ -105,8 +105,15 @@ func getResourceMu(fabric, resource string) *sync.Mutex {
 
 // LockGuard holds the state needed to release acquired locks in reverse order.
 type LockGuard struct {
-	releases []func()
-	desc     string
+	releases     []func()
+	desc         string
+	deployFabric string
+}
+
+// holdsDeployLock checks that the caller still holds this fabric's write lock.
+// The owner must wait for its guarded requests to finish before Release.
+func (g *LockGuard) holdsDeployLock(fabric string) bool {
+	return g != nil && len(g.releases) != 0 && g.deployFabric == fabric
 }
 
 // Release unlocks all held locks in reverse acquisition order (LIFO).
@@ -164,6 +171,7 @@ func Acquire(fabric, resource string, mode LockMode) *LockGuard {
 		fm := getFabricMu(fabric)
 		fm.Lock()
 		guard.add(fm.Unlock)
+		guard.deployFabric = fabric
 
 	case LockGlobal:
 		guard.desc = "Global"
