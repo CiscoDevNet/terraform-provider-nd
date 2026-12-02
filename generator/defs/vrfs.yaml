@@ -1,0 +1,826 @@
+---
+resource:
+  name: vrfs
+  rest_endpoint: /manage/fabrics/{fabricName}/vrfs
+  doc_category: Fabrics
+  generate_tf_resource: true
+  skip_equality: false
+  category: manage
+  description: >-
+    Manages built-in VRFs and their explicit switch attachments on standalone Nexus Dashboard VXLAN iBGP and eBGP fabrics. Use one nd_vrfs resource per fabric. Network operations can change VRF attachment state: deploying a Network can deploy a pending VRF attachment even when the VRF has deploy = false (the next refresh reports the changed attach_state), Network cleanup can complete a pending VRF detach, and an out-of-band Network attach can implicitly attach its VRF. Nexus Dashboard refuses a VRF detach on a switch while a Network is attached there, and refuses VRF definition removal while any Network references it. Terraform cannot order the dependent Network change before a VRF update in the same apply, so first apply the Network detach or removal and then apply the VRF detach or removal. Normal destroy remains safe because Terraform follows reverse dependency order.
+  import_id:
+    - "'DC_FABRIC/[BLUE]'"
+  import_desc:
+    - "Import reads VRF definitions only. Configure switch attachments explicitly after import."
+    - "For simple names: fabric_name/[comma-separated VRF names]."
+    - "For literal names, pass a JSON object with fabric_name and a vrfs array. Each array entry is one complete VRF name."
+    - >-
+      terraform import nd_vrfs.test_resource_vrfs_1 '{"fabric_name":"DC_FABRIC","vrfs":["BLUE"]}'
+  attributes:
+    - model_name: id
+      tf_name: id
+      description: Terraform resource ID derived from the fabric name and managed VRF names.
+      type: String
+      id: true
+      computed: true
+      payload_hide: true
+
+    - model_name: fabricName
+      tf_name: fabric_name
+      description: Name of the standalone VXLAN fabric that owns every VRF in this resource.
+      type: String
+      mandatory: true
+      tf_requires_replace: true
+      payload_hide: true
+      validator: 'LengthBetween(1, 64), stringvalidator.RegexMatches(regexp.MustCompile(`^\S(.*\S)?$`), "must not be blank or have leading or trailing whitespace")'
+      example: DC_FABRIC
+
+    - model_name: deploy
+      tf_name: deploy
+      description: Deploys every explicit attachment owned by this resource after an applicable change. This one-way policy may change from false to true but not from true to false; false is not an undeploy operation. It conflicts with any per-VRF `deploy = true` value and never deploys unrelated fabric VRFs.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      default_value: false
+      payload_hide: true
+      example: false
+
+    - model_name: vrfs
+      tf_name: vrfs
+      description: Exact set of VRF definitions owned by this resource, keyed by VRF name. An empty map safely removes all previously owned entries; names outside this map are never adopted.
+      type: Map
+      mandatory: true
+      bulk: true
+      validator: 'KeysAre(stringvalidator.LengthBetween(1, 94), stringvalidator.RegexMatches(regexp.MustCompile(`^\S(.*\S)?$`), "must not be blank or have leading or trailing whitespace"))'
+      example: BLUE
+      attributes:
+        - model_name: fabricName
+          tf_name: fabric_name
+          description: Fabric name injected into VRF API payloads by the provider.
+          type: String
+          tf_hide: true
+
+        - model_name: vrfName
+          tf_name: vrf_name
+          description: VRF name injected from the parent map key by the provider.
+          type: String
+          tf_hide: true
+
+        - model_name: vrfType
+          tf_name: vrf_type
+          description: Manage VRF discriminator derived from the verified standalone fabric management type.
+          type: String
+          tf_hide: true
+
+        - model_name: vrfId
+          tf_name: vrf_id
+          description: Layer-3 VNI identifier. When omitted during creation, Nexus Dashboard allocates it and the provider retains the observed value. Changing an existing value is rejected.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(1, 16777214)'
+          example: 50001
+
+        - model_name: routeDistinguisherId
+          tf_name: route_distinguisher_id
+          description: IOS-XE route-distinguisher identifier. Nexus Dashboard may allocate the value when omitted and remains authoritative for platform applicability.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(0, 65535)'
+          ndfc_nested:
+            - coreData
+
+        - model_name: vlanId
+          tf_name: vlan_id
+          description: VLAN identifier for the VRF SVI. When omitted, Nexus Dashboard can assign the VLAN at attachment time. Definition state reflects the VLAN when Nexus Dashboard returns it. This field is incompatible with effective L3-VNI-without-VLAN mode.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(2, 4094)'
+          example: 2001
+
+        - model_name: vrfVlanName
+          tf_name: vlan_name
+          description: Name of the VRF SVI VLAN. Null preserves the current value; an explicit empty value is not supported.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthBetween(1, 128), stringvalidator.RegexMatches(regexp.MustCompile(`^[^?,\\\s]+$`), "must not contain question marks, commas, backslashes, or whitespace")'
+          ndfc_nested:
+            - coreData
+          example: BLUE_VLAN
+
+        - model_name: vrfInterfaceDescription
+          tf_name: interface_description
+          description: Description applied to the VRF SVI. Null preserves the current value; an explicit empty value is not supported.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthBetween(1, 255)'
+          ndfc_nested:
+            - coreData
+          example: BLUE L3 VNI SVI
+
+        - model_name: vrfDescription
+          tf_name: vrf_description
+          description: Description of the VRF. Null preserves the current value; an explicit empty value is not supported.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthBetween(1, 255)'
+          ndfc_nested:
+            - coreData
+          example: Application routing domain
+
+        - model_name: mtu
+          tf_name: mtu
+          description: MTU of the VLAN-backed VRF SVI. The provider supplies the applicable creation baseline and omits it in L3-VNI-without-VLAN mode.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(68, 9216)'
+          ndfc_nested:
+            - coreData
+          example: 9216
+
+        - model_name: l3VniWithoutVlan
+          tf_name: l3vni_without_vlan
+          description: Enables an NX-OS L3 VNI without an SVI VLAN. Its effective value is resolved from explicit intent, observed state, and the verified fabric default.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: routingTag
+          tf_name: loopback_routing_tag
+          description: NX-OS routing tag applied to redistributed routes. Zero is a meaningful value.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(0, 4294967295)'
+          ndfc_nested:
+            - coreData
+
+        - model_name: vrfRouteMap
+          tf_name: redistribute_direct_route_map
+          description: IPv4 route map used to redistribute directly connected routes. Null preserves the current value.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - coreData
+          example: FABRIC-RMAP-REDIST-SUBNET
+
+        - model_name: v6VrfRouteMap
+          tf_name: ipv6_redistribute_direct_route_map
+          description: IPv6 route map used to redistribute directly connected routes. On creation, an omitted value follows the effective IPv4 route-map fallback.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - coreData
+
+        - model_name: maxBgpPaths
+          tf_name: max_bgp_paths
+          description: Maximum number of equal-cost eBGP paths. Nexus Dashboard remains authoritative for platform-specific limits.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(1, 64)'
+          ndfc_nested:
+            - coreData
+
+        - model_name: maxIbgpPaths
+          tf_name: max_ibgp_paths
+          description: Maximum number of equal-cost iBGP paths. Nexus Dashboard remains authoritative for platform-specific limits.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(1, 64)'
+          ndfc_nested:
+            - coreData
+
+        - model_name: ipv6LinkLocal
+          tf_name: ipv6_link_local
+          description: Enables NX-OS IPv6 link-local addressing on a VLAN-backed VRF SVI. It is forbidden in effective L3-VNI-without-VLAN mode, including when explicitly false.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - coreData
+
+        - model_name: disableRtAuto
+          tf_name: disable_rt_auto
+          description: Disables automatic route-target derivation for the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - coreData
+
+        - model_name: vrfStatus
+          tf_name: vrf_status
+          description: Deployment status reported by Nexus Dashboard. Values are `deployed`, `deploymentInProgress`, `failed`, `inProgress`, `inSync`, `notApplicable`, `outOfSync`, `pending`, `previewInProgress`, and `success`.
+          type: String
+          computed: true
+          payload_hide: true
+          enum_values:
+            - deployed
+            - deploymentInProgress
+            - failed
+            - inProgress
+            - inSync
+            - notApplicable
+            - outOfSync
+            - pending
+            - previewInProgress
+            - success
+
+        - model_name: routeTargetImport
+          tf_name: route_target_import
+          description: VPN import route targets. Null preserves the current value and an explicit empty set clears it. Values are unique and unordered.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - coreData
+          example: '["65000:50001"]'
+
+        - model_name: routeTargetExport
+          tf_name: route_target_export
+          description: VPN export route targets. Null preserves the current value and an explicit empty set clears it. Values are unique and unordered.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - coreData
+          example: '["65000:50001"]'
+
+        - model_name: evpnRouteTargetImport
+          tf_name: route_target_import_evpn
+          description: EVPN import route targets. Null preserves the current value and an explicit empty set requests a clear. If Nexus Dashboard omits a managed empty value on readback, the provider fails closed until that path's clear normalization is verified. Values are unique and unordered.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - coreData
+
+        - model_name: evpnRouteTargetExport
+          tf_name: route_target_export_evpn
+          description: EVPN export route targets. Null preserves the current value and an explicit empty set requests a clear. If Nexus Dashboard omits a managed empty value on readback, the provider fails closed until that path's clear normalization is verified. Values are unique and unordered.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - coreData
+
+        - model_name: advertiseHostRoute
+          tf_name: advertise_host_routes
+          description: Advertises host routes from the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: advertiseDefaultRoute
+          tf_name: advertise_default_route
+          description: Advertises a default route from the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: configureStaticDefaultRoute
+          tf_name: configure_static_default_route
+          description: Configures the fabric-managed static default route for the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: enableVrfVpnRouteLeaking
+          tf_name: enable_vrf_vpn_route_leaking
+          description: Enables VRF-wide VPN route leaking. Nexus Dashboard remains authoritative for fabric and switch applicability. This is VRF configuration, not a deployment control.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpBestPathRelax
+          tf_name: bgp_best_path_relax
+          description: Enables NX-OS BGP best-path AS-path multipath relaxation for the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpLogNeighborChange
+          tf_name: bgp_log_neighbor_change
+          description: Enables BGP neighbor-change logging for the VRF.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpAllowAsIn
+          tf_name: bgp_allow_as_in
+          description: Enables BGP allow-AS-in behavior for VRF-Lite peers.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpAllowAsInNum
+          tf_name: bgp_allow_as_in_num
+          description: Maximum number of occurrences of the local AS allowed in an inbound VRF-Lite route.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(1, 10)'
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpAsOverride
+          tf_name: bgp_as_override
+          description: Enables BGP AS override for VRF-Lite peers.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpDisablePeerAsCheck
+          tf_name: bgp_disable_peer_as_check
+          description: Disables BGP peer-AS checking for applicable NX-OS VRF-Lite peers.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpSoftReconfigAlways
+          tf_name: bgp_soft_reconfig_always
+          description: Enables inbound BGP soft reconfiguration for VRF-Lite peers.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpPassword
+          tf_name: bgp_password
+          description: Sensitive nonempty BGP authentication secret for VRF-Lite peers. The value can reside in Terraform state, which must be secured, and is never rendered in generated examples or diagnostics.
+          type: String
+          optional: true
+          computed: true
+          sensitive: true
+          exclude_example: true
+          exclude_test: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - fabricData
+
+        - model_name: bgpPasswordKeyType
+          tf_name: bgp_password_type
+          description: BGP authentication key encoding sent as the canonical Manage string value. Supported values are `3des`, `type6`, and `type7`. Configure it together with `bgp_password`.
+          type: String
+          optional: true
+          computed: true
+          validator: 'OneOf("3des", "type6", "type7")'
+          enum_values:
+            - 3des
+            - type6
+            - type7
+          ndfc_nested:
+            - fabricData
+
+        - model_name: netflow
+          tf_name: netflow
+          description: Enables VRF-Lite NetFlow when an effective monitor is configured. Nexus Dashboard remains authoritative for fabric capability.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+
+        - model_name: netflowMonitor
+          tf_name: netflow_monitor
+          description: NX-OS NetFlow monitor used by the VRF. It is required when effective `netflow` is true.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - fabricData
+
+        - model_name: ipv4Trm
+          tf_name: trm
+          description: Enables IPv4 tenant-routed multicast when the effective TRM dependencies are satisfied. Nexus Dashboard remains authoritative for fabric capability.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v4RpAbsent
+          tf_name: no_rp
+          description: Uses IPv4 SSM/no-RP operation for IPv4 tenant-routed multicast.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v4RpExternal
+          tf_name: rp_external
+          description: Marks the configured IPv4 rendezvous point as external to the fabric.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v4RpAddress
+          tf_name: rp_address
+          description: IPv4 host address of the tenant-routed multicast rendezvous point.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          custom_validator: 'ipv4HostValidator()'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: loopbackNumber
+          tf_name: rp_loopback_id
+          description: Shared RP loopback identifier for active internal IPv4 or IPv6 tenant-routed multicast. Zero is meaningful.
+          type: Int64
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'Between(0, 1023)'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: l3VniMulticastGroup
+          tf_name: underlay_multicast_address
+          description: IPv4 multicast host address used by either tenant-routed multicast family.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          custom_validator: 'ipv4MulticastHostValidator()'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v4MulticastGroup
+          tf_name: overlay_multicast_groups
+          description: IPv4 overlay multicast-group value. ND-valid host-versus-CIDR syntax remains capability-gated and is not prevalidated until a capable-fabric round trip resolves it. Omit the attribute to preserve the current value; an explicit empty string is not supported.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: mvpnRouteTargetImport
+          tf_name: route_target_import_mvpn
+          description: MVPN import route targets. At least one TRM family must be enabled. Null preserves the current value and an explicit empty set requests a clear; an omitted managed empty readback fails closed until this path's clear normalization is verified.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: mvpnRouteTargetExport
+          tf_name: route_target_export_mvpn
+          description: MVPN export route targets. At least one TRM family must be enabled. Null preserves the current value and an explicit empty set requests a clear; an omitted managed empty readback fails closed until this path's clear normalization is verified.
+          type: List:String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: mvpnInterAs
+          tf_name: mvpn_inter_as
+          description: Enables IOS-XE inter-AS MVPN behavior when at least one TRM family is active.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: ipv6Trm
+          tf_name: ipv6_trm
+          description: Enables NX-OS IPv6 tenant-routed multicast when the effective TRM dependencies are satisfied. Nexus Dashboard remains authoritative for fabric capability.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v6RpAbsent
+          tf_name: ipv6_no_rp
+          description: Uses IPv6 SSM/no-RP operation for IPv6 tenant-routed multicast.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v6RpExternal
+          tf_name: ipv6_rp_external
+          description: Marks the configured IPv6 rendezvous point as external to the fabric.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          computed: true
+          use_state: true
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v6RpAddress
+          tf_name: ipv6_rp_address
+          description: IPv6 host address of the tenant-routed multicast rendezvous point.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          custom_validator: 'ipv6HostValidator()'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: v6MulticastGroup
+          tf_name: ipv6_overlay_multicast_group
+          description: IPv6 overlay multicast-group value. ND-valid syntax and requiredness remain capability-gated and are not prevalidated until a capable-fabric round trip resolves them. Omit the attribute to preserve the current value; an explicit empty string is not supported.
+          type: String
+          optional: true
+          computed: true
+          use_state: true
+          validator: 'LengthAtLeast(1)'
+          ndfc_nested:
+            - fabricData
+            - trmData
+
+        - model_name: deploy
+          tf_name: deploy
+          description: Deploys every explicit attachment owned by this VRF after an applicable change. This one-way policy may change from false to true but not from true to false; false is not an undeploy operation. It conflicts with resource-level `deploy = true` and does not add per-attachment deployment.
+          type: Bool
+          ndfc_type: bool
+          optional: true
+          default_value: false
+          payload_hide: true
+
+        - model_name: attachList
+          tf_name: attach_list
+          description: Exact explicit switch attachment set for this VRF, keyed by switch serial number or management IPv4 address. Omitted, null, and an empty map all mean no desired explicit attachments.
+          type: MapNested
+          optional: true
+          bulk: true
+          payload_hide: true
+          example: FDO24520ABC
+          attributes:
+            - model_name: vrfName
+              tf_name: vrf_name
+              description: VRF name injected from the parent VRF map key by the provider.
+              type: String
+              tf_hide: true
+
+            - model_name: switchId
+              tf_name: switch_id
+              description: Canonical switch serial injected after resolving the attachment map key through SwitchDB.
+              type: String
+              tf_hide: true
+
+            - model_name: peerSwitchId
+              tf_name: peer_switch_id
+              description: Canonical peer switch serial returned by Nexus Dashboard for vPC-derived attachment classification.
+              type: String
+              tf_hide: true
+
+            - model_name: switchName
+              tf_name: switch_name
+              description: Switch name reported by Nexus Dashboard.
+              type: String
+              computed: true
+
+            - model_name: vlanId
+              tf_name: vlan
+              description: VLAN reported by Nexus Dashboard for the attachment. Attachment writes use the definition VLAN when it is available. Nexus Dashboard can assign one when it is omitted. This field is read-only and is omitted in L3-VNI-without-VLAN mode.
+              type: Int64
+              computed: true
+
+            - model_name: status
+              tf_name: attach_state
+              description: Attachment deployment status reported by Nexus Dashboard. Values are `deployed`, `deploymentInProgress`, `failed`, `inProgress`, `inSync`, `notApplicable`, `outOfSync`, `pending`, `previewInProgress`, and `success`.
+              type: String
+              computed: true
+              enum_values:
+                - deployed
+                - deploymentInProgress
+                - failed
+                - inProgress
+                - inSync
+                - notApplicable
+                - outOfSync
+                - pending
+                - previewInProgress
+                - success
+
+            - model_name: attach
+              tf_name: attached
+              description: Whether Nexus Dashboard reports the explicit VRF/switch binding as attached.
+              type: Bool
+              ndfc_type: bool
+              computed: true
+
+            - model_name: extraConfig
+              tf_name: freeform_config
+              description: Raw switch configuration associated with the attachment. Null preserves the current value; an explicit empty string clears it.
+              type: String
+              optional: true
+              computed: true
+              use_state: true
+              exclude_example: true
+
+            - model_name: loopbackId
+              tf_name: loopback_id
+              description: Attachment loopback identifier. Zero is meaningful and Nexus Dashboard remains authoritative for platform applicability.
+              type: Int64
+              optional: true
+              computed: true
+              use_state: true
+              validator: 'Between(0, 2147483647)'
+              ndfc_nested:
+                - instanceValues
+              example: 101
+
+            - model_name: loopbackIpv4Address
+              tf_name: loopback_ipv4
+              description: Attachment loopback IPv4 host address without a prefix.
+              type: String
+              optional: true
+              computed: true
+              use_state: true
+              custom_validator: 'ipv4HostValidator()'
+              ndfc_nested:
+                - instanceValues
+              example: 10.1.1.1
+
+            - model_name: loopbackIpv6Address
+              tf_name: loopback_ipv6
+              description: Attachment loopback IPv6 host address without a prefix.
+              type: String
+              optional: true
+              computed: true
+              use_state: true
+              custom_validator: 'ipv6HostValidator()'
+              ndfc_nested:
+                - instanceValues
+
+            - model_name: routeTargetImport
+              tf_name: route_target_import
+              description: Attachment VPN import route targets. Null preserves the current value and an explicit empty set clears it.
+              type: List:String
+              optional: true
+              computed: true
+              use_state: true
+              validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+              ndfc_nested:
+                - instanceValues
+
+            - model_name: routeTargetExport
+              tf_name: route_target_export
+              description: Attachment VPN export route targets. Null preserves the current value and an explicit empty set clears it.
+              type: List:String
+              optional: true
+              computed: true
+              use_state: true
+              validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+              ndfc_nested:
+                - instanceValues
+
+            - model_name: evpnRouteTargetImport
+              tf_name: route_target_import_evpn
+              description: Attachment EVPN import route targets. Null preserves the current value and an explicit empty set requests a clear; an omitted managed empty readback fails closed until this path's clear normalization is verified.
+              type: List:String
+              optional: true
+              computed: true
+              use_state: true
+              validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+              ndfc_nested:
+                - instanceValues
+
+            - model_name: evpnRouteTargetExport
+              tf_name: route_target_export_evpn
+              description: Attachment EVPN export route targets. Null preserves the current value and an explicit empty set requests a clear; an omitted managed empty readback fails closed until this path's clear normalization is verified.
+              type: List:String
+              optional: true
+              computed: true
+              use_state: true
+              validator: 'ValueStringsAre(stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9]{1,10}|(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})){3}):[0-9]{1,9}$`), "must be a two-part numeric-ASN-or-IPv4 route target without surrounding whitespace"))'
+              ndfc_nested:
+                - instanceValues
+
+            - model_name: enableVrfVpnRouteLeaking
+              tf_name: enable_vrf_vpn_route_leaking
+              description: Enables VPN route leaking for this attachment. Nexus Dashboard remains authoritative for applicability. This is attachment configuration, not an attachment-level deployment control.
+              type: Bool
+              ndfc_type: bool
+              optional: true
+              computed: true
+              use_state: true
+              ndfc_nested:
+                - instanceValues

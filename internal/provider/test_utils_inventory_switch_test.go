@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"strconv"
 	"terraform-provider-nd/internal/manage/resource_inventory_switch"
 
@@ -50,13 +51,28 @@ func InventorySwitchModelHelperStateCheck(RscName string, c resource_inventory_s
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("wait_for_ready").String(), "30m"))
 	}
 	if c.DiscoveryUsername != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("discovery_username").String(), c.DiscoveryUsername))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("discovery_username").String(), func(value string) error {
+			if value != c.DiscoveryUsername {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.DiscoveryPassword != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("discovery_password").String(), c.DiscoveryPassword))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("discovery_password").String(), func(value string) error {
+			if value != c.DiscoveryPassword {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.BootstrapPassword != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("bootstrap_password").String(), c.BootstrapPassword))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("bootstrap_password").String(), func(value string) error {
+			if value != c.BootstrapPassword {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.UseNewCredentials {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("use_new_credentials").String(), "true"))
