@@ -1,0 +1,224 @@
+{{/*
+VRF acceptance tests use one sensitive Terraform variable for every configured
+BGP password in a rendered config. The generated HCL reads the value only from
+TF_VAR_vrf_bgp_password; model password strings are presence markers and are
+never written to test snapshots. A rendered config therefore supports one BGP
+secret shared by its VRF entries.
+
+The generated attachment model stores freeform_config as a plain string and
+cannot represent null separately from an explicit empty string. A configured
+attachment is therefore authoritative for this field and always renders it;
+the empty value exercises the supported clear operation.
+*/}}
+{{define "ND_VRFS_RSC"}}
+{{if .VrfIdFromVariable}}
+variable "vrf_parity_mutated_id" {
+  type = number
+}
+{{end}}
+{{$hasBGPPassword := false}}
+{{range $vrf := .Vrfs.Vrfs}}
+  {{if $vrf.FabricData.BgpPassword}}{{$hasBGPPassword = true}}{{end}}
+{{end}}
+{{if $hasBGPPassword}}
+variable "vrf_bgp_password" {
+  type      = string
+  sensitive = true
+}
+{{end}}
+resource "nd_vrfs" {{printf "%q" .RscName}} {
+{{with .Vrfs}}
+  fabric_name            = {{printf "%q" .FabricName}}
+  deploy_all_attachments = {{.DeployAllAttachments}}
+  vrfs = {
+  {{- range $vrfName, $vrf := .Vrfs}}
+    {{printf "%q" $vrfName}} = {
+      {{- if eq $vrfName $.VrfIdFromVariable}}
+      vrf_id = var.vrf_parity_mutated_id
+      {{- else if ne $vrf.VrfId nil}}
+      vrf_id = {{deref_int64 $vrf.VrfId}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.RouteDistinguisherId nil}}
+      route_distinguisher_id = {{deref_int64 $vrf.CoreData.RouteDistinguisherId}}
+      {{- end}}
+      {{- if ne $vrf.VlanId nil}}
+      vlan_id = {{deref_int64 $vrf.VlanId}}
+      {{- end}}
+      {{- if $vrf.CoreData.VlanName}}
+      vlan_name = {{printf "%q" $vrf.CoreData.VlanName}}
+      {{- end}}
+      {{- if $vrf.CoreData.InterfaceDescription}}
+      interface_description = {{printf "%q" $vrf.CoreData.InterfaceDescription}}
+      {{- end}}
+      {{- if $vrf.CoreData.VrfDescription}}
+      vrf_description = {{printf "%q" $vrf.CoreData.VrfDescription}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.Mtu nil}}
+      mtu = {{deref_int64 $vrf.CoreData.Mtu}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.L3vniWithoutVlan nil}}
+      l3vni_without_vlan = {{deref_bool $vrf.FabricData.L3vniWithoutVlan}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.LoopbackRoutingTag nil}}
+      loopback_routing_tag = {{deref_int64 $vrf.CoreData.LoopbackRoutingTag}}
+      {{- end}}
+      {{- if $vrf.CoreData.RedistributeDirectRouteMap}}
+      redistribute_direct_route_map = {{printf "%q" $vrf.CoreData.RedistributeDirectRouteMap}}
+      {{- end}}
+      {{- if $vrf.CoreData.Ipv6RedistributeDirectRouteMap}}
+      ipv6_redistribute_direct_route_map = {{printf "%q" $vrf.CoreData.Ipv6RedistributeDirectRouteMap}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.MaxBgpPaths nil}}
+      max_bgp_paths = {{deref_int64 $vrf.CoreData.MaxBgpPaths}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.MaxIbgpPaths nil}}
+      max_ibgp_paths = {{deref_int64 $vrf.CoreData.MaxIbgpPaths}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.Ipv6LinkLocal nil}}
+      ipv6_link_local = {{deref_bool $vrf.CoreData.Ipv6LinkLocal}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.DisableRtAuto nil}}
+      disable_rt_auto = {{deref_bool $vrf.CoreData.DisableRtAuto}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.RouteTargetImport nil}}
+      route_target_import = {{quote_list $vrf.CoreData.RouteTargetImport}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.RouteTargetExport nil}}
+      route_target_export = {{quote_list $vrf.CoreData.RouteTargetExport}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.RouteTargetImportEvpn nil}}
+      route_target_import_evpn = {{quote_list $vrf.CoreData.RouteTargetImportEvpn}}
+      {{- end}}
+      {{- if ne $vrf.CoreData.RouteTargetExportEvpn nil}}
+      route_target_export_evpn = {{quote_list $vrf.CoreData.RouteTargetExportEvpn}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.AdvertiseHostRoutes nil}}
+      advertise_host_routes = {{deref_bool $vrf.FabricData.AdvertiseHostRoutes}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.AdvertiseDefaultRoute nil}}
+      advertise_default_route = {{deref_bool $vrf.FabricData.AdvertiseDefaultRoute}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.ConfigureStaticDefaultRoute nil}}
+      configure_static_default_route = {{deref_bool $vrf.FabricData.ConfigureStaticDefaultRoute}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.EnableVrfVpnRouteLeaking nil}}
+      enable_vrf_vpn_route_leaking = {{deref_bool $vrf.FabricData.EnableVrfVpnRouteLeaking}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpBestPathRelax nil}}
+      bgp_best_path_relax = {{deref_bool $vrf.FabricData.BgpBestPathRelax}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpLogNeighborChange nil}}
+      bgp_log_neighbor_change = {{deref_bool $vrf.FabricData.BgpLogNeighborChange}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpAllowAsIn nil}}
+      bgp_allow_as_in = {{deref_bool $vrf.FabricData.BgpAllowAsIn}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpAllowAsInNum nil}}
+      bgp_allow_as_in_num = {{deref_int64 $vrf.FabricData.BgpAllowAsInNum}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpAsOverride nil}}
+      bgp_as_override = {{deref_bool $vrf.FabricData.BgpAsOverride}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpDisablePeerAsCheck nil}}
+      bgp_disable_peer_as_check = {{deref_bool $vrf.FabricData.BgpDisablePeerAsCheck}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.BgpSoftReconfigAlways nil}}
+      bgp_soft_reconfig_always = {{deref_bool $vrf.FabricData.BgpSoftReconfigAlways}}
+      {{- end}}
+      {{- if $vrf.FabricData.BgpPassword}}
+      bgp_password = var.vrf_bgp_password
+      {{- end}}
+      {{- if $vrf.FabricData.BgpPasswordType}}
+      bgp_password_type = {{printf "%q" $vrf.FabricData.BgpPasswordType}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.Netflow nil}}
+      netflow = {{deref_bool $vrf.FabricData.Netflow}}
+      {{- end}}
+      {{- if $vrf.FabricData.NetflowMonitor}}
+      netflow_monitor = {{printf "%q" $vrf.FabricData.NetflowMonitor}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.Trm nil}}
+      trm = {{deref_bool $vrf.FabricData.TrmData.Trm}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.NoRp nil}}
+      no_rp = {{deref_bool $vrf.FabricData.TrmData.NoRp}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.RpExternal nil}}
+      rp_external = {{deref_bool $vrf.FabricData.TrmData.RpExternal}}
+      {{- end}}
+      {{- if $vrf.FabricData.TrmData.RpAddress}}
+      rp_address = {{printf "%q" $vrf.FabricData.TrmData.RpAddress}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.RpLoopbackId nil}}
+      rp_loopback_id = {{deref_int64 $vrf.FabricData.TrmData.RpLoopbackId}}
+      {{- end}}
+      {{- if $vrf.FabricData.TrmData.UnderlayMulticastAddress}}
+      underlay_multicast_address = {{printf "%q" $vrf.FabricData.TrmData.UnderlayMulticastAddress}}
+      {{- end}}
+      {{- if $vrf.FabricData.TrmData.OverlayMulticastGroups}}
+      overlay_multicast_groups = {{printf "%q" $vrf.FabricData.TrmData.OverlayMulticastGroups}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.RouteTargetImportMvpn nil}}
+      route_target_import_mvpn = {{quote_list $vrf.FabricData.TrmData.RouteTargetImportMvpn}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.RouteTargetExportMvpn nil}}
+      route_target_export_mvpn = {{quote_list $vrf.FabricData.TrmData.RouteTargetExportMvpn}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.MvpnInterAs nil}}
+      mvpn_inter_as = {{deref_bool $vrf.FabricData.TrmData.MvpnInterAs}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.Ipv6Trm nil}}
+      ipv6_trm = {{deref_bool $vrf.FabricData.TrmData.Ipv6Trm}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.Ipv6NoRp nil}}
+      ipv6_no_rp = {{deref_bool $vrf.FabricData.TrmData.Ipv6NoRp}}
+      {{- end}}
+      {{- if ne $vrf.FabricData.TrmData.Ipv6RpExternal nil}}
+      ipv6_rp_external = {{deref_bool $vrf.FabricData.TrmData.Ipv6RpExternal}}
+      {{- end}}
+      {{- if $vrf.FabricData.TrmData.Ipv6RpAddress}}
+      ipv6_rp_address = {{printf "%q" $vrf.FabricData.TrmData.Ipv6RpAddress}}
+      {{- end}}
+      {{- if $vrf.FabricData.TrmData.Ipv6OverlayMulticastGroup}}
+      ipv6_overlay_multicast_group = {{printf "%q" $vrf.FabricData.TrmData.Ipv6OverlayMulticastGroup}}
+      {{- end}}
+      deploy_attachments = {{$vrf.DeployAttachments}}
+      {{- if ne $vrf.Attachments nil}}
+      attachments = {
+        {{- range $selector, $attachment := $vrf.Attachments}}
+        {{printf "%q" $selector}} = {
+          freeform_config = {{printf "%q" $attachment.FreeformConfig}}
+          {{- if ne $attachment.InstanceValues.LoopbackId nil}}
+          loopback_id = {{deref_int64 $attachment.InstanceValues.LoopbackId}}
+          {{- end}}
+          {{- if $attachment.InstanceValues.LoopbackIpv4}}
+          loopback_ipv4 = {{printf "%q" $attachment.InstanceValues.LoopbackIpv4}}
+          {{- end}}
+          {{- if $attachment.InstanceValues.LoopbackIpv6}}
+          loopback_ipv6 = {{printf "%q" $attachment.InstanceValues.LoopbackIpv6}}
+          {{- end}}
+          {{- if ne $attachment.InstanceValues.RouteTargetImport nil}}
+          route_target_import = {{quote_list $attachment.InstanceValues.RouteTargetImport}}
+          {{- end}}
+          {{- if ne $attachment.InstanceValues.RouteTargetExport nil}}
+          route_target_export = {{quote_list $attachment.InstanceValues.RouteTargetExport}}
+          {{- end}}
+          {{- if ne $attachment.InstanceValues.RouteTargetImportEvpn nil}}
+          route_target_import_evpn = {{quote_list $attachment.InstanceValues.RouteTargetImportEvpn}}
+          {{- end}}
+          {{- if ne $attachment.InstanceValues.RouteTargetExportEvpn nil}}
+          route_target_export_evpn = {{quote_list $attachment.InstanceValues.RouteTargetExportEvpn}}
+          {{- end}}
+          {{- if ne $attachment.InstanceValues.EnableVrfVpnRouteLeaking nil}}
+          enable_vrf_vpn_route_leaking = {{deref_bool $attachment.InstanceValues.EnableVrfVpnRouteLeaking}}
+          {{- end}}
+        }
+        {{- end}}
+      }
+      {{- end}}
+    }
+  {{- end}}
+  }
+{{end}}
+}
+{{end}}

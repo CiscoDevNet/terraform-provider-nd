@@ -31,6 +31,7 @@ import (
 	"terraform-provider-nd/internal/manage/resource_interface_common"
 	"terraform-provider-nd/internal/manage/resource_inventory_switch"
 	"terraform-provider-nd/internal/manage/resource_vpc_pair"
+	"terraform-provider-nd/internal/manage/resource_vrfs"
 )
 
 // FabricTestResource pairs a fabric model with the template metadata needed
@@ -132,16 +133,23 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 	// ProtoV6ProviderFactories injects the provider directly. Including
 	// required_providers causes "Inconsistent dependency lock file" errors.
 
-	// Execute ND provider template
+	// Execute the ND provider template. UseProviderVariables is deliberately
+	// opt-in so existing acceptance modules retain their current rendering.
+	// Modules that enable it keep controller credentials out of the HCL debug
+	// snapshots written by this package and provide values through TF_VAR_*.
+	providerTemplate := "ND"
+	if cfg["UseProviderVariables"] == "true" {
+		providerTemplate = "ND_VARIABLES"
+	}
 	providerArgs := map[string]string{
 		"User":     cfg["User"],
 		"Password": cfg["Password"],
 		"Host":     cfg["Host"],
 		"Insecure": cfg["Insecure"],
 	}
-	err = t.ExecuteTemplate(&output, "ND", providerArgs)
+	err = t.ExecuteTemplate(&output, providerTemplate, providerArgs)
 	if err != nil {
-		panic(fmt.Sprintf("Failed to execute ND template: %v", err))
+		panic(fmt.Sprintf("Failed to execute %s template: %v", providerTemplate, err))
 	}
 
 	// Split resource names by comma
@@ -202,6 +210,17 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 			err = t.ExecuteTemplate(&output, "ND_VPC_PAIR_RSC", args)
 			if err != nil {
 				panic(fmt.Sprintf("Failed to execute ND_VPC_PAIR_RSC template: %v", err))
+			}
+
+		// Acceptance-only dispatch shared by the VRF test scenarios.
+		case *resource_vrfs.NDFCVrfsModel:
+			args["Vrfs"] = v
+			args["RscName"] = rscName
+			// An immutable-ID test supplies the changed VNI after reading ND.
+			args["VrfIdFromVariable"] = cfg["VrfIdFromVariable"]
+			err = t.ExecuteTemplate(&output, "ND_VRFS_RSC", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_VRFS_RSC template: %v", err))
 			}
 
 		case *resource_local_user.NDFCLocalUserModel:
