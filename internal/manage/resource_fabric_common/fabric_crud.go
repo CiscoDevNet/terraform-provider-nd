@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"net/url"
 	"strings"
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/manage/api"
@@ -81,22 +80,6 @@ func marshalFabricPayload(model FabricModel, data *NDFCFabricCommonModel) ([]byt
 		return marshaler.MarshalFabricPayload(data)
 	}
 	return json.Marshal(data)
-}
-
-// namedFabricAPI sets up the API for reading, updating, or deleting a fabric
-// by name. For opt-in resources, it rejects blank names and escapes the name
-// for use as a URL path segment.
-func namedFabricAPI(client *nd.Client, name string, opts *ndapi.APIOptions, dg *diag.Diagnostics) *api.FabricAPI {
-	if opts != nil {
-		if strings.TrimSpace(name) == "" {
-			dg.AddError("Invalid Fabric Name", "A non-empty fabric name is required.")
-			return nil
-		}
-		name = url.PathEscape(name)
-	}
-	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
-	fabricAPI.FabricName = name
-	return fabricAPI
 }
 
 // fabricRequestError formats the request failure for a Terraform diagnostic.
@@ -189,10 +172,8 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 		"fabric_name": fabricName,
 	})
 	opts := fabricRequestOptions(model)
-	fabricAPI := namedFabricAPI(client, fabricName, opts, dg)
-	if fabricAPI == nil {
-		return false
-	}
+	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
+	fabricAPI.FabricName = fabricName
 	respData, err := fabricAPI.GetWithOptions(opts)
 	if err != nil {
 		if opts != nil && errors.Is(ndapi.ClassifyRequestError(http.MethodGet, fabricAPI.GetUrl(), nil, err), ndapi.ErrNotFound) {
@@ -254,10 +235,8 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 	})
 
 	opts := fabricRequestOptions(model)
-	fabricAPI := namedFabricAPI(client, inData.FabricName, opts, dg)
-	if fabricAPI == nil {
-		return
-	}
+	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
+	fabricAPI.FabricName = inData.FabricName
 
 	inDataBytes, err := marshalFabricPayload(model, inData)
 	if err != nil {
@@ -299,10 +278,8 @@ func RscDeleteFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostic
 func deleteDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) {
 	fabricName := model.GetFabricName()
 	opts := fabricRequestOptions(model)
-	fabricAPI := namedFabricAPI(client, fabricName, opts, dg)
-	if fabricAPI == nil {
-		return
-	}
+	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
+	fabricAPI.FabricName = fabricName
 	tflog.Debug(ctx, "Delete fabric", map[string]interface{}{
 		"fabric_name": fabricName,
 	})
