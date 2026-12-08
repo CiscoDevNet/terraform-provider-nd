@@ -15,6 +15,7 @@ import (
 	"net"
 	"strings"
 
+	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/common/templates"
 	"terraform-provider-nd/internal/manage/api"
 	"terraform-provider-nd/internal/manage/deployment"
@@ -519,7 +520,11 @@ func (r *policyResource) deployPolicy(ctx context.Context, inData *NDFCPolicyMod
 		"url":         policyAPI.PostUrl(),
 	})
 
-	res, err := policyAPI.Post(payload, nil)
+	// pushConfig deploys policy configuration to the switch. Use the same
+	// provider-wide lock as the destroy cleanup deploy path.
+	guard := ndapi.Acquire("", "", ndapi.LockGlobal)
+	defer guard.Release()
+	res, err := policyAPI.DeployPost(payload, nil)
 	if err != nil {
 		return fmt.Errorf("pushConfig failed for %s: %w: %s", inData.Id, err, res.Raw)
 	}
