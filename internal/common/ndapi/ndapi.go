@@ -59,6 +59,11 @@ func (c NexusDashboardAPICommon) FabricScope() string {
 }
 
 func (c NexusDashboardAPICommon) Get() ([]byte, error) {
+	return c.GetWithOptions(nil)
+}
+
+// GetWithOptions executes the usual CRUD GET with optional request settings.
+func (c NexusDashboardAPICommon) GetWithOptions(opts *APIOptions) ([]byte, error) {
 	guard := Acquire(c.FabricScope(), c.NexusDashboardAPI.RscName(), LockCRUD)
 	defer guard.Release()
 	url := c.NexusDashboardAPI.GetUrl()
@@ -74,7 +79,11 @@ func (c NexusDashboardAPICommon) Get() ([]byte, error) {
 	if c.Client == nil {
 		log.Printf("************Client is nil********************")
 	}
-	res, err := c.Client.GetRawJson(url)
+	var mods []func(*nd.Req)
+	if opts != nil {
+		mods = opts.Mods(nil)
+	}
+	res, err := c.Client.GetRawJson(url, mods...)
 	if err != nil {
 		return nil, err
 	}
