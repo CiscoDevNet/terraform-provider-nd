@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	. "terraform-provider-nd/internal/common/types"
@@ -40,6 +41,10 @@ func FabricGroupVxlanAciModelHelperStateCheck(RscName string, c resource_fabric_
 	if c.Management.MultisiteOverlayInterConnectType != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("multisite_overlay_inter_connect_type").String(), c.Management.MultisiteOverlayInterConnectType))
 	}
+	for i, value := range c.Management.RouteServerCollection {
+		attrNewPath := attrPath.AtName("route_server_collection").AtName(strconv.Itoa(i))
+		ret = append(ret, FabricGroupVxlanAciRouteServerCollectionValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
 	if c.Management.RouteServerRedistributeDirectRouteMap != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("route_server_redistribute_direct_route_map").String(), strconv.FormatBool(*c.Management.RouteServerRedistributeDirectRouteMap)))
 	} else {
@@ -68,7 +73,12 @@ func FabricGroupVxlanAciModelHelperStateCheck(RscName string, c resource_fabric_
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("multisite_inter_connect_bgp_auth_key_type").String(), c.Management.MultisiteInterConnectBgpAuthKeyType))
 	}
 	if c.Management.MultisiteInterConnectBgpKey != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("multisite_inter_connect_bgp_key").String(), c.Management.MultisiteInterConnectBgpKey))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("multisite_inter_connect_bgp_key").String(), func(value string) error {
+			if value != c.Management.MultisiteInterConnectBgpKey {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Management.MultisiteLoopbackId != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("multisite_loopback_id").String(), strconv.Itoa(int(*c.Management.MultisiteLoopbackId))))

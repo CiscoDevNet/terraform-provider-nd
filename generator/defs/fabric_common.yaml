@@ -2499,6 +2499,7 @@ resource:
     tf_name: netflow_enable
     type: Bool
     ndfc_type: bool
+    omitzero: true
     default_value: false
     example: false
     ndfc_nested:

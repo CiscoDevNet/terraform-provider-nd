@@ -78,14 +78,14 @@ func (r *fabricGroupVxlanAciResource) Create(ctx context.Context, req resource.C
 	}
 	plan.Id = plan.FabricName
 	tflog.Debug(ctx, "Creating VXLAN-ACI fabric group", map[string]interface{}{"fabric_name": plan.FabricName.ValueString()})
-	model := fabricGroupModel{FabricGroupVxlanAciModel: &plan, writeContext: ctx}
+	model := fabricGroupModel{FabricGroupVxlanAciModel: &plan}
 	var writeDiags diag.Diagnostics
 	resource_fabric_common.RscCreateFabric(ctx, r.manageClient.ApiClient, &writeDiags, &model)
 	appendFabricGroupWriteDiagnostics(&resp.Diagnostics, writeDiags)
 	if !model.createAccepted {
 		return
 	}
-	// Keep the identity of an accepted create even when default readback fails.
+	// Keep the identity of an accepted create even when readback fails.
 	if plan.SecurityGroupStatus.IsUnknown() {
 		plan.SecurityGroupStatus = types.StringNull()
 	}
@@ -136,7 +136,7 @@ func (r *fabricGroupVxlanAciResource) Update(ctx context.Context, req resource.U
 		return
 	}
 	plan.Id = plan.FabricName
-	model := fabricGroupModel{FabricGroupVxlanAciModel: &plan, writeContext: ctx}
+	model := fabricGroupModel{FabricGroupVxlanAciModel: &plan}
 	tflog.Debug(ctx, "Updating VXLAN-ACI fabric group", map[string]interface{}{"fabric_name": plan.FabricName.ValueString()})
 	var writeDiags diag.Diagnostics
 	resource_fabric_common.RscUpdateFabric(ctx, r.manageClient.ApiClient, &writeDiags, &model)

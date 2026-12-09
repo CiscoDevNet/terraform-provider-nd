@@ -9,15 +9,20 @@
 package provider
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"os"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	"terraform-provider-nd/internal/common/ndapi"
+	"terraform-provider-nd/internal/common/utils"
 	"terraform-provider-nd/internal/manage/api"
 	"terraform-provider-nd/internal/manage/resource_fabric_common"
 	helper "terraform-provider-nd/internal/provider/testing"
@@ -25,6 +30,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	nd "github.com/netascode/go-nd"
 )
 
@@ -79,32 +85,24 @@ func fabricGroupVxlanAciAcceptancePayload(
 }
 
 func waitForFabricGroupVxlanAciOutsideTerraform(
-	t *testing.T,
 	client *nd.Client,
 	fabricName string,
 	present bool,
-) {
-	t.Helper()
-
+) error {
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 	fabricAPI.FabricName = fabricName
-	deadline := time.Now().Add(2 * time.Minute)
-	for {
-		_, err := fabricAPI.Get()
-		if present && err == nil {
-			return
+	err := utils.PollUntil(context.Background(), 2*time.Second, 2*time.Minute, func(ctx context.Context) (bool, error) {
+		opts := &ndapi.APIOptions{Context: ctx, DisablePayloadLog: true}
+		_, err := fabricAPI.Get(opts.Mods(nil)...)
+		if errors.Is(ndapi.ClassifyRequestError(http.MethodGet, fabricAPI.GetUrl(), nil, err), ndapi.ErrNotFound) {
+			return !present, nil
 		}
-		if !present && err != nil && strings.Contains(err.Error(), "StatusCode 404") {
-			return
-		}
-		if err != nil && !strings.Contains(err.Error(), "StatusCode 404") {
-			t.Fatalf("failed while waiting for Fabric Group %q: %s", fabricName, err.Error())
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("timed out waiting for Fabric Group %q present=%t", fabricName, present)
-		}
-		time.Sleep(2 * time.Second)
+		return present && err == nil, err
+	})
+	if err != nil {
+		return fmt.Errorf("waiting for fabric group %q to have present=%t: %w", fabricName, present, err)
 	}
+	return nil
 }
 
 func updateFabricGroupVxlanAciOutsideTerraform(
@@ -120,7 +118,7 @@ func updateFabricGroupVxlanAciOutsideTerraform(
 	fabricAPI.FabricName = fabricName
 	// Preserve readable settings so this setup changes only the named drift
 	// attributes rather than resetting unrelated fields through PUT defaults.
-	response, err := fabricAPI.Get()
+	response, err := fabricAPI.Get(nd.NoLogPayload)
 	if err != nil {
 		t.Fatalf("failed to read Fabric Group %q before out-of-band update: %s", fabricName, err.Error())
 	}
@@ -133,7 +131,8 @@ func updateFabricGroupVxlanAciOutsideTerraform(
 	if current.Management == nil {
 		t.Fatalf("Fabric Group %q response has no management settings", fabricName)
 	}
-	delete(current.Management, "securityGroupStatus") // Read-only status.
+	delete(current.Management, "securityGroupStatus")         // Read-only status.
+	delete(current.Management, "multisiteInterConnectBgpKey") // GET may mask the key.
 	for key, value := range managementOverrides {
 		current.Management[key] = value
 	}
@@ -150,7 +149,7 @@ func updateFabricGroupVxlanAciOutsideTerraform(
 
 	deadline := time.Now().Add(2 * time.Minute)
 	for {
-		response, getErr := fabricAPI.Get()
+		response, getErr := fabricAPI.Get(nd.NoLogPayload)
 		if getErr == nil {
 			var body struct {
 				Management map[string]interface{} `json:"management"`
@@ -160,7 +159,7 @@ func updateFabricGroupVxlanAciOutsideTerraform(
 			}
 			matches := true
 			for key, expected := range managementOverrides {
-				if fmt.Sprint(body.Management[key]) != fmt.Sprint(expected) {
+				if !reflect.DeepEqual(body.Management[key], expected) {
 					matches = false
 					break
 				}
@@ -187,14 +186,16 @@ func deleteFabricGroupVxlanAciIfExistsOutsideTerraform(
 
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 	fabricAPI.FabricName = fabricName
-	res, err := fabricAPI.Delete()
+	_, err := fabricAPI.Delete()
 	if err != nil {
 		if strings.Contains(err.Error(), "StatusCode 404") {
 			return
 		}
-		t.Fatalf("failed to delete Fabric Group %q outside Terraform: %s %s", fabricName, err.Error(), res.String())
+		t.Fatalf("failed to delete Fabric Group %q outside Terraform: %s", fabricName, err.Error())
 	}
-	waitForFabricGroupVxlanAciOutsideTerraform(t, client, fabricName, false)
+	if err := waitForFabricGroupVxlanAciOutsideTerraform(client, fabricName, false); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func fabricGroupVxlanAciStateChecks(resourceName string, fabricGroup resource_fabric_common.NDFCFabricCommonModel) []resource.TestCheckFunc {
@@ -219,13 +220,13 @@ func fabricGroupVxlanAciConfigArgs(t *testing.T, resourceName string) map[string
 	}
 
 	cfg := helper.GetConfig("global")
+	t.Setenv("TF_VAR_nd_username", cfg.ND.User)
+	t.Setenv("TF_VAR_nd_password", cfg.ND.Password)
+	t.Setenv("TF_VAR_nd_url", cfg.ND.URL)
+	t.Setenv("TF_VAR_nd_insecure", fmt.Sprint(cfg.ND.Insecure == "true"))
 	return map[string]string{
-		"RscType":  "nd_fabric_group_vxlan_aci",
-		"RscName":  resourceName,
-		"User":     cfg.ND.User,
-		"Password": cfg.ND.Password,
-		"Host":     cfg.ND.URL,
-		"Insecure": cfg.ND.Insecure,
+		"RscName":              resourceName,
+		"UseProviderVariables": "true",
 	}
 }
 
@@ -349,6 +350,7 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 	s7 := &helper.StepInfo{}
 	s8 := &helper.StepInfo{}
 	s9 := &helper.StepInfo{}
+	s10 := &helper.StepInfo{}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
@@ -357,6 +359,14 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 			cleanupEnabled = true
 		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: func(_ *terraform.State) error {
+			for _, name := range []string{fabricName, replacementName} {
+				if err := waitForFabricGroupVxlanAciOutsideTerraform(client, name, false); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: func() string {
@@ -384,14 +394,16 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 					if _, err := fabricAPI.Post(payload, &ndapi.APIOptions{DisablePayloadLog: true}); err != nil {
 						t.Fatalf("failed to create VXLAN-ACI Fabric Group %q outside Terraform: %s", existingName, err.Error())
 					}
-					waitForFabricGroupVxlanAciOutsideTerraform(t, client, existingName, true)
+					if err := waitForFabricGroupVxlanAciOutsideTerraform(client, existingName, true); err != nil {
+						t.Fatal(err)
+					}
 				},
 				ExpectError: regexp.MustCompile(`(?is)Error Writing Fabric Group.*StatusCode\s+(403|409)\b`),
 			},
 			{
 				Config: func() string {
 					s2.Index = 2
-					s2.Name = fmt.Sprintf("%s - Create the VXLAN-ACI Fabric Group with its supported shared settings", t.Name())
+					s2.Name = fmt.Sprintf("%s - Create the VXLAN-ACI Fabric Group with shared settings and scheduled backup", t.Name())
 					helper.GenerateFabricGroupVxlanAciObject(
 						&fabricGroup,
 						fabricName,
@@ -400,7 +412,8 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 					values := map[string]interface{}{
 						"l2_vni_range":                               "30000-49000",
 						"l3_vni_range":                               "50000-59000",
-						"scheduled_backup":                           false,
+						"scheduled_backup":                           true,
+						"scheduled_backup_time":                      "03:00",
 						"security_group_tag":                         "strict",
 						"security_group_tag_prefix":                  "TF_",
 						"security_group_tag_id_range":                "10000-14000",
@@ -441,13 +454,14 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 			{
 				Config: func() string {
 					s3.Index = 3
-					s3.Name = fmt.Sprintf("%s - Configure route-server connectivity on the VXLAN-ACI Fabric Group", t.Name())
+					s3.Name = fmt.Sprintf("%s - Configure route-server connectivity and change the scheduled backup time", t.Name())
 					helper.ModifyFabricGroupVxlanAciObject(&fabricGroup, map[string]interface{}{
 						"multisite_overlay_inter_connect_type": "routeServer",
 						"route_server_collection": []resource_fabric_common.NDFCRouteServerCollectionValue{
 							{RouteServerIp: "192.0.2.10", RouteServerAsn: "65001"},
 						},
 						"route_server_redistribute_direct_route_map": true,
+						"scheduled_backup_time":                      "04:00",
 					})
 					helper.GetTFConfigWithSingleResource(
 						s3.Name,
@@ -464,36 +478,26 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 				),
 			},
 			{
-				Config: func() string {
+				PreConfig: func() {
 					s4.Index = 4
-					s4.Name = fmt.Sprintf("%s - Clear the route-server collection on the VXLAN-ACI Fabric Group", t.Name())
-					helper.ModifyFabricGroupVxlanAciObject(&fabricGroup, map[string]interface{}{
-						"multisite_overlay_inter_connect_type":       "directPeering",
-						"route_server_collection":                    []resource_fabric_common.NDFCRouteServerCollectionValue{},
-						"route_server_redistribute_direct_route_map": false,
-					})
-					helper.GetTFConfigWithSingleResource(
-						s4.Name,
-						configArgs,
-						[]interface{}{helper.FabricGroupVxlanAciResourceWithEmptyRouteServers(fabricGroup)},
-						&tfConfig,
-					)
-					s4.Cfg = *tfConfig
-					return s4.Cfg
-				}(),
-				PreConfig: func() { helper.LogStep(t, s4.Index, s4.Name, s4.Cfg) },
-				Check: resource.ComposeTestCheckFunc(
-					fabricGroupVxlanAciStateChecks(resourceAddress, *fabricGroup)...,
-				),
+					s4.Name = fmt.Sprintf("%s - Import the VXLAN-ACI Fabric Group with route servers and scheduled backup", t.Name())
+					s4.Cfg = s3.Cfg
+					helper.LogStep(t, s4.Index, s4.Name, s4.Cfg)
+				},
+				ResourceName:                         resourceAddress,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateId:                        fabricName,
+				ImportStateVerifyIdentifierAttribute: "fabric_name",
 			},
 			{
 				Config: func() string {
 					s5.Index = 5
-					s5.Name = fmt.Sprintf("%s - Detect an out-of-band VNI range change on the VXLAN-ACI Fabric Group", t.Name())
+					s5.Name = fmt.Sprintf("%s - Detect out-of-band VNI range and route-server changes", t.Name())
 					helper.GetTFConfigWithSingleResource(
 						s5.Name,
 						configArgs,
-						[]interface{}{helper.FabricGroupVxlanAciResourceWithEmptyRouteServers(fabricGroup)},
+						[]interface{}{helper.FabricGroupVxlanAciResource(fabricGroup)},
 						&tfConfig,
 					)
 					s5.Cfg = *tfConfig
@@ -507,9 +511,10 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 						fabricName,
 						fabricGroupVxlanAciTestAnycastGatewayMAC,
 						map[string]interface{}{
-							"l2VniRange":       "31000-49000",
-							"l3VniRange":       "50000-59000",
-							"securityGroupTag": "strict",
+							"l2VniRange": "31000-49000",
+							"routeServerCollection": []any{
+								map[string]any{"routeServerIp": "192.0.2.11", "routeServerAsn": "65001"},
+							},
 						},
 					)
 				},
@@ -519,7 +524,14 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 			{
 				Config: func() string {
 					s6.Index = 6
-					s6.Name = fmt.Sprintf("%s - Recreate the VXLAN-ACI Fabric Group after an out-of-band deletion", t.Name())
+					s6.Name = fmt.Sprintf("%s - Clear the route servers and disable scheduled backup", t.Name())
+					helper.ModifyFabricGroupVxlanAciObject(&fabricGroup, map[string]interface{}{
+						"multisite_overlay_inter_connect_type":       "directPeering",
+						"route_server_collection":                    []resource_fabric_common.NDFCRouteServerCollectionValue{},
+						"route_server_redistribute_direct_route_map": false,
+						"scheduled_backup":                           false,
+						"scheduled_backup_time":                      "",
+					})
 					helper.GetTFConfigWithSingleResource(
 						s6.Name,
 						configArgs,
@@ -529,21 +541,16 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 					s6.Cfg = *tfConfig
 					return s6.Cfg
 				}(),
-				PreConfig: func() {
-					helper.LogStep(t, s6.Index, s6.Name, s6.Cfg)
-					deleteFabricGroupVxlanAciIfExistsOutsideTerraform(t, client, fabricName)
-				},
+				PreConfig: func() { helper.LogStep(t, s6.Index, s6.Name, s6.Cfg) },
 				Check: resource.ComposeTestCheckFunc(
-					fabricGroupVxlanAciStateChecks(resourceAddress, *fabricGroup)...,
+					append(fabricGroupVxlanAciStateChecks(resourceAddress, *fabricGroup),
+						resource.TestCheckNoResourceAttr(resourceAddress, "scheduled_backup_time"))...,
 				),
 			},
 			{
 				Config: func() string {
 					s7.Index = 7
-					s7.Name = fmt.Sprintf("%s - Replace the VXLAN-ACI Fabric Group when its name changes", t.Name())
-					helper.ModifyFabricGroupVxlanAciObject(&fabricGroup, map[string]interface{}{
-						"fabric_name": replacementName,
-					})
+					s7.Name = fmt.Sprintf("%s - Recreate the VXLAN-ACI Fabric Group after an out-of-band deletion", t.Name())
 					helper.GetTFConfigWithSingleResource(
 						s7.Name,
 						configArgs,
@@ -553,17 +560,43 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 					s7.Cfg = *tfConfig
 					return s7.Cfg
 				}(),
-				PreConfig: func() { helper.LogStep(t, s7.Index, s7.Name, s7.Cfg) },
+				PreConfig: func() {
+					helper.LogStep(t, s7.Index, s7.Name, s7.Cfg)
+					deleteFabricGroupVxlanAciIfExistsOutsideTerraform(t, client, fabricName)
+				},
 				Check: resource.ComposeTestCheckFunc(
 					fabricGroupVxlanAciStateChecks(resourceAddress, *fabricGroup)...,
 				),
 			},
 			{
-				PreConfig: func() {
+				Config: func() string {
 					s8.Index = 8
-					s8.Name = fmt.Sprintf("%s - Reject import of a missing VXLAN-ACI Fabric Group", t.Name())
+					s8.Name = fmt.Sprintf("%s - Replace the VXLAN-ACI Fabric Group when its name changes", t.Name())
+					helper.ModifyFabricGroupVxlanAciObject(&fabricGroup, map[string]interface{}{
+						"fabric_name": replacementName,
+					})
+					helper.GetTFConfigWithSingleResource(
+						s8.Name,
+						configArgs,
+						[]interface{}{helper.FabricGroupVxlanAciResourceWithEmptyRouteServers(fabricGroup)},
+						&tfConfig,
+					)
 					s8.Cfg = *tfConfig
-					helper.LogStep(t, s8.Index, s8.Name, s8.Cfg)
+					return s8.Cfg
+				}(),
+				PreConfig: func() { helper.LogStep(t, s8.Index, s8.Name, s8.Cfg) },
+				Check: resource.ComposeTestCheckFunc(
+					append(fabricGroupVxlanAciStateChecks(resourceAddress, *fabricGroup), func(_ *terraform.State) error {
+						return waitForFabricGroupVxlanAciOutsideTerraform(client, fabricName, false)
+					})...,
+				),
+			},
+			{
+				PreConfig: func() {
+					s9.Index = 9
+					s9.Name = fmt.Sprintf("%s - Reject import of a missing VXLAN-ACI Fabric Group", t.Name())
+					s9.Cfg = s8.Cfg
+					helper.LogStep(t, s9.Index, s9.Name, s9.Cfg)
 				},
 				ResourceName:  resourceAddress,
 				ImportState:   true,
@@ -574,10 +607,10 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 			},
 			{
 				PreConfig: func() {
-					s9.Index = 9
-					s9.Name = fmt.Sprintf("%s - Reject an empty import ID for the VXLAN-ACI Fabric Group", t.Name())
-					s9.Cfg = *tfConfig
-					helper.LogStep(t, s9.Index, s9.Name, s9.Cfg)
+					s10.Index = 10
+					s10.Name = fmt.Sprintf("%s - Reject an empty import ID for the VXLAN-ACI Fabric Group", t.Name())
+					s10.Cfg = s8.Cfg
+					helper.LogStep(t, s10.Index, s10.Name, s10.Cfg)
 				},
 				ResourceName:  resourceAddress,
 				ImportState:   true,
@@ -710,4 +743,3 @@ func TestAccFabricGroupVxlanAciResourceValidation(t *testing.T) {
 		},
 	})
 }
-

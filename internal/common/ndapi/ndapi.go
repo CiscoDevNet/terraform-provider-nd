@@ -74,11 +74,6 @@ func (c NexusDashboardAPICommon) FabricScope() string {
 // Get reads under the standard CRUD lock and forwards request modifiers such
 // as payload-log suppression and operation context.
 func (c NexusDashboardAPICommon) Get(mods ...func(*nd.Req)) ([]byte, error) {
-	return c.GetWithOptions(nil)
-}
-
-// GetWithOptions executes the usual CRUD GET with optional request settings.
-func (c NexusDashboardAPICommon) GetWithOptions(opts *APIOptions) ([]byte, error) {
 	guard := Acquire(c.FabricScope(), c.NexusDashboardAPI.RscName(), LockCRUD)
 	defer guard.Release()
 	return c.get(mods...)
@@ -107,7 +102,6 @@ func (c NexusDashboardAPICommon) get(mods ...func(*nd.Req)) ([]byte, error) {
 	if c.Client == nil {
 		log.Printf("************Client is nil********************")
 	}
-
 	res, err := c.Client.GetRawJson(url, mods...)
 	if err != nil {
 		return nil, err

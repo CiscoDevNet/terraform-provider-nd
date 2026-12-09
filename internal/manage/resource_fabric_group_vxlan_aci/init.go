@@ -8,8 +8,14 @@
 
 package resource_fabric_group_vxlan_aci
 
-import "terraform-provider-nd/internal/registry"
+import (
+	"terraform-provider-nd/internal/manage/resource_fabric_common"
+	"terraform-provider-nd/internal/registry"
+)
 
 func init() {
+	// The shared fabric code uses this registration to find the VXLAN-ACI handler.
+	// That handler records a successful create so Terraform can save the group in state.
+	resource_fabric_common.RegisterFabricHandler(fabricGroupType, fabricGroupHandler{})
 	registry.RegisterResource(ModuleKey, NewFabricGroupVxlanAciResource)
 }

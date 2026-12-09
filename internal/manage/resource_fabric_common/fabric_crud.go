@@ -11,10 +11,8 @@ package resource_fabric_common
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
-	"net/http"
 	"strings"
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/manage/api"
@@ -48,50 +46,6 @@ type FabricPostUnmarshal interface {
 	PostUnmarshal(ctx context.Context, data *NDFCFabricCommonModel)
 }
 
-// fabricAPIOptions allows a fabric model to opt into shared request options.
-type fabricAPIOptions interface {
-	FabricAPIOptions() *ndapi.APIOptions
-}
-
-// fabricPayloadMarshaler projects the prepared common model into a type-specific body.
-type fabricPayloadMarshaler interface {
-	MarshalFabricPayload(*NDFCFabricCommonModel) ([]byte, error)
-}
-
-// fabricCreateObserver records a successful POST before the follow-up GET so
-// the resource can return its Terraform ID if that GET fails.
-type fabricCreateObserver interface {
-	OnFabricCreateAccepted()
-}
-
-// fabricRequestOptions retrieves the resource's opt-in settings, such as
-// suppressing HTTP body logs. A nil option set keeps the default behavior.
-func fabricRequestOptions(model FabricModel) *ndapi.APIOptions {
-	if configured, ok := model.(fabricAPIOptions); ok {
-		return configured.FabricAPIOptions()
-	}
-	return nil
-}
-
-// marshalFabricPayload lets a resource shape the prepared common model for its
-// Create and Update requests. By default, it encodes the full common model.
-func marshalFabricPayload(model FabricModel, data *NDFCFabricCommonModel) ([]byte, error) {
-	if marshaler, ok := model.(fabricPayloadMarshaler); ok {
-		return marshaler.MarshalFabricPayload(data)
-	}
-	return json.Marshal(data)
-}
-
-// fabricRequestError formats the request failure for a Terraform diagnostic.
-// When payload logging is disabled, it omits the raw response body, which may
-// contain sensitive data.
-func fabricRequestError(err error, response string, opts *ndapi.APIOptions) string {
-	if opts != nil && opts.DisablePayloadLog {
-		return err.Error()
-	}
-	return fmt.Sprintf("%v: %s", err, response)
-}
-
 // RscCreateFabric creates a fabric resource via the NDFC API.
 func RscCreateFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) {
 	fabricHandler(model.GetFabricType()).Create(ctx, client, dg, model)
@@ -108,7 +62,7 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 
-	fabricPayload, err := marshalFabricPayload(model, inData)
+	fabricPayload, err := json.Marshal(inData)
 	if err != nil {
 		dg.AddError(
 			"Error Creating Fabric",
@@ -117,21 +71,17 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		return
 	}
 
-	opts := fabricRequestOptions(model)
-	res, err := fabricAPI.Post(fabricPayload, opts)
+	res, err := fabricAPI.Post(fabricPayload, nil)
 	if err != nil {
 		dg.AddError(
 			"Error Creating Fabric",
-			fmt.Sprintf("Could not create fabric, unexpected error: %s", fabricRequestError(err, res.String(), opts)),
+			fmt.Sprintf("Could not create fabric, unexpected error: %v: %s", err, res.String()),
 		)
 		return
 	}
-	if observer, ok := model.(fabricCreateObserver); ok {
-		observer.OnFabricCreateAccepted()
-	}
 	// ND BUG - license_tier is not set in the response. Try delaying the read
 	time.Sleep(2 * time.Second)
-	if !RscGetFabric(ctx, client, dg, model) && (opts == nil || !dg.HasError()) {
+	if !RscGetFabric(ctx, client, dg, model) {
 		dg.AddError(
 			"Error Creating Fabric",
 			fmt.Sprintf("Fabric %q was not found after creation", model.GetFabricName()),
@@ -213,23 +163,20 @@ func importDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 }
 
 // readDefault is the built-in read logic.
-// Returns true if the resource was found and read successfully. Callers must
-// check error diagnostics before treating false as a missing resource (HTTP 404)
-// and removing it from state.
+// Returns true if the resource was found and read successfully, false if the
+// resource no longer exists on the remote infrastructure (HTTP 404). When false
+// is returned, no error diagnostic is added — the caller should remove the
+// resource from state so Terraform can plan a re-create.
 func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) bool {
 	fabricName := model.GetFabricName()
 	tflog.Debug(ctx, "Read fabric", map[string]interface{}{
 		"fabric_name": fabricName,
 	})
-	opts := fabricRequestOptions(model)
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 	fabricAPI.FabricName = fabricName
-	respData, err := fabricAPI.GetWithOptions(opts)
+	respData, err := fabricAPI.Get()
 	if err != nil {
-		if opts != nil && errors.Is(ndapi.ClassifyRequestError(http.MethodGet, fabricAPI.GetUrl(), nil, err), ndapi.ErrNotFound) {
-			return false
-		}
-		if opts == nil && strings.Contains(err.Error(), "StatusCode 404") {
+		if strings.Contains(err.Error(), "StatusCode 404") {
 			tflog.Warn(ctx, "Fabric not found on remote, marking for re-creation", map[string]interface{}{
 				"fabric_name": fabricName,
 			})
@@ -237,7 +184,7 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 		}
 		dg.AddError(
 			"Error reading Fabric",
-			fmt.Sprintf("Could not read fabric, unexpected error: %s", fabricRequestError(err, string(respData), opts)),
+			fmt.Sprintf("Could not read fabric, unexpected error: %v: %s", err, string(respData)),
 		)
 		return false
 	}
@@ -245,10 +192,6 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 
 	err = json.Unmarshal(respData, &outData)
 	if err != nil {
-		if opts != nil && opts.DisablePayloadLog {
-			dg.AddError("Error reading Fabric", fmt.Sprintf("Could not decode the API response for fabric %q.", fabricName))
-			return false
-		}
 		dg.AddError(
 			"Error reading Fabric",
 			fmt.Sprintf("Could not read fabric, unexpected error: %v %v", err, respData),
@@ -259,12 +202,7 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 	if pu, ok := model.(FabricPostUnmarshal); ok {
 		pu.PostUnmarshal(ctx, &outData)
 	}
-	modelDiags := model.SetModelData(&outData)
-	// Keep the existing read behavior for fabrics that do not opt in.
-	if opts != nil {
-		dg.Append(modelDiags...)
-		return !dg.HasError()
-	}
+	model.SetModelData(&outData)
 	return true
 }
 
@@ -284,11 +222,10 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		"category":    inData.Category,
 	})
 
-	opts := fabricRequestOptions(model)
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 	fabricAPI.FabricName = inData.FabricName
 
-	inDataBytes, err := marshalFabricPayload(model, inData)
+	inDataBytes, err := json.Marshal(inData)
 	if err != nil {
 		dg.AddError(
 			"Error Updating Fabric",
@@ -297,23 +234,21 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		tflog.Error(ctx, "Error Updating Fabric", map[string]interface{}{"error": err.Error()})
 		return
 	}
-	res, err := fabricAPI.Put(inDataBytes, opts)
+	res, err := fabricAPI.Put(inDataBytes, nil)
 	if err != nil {
 		dg.AddError(
 			"Error Updating Fabric",
-			fmt.Sprintf("Could not update fabric, unexpected error: %s", fabricRequestError(err, res.String(), opts)),
+			fmt.Sprintf("Could not update fabric, unexpected error: %v: %s", err, res.String()),
 		)
 		tflog.Error(ctx, "Error Updating Fabric", map[string]interface{}{"error": err.Error()})
 		return
 	}
 	// Read the updated fabric
 	if !RscGetFabric(ctx, client, dg, model) {
-		if opts == nil || !dg.HasError() {
-			dg.AddError(
-				"Error Updating Fabric",
-				fmt.Sprintf("Fabric %q was not found after update", inData.FabricName),
-			)
-		}
+		dg.AddError(
+			"Error Updating Fabric",
+			fmt.Sprintf("Fabric %q was not found after update", inData.FabricName),
+		)
 		return
 	}
 	log.Printf("Updated fabric %s with category %s", inData.FabricName, inData.Category)
@@ -327,7 +262,6 @@ func RscDeleteFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostic
 // deleteDefault is the built-in delete logic.
 func deleteDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) {
 	fabricName := model.GetFabricName()
-	opts := fabricRequestOptions(model)
 	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
 	fabricAPI.FabricName = fabricName
 	tflog.Debug(ctx, "Delete fabric", map[string]interface{}{
@@ -335,12 +269,9 @@ func deleteDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 	})
 	res, err := fabricAPI.Delete()
 	if err != nil {
-		if opts != nil && errors.Is(ndapi.ClassifyRequestError(http.MethodDelete, fabricAPI.DeleteUrl(), nil, err), ndapi.ErrNotFound) {
-			return
-		}
 		dg.AddError(
 			"Error Deleting Fabric",
-			fmt.Sprintf("Could not delete fabric, unexpected error: %s", fabricRequestError(err, res.String(), opts)),
+			fmt.Sprintf("Could not delete fabric, unexpected error: %v: %s", err, res.String()),
 		)
 		tflog.Error(ctx, "Error Deleting Fabric", map[string]interface{}{"error": err.Error()})
 		return

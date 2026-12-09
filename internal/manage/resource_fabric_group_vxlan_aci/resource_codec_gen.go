@@ -133,20 +133,17 @@ func (v *FabricGroupVxlanAciModel) SetModelData(jsonData *resource_fabric_common
 		v.BorderGatewayRoutingTag = types.Int64Null()
 	}
 
-	{
-		var input any = jsonData.Management.SecurityGroupTag
+	if input := any(jsonData.Management.SecurityGroupTag); input == nil {
+		v.SecurityGroupTag = types.StringNull()
+	} else {
 
-		if input == nil {
-			v.SecurityGroupTag = types.StringNull()
-		} else {
-			converted, conversionErr := AnyToString(input)
-			if conversionErr != nil {
-				err.AddError("Invalid API response", "Unable to convert API value for Terraform attribute security_group_tag: "+conversionErr.Error())
-				return err
-			}
-			v.SecurityGroupTag = types.StringValue(converted)
-
+		converted, conversionErr := AnyToString(input)
+		if conversionErr != nil {
+			err.AddError("Invalid API response", "Unable to convert API value for Terraform attribute security_group_tag: "+conversionErr.Error())
+			return err
 		}
+		v.SecurityGroupTag = types.StringValue(converted)
+
 	}
 
 	if jsonData.Management.SecurityGroupTagPrefix != "" {

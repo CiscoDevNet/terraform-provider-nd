@@ -1455,10 +1455,9 @@ func (v *NDFCAssociationListValue) CreatePlan(c NDFCAssociationListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PVlan = new(int64)
+		log.Printf("Copy from state: v.PVlan=nil, c.PVlan=%v", *c.PVlan)
+		*v.PVlan = *c.PVlan
 	}
 
 	if v.SVlan != nil && c.SVlan != nil {
@@ -1474,10 +1473,9 @@ func (v *NDFCAssociationListValue) CreatePlan(c NDFCAssociationListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.SVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.SVlan = new(int64)
+		log.Printf("Copy from state: v.SVlan=nil, c.SVlan=%v", *c.SVlan)
+		*v.SVlan = *c.SVlan
 	}
 
 	return action
@@ -1499,10 +1497,9 @@ func (v *NDFCMappingListValue) CreatePlan(c NDFCMappingListValue, cf *bool) int 
 			action = RequiresUpdate
 		}
 	} else if c.PVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PVlan = new(int64)
+		log.Printf("Copy from state: v.PVlan=nil, c.PVlan=%v", *c.PVlan)
+		*v.PVlan = *c.PVlan
 	}
 
 	if v.SVlan != nil && c.SVlan != nil {
@@ -1518,10 +1515,9 @@ func (v *NDFCMappingListValue) CreatePlan(c NDFCMappingListValue, cf *bool) int 
 			action = RequiresUpdate
 		}
 	} else if c.SVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.SVlan = new(int64)
+		log.Printf("Copy from state: v.SVlan=nil, c.SVlan=%v", *c.SVlan)
+		*v.SVlan = *c.SVlan
 	}
 
 	return action
@@ -1550,10 +1546,9 @@ func (v *NDFCIgmpGroupRangesValue) CreatePlan(c NDFCIgmpGroupRangesValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.Prefix != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
 	}
 
 	return action
@@ -1586,10 +1581,9 @@ func (v *NDFCMstPathCostListValue) CreatePlan(c NDFCMstPathCostListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PathCost != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PathCost = new(int64)
+		log.Printf("Copy from state: v.PathCost=nil, c.PathCost=%v", *c.PathCost)
+		*v.PathCost = *c.PathCost
 	}
 
 	return action
@@ -1622,10 +1616,9 @@ func (v *NDFCMstPortPrioListValue) CreatePlan(c NDFCMstPortPrioListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PortPriority != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PortPriority = new(int64)
+		log.Printf("Copy from state: v.PortPriority=nil, c.PortPriority=%v", *c.PortPriority)
+		*v.PortPriority = *c.PortPriority
 	}
 
 	return action
@@ -1665,10 +1658,9 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 			action = RequiresUpdate
 		}
 	} else if c.CustomerInnerVlanId != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.CustomerInnerVlanId = new(int64)
+		log.Printf("Copy from state: v.CustomerInnerVlanId=nil, c.CustomerInnerVlanId=%v", *c.CustomerInnerVlanId)
+		*v.CustomerInnerVlanId = *c.CustomerInnerVlanId
 	}
 
 	if v.ProviderVlanId != nil && c.ProviderVlanId != nil {
@@ -1684,10 +1676,9 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 			action = RequiresUpdate
 		}
 	} else if c.ProviderVlanId != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.ProviderVlanId = new(int64)
+		log.Printf("Copy from state: v.ProviderVlanId=nil, c.ProviderVlanId=%v", *c.ProviderVlanId)
+		*v.ProviderVlanId = *c.ProviderVlanId
 	}
 
 	return action
@@ -1716,10 +1707,9 @@ func (v *NDFCSecondaryIpListValue) CreatePlan(c NDFCSecondaryIpListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.Prefix != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
 	}
 
 	return action
@@ -1862,10 +1852,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 			action = RequiresUpdate
 		}
 	} else if c.ConfigData.NetworkOS.Policy.Bandwidth != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.ConfigData.NetworkOS.Policy.Bandwidth = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.Bandwidth=nil, c.ConfigData.NetworkOS.Policy.Bandwidth=%v", *c.ConfigData.NetworkOS.Policy.Bandwidth)
+		*v.ConfigData.NetworkOS.Policy.Bandwidth = *c.ConfigData.NetworkOS.Policy.Bandwidth
 	}
 
 	if v.ConfigData.NetworkOS.Policy.BandwidthCapacityPercent != nil && c.ConfigData.NetworkOS.Policy.BandwidthCapacityPercent != nil {
