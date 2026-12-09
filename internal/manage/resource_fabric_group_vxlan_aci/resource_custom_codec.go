@@ -22,9 +22,8 @@ import (
 )
 
 var (
-	_ resource_fabric_common.FabricModel         = (*fabricGroupModel)(nil)
-	_ resource_fabric_common.FabricPreMarshal    = (*FabricGroupVxlanAciModel)(nil)
-	_ resource_fabric_common.FabricPostUnmarshal = (*fabricGroupModel)(nil)
+	_ resource_fabric_common.FabricModel      = (*fabricGroupModel)(nil)
+	_ resource_fabric_common.FabricPreMarshal = (*FabricGroupVxlanAciModel)(nil)
 )
 
 const (
@@ -43,56 +42,33 @@ func (v *FabricGroupVxlanAciModel) GetFabricType() string {
 	return fabricGroupType
 }
 
-// PreMarshal supplies hidden discriminators. The generated codec owns
-// securityGroupTag conversion; no custom JSON methods are needed for that field.
+// PreMarshal supplies the hidden fabric category and type.
 func (v *FabricGroupVxlanAciModel) PreMarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
 	data.Category = fabricGroupCategory
 	data.Management.FabricType = fabricGroupType
-	data.Management.SecurityGroupStatus = ""
 }
 
 func (v *FabricGroupVxlanAciModel) validateRouteServerConversion(ctx context.Context) diag.Diagnostics {
-	var diags diag.Diagnostics
 	// The generated collection codec cannot return conversion diagnostics and
 	// panics on invalid elements. Check conversion before calling GetModelData.
-	if !v.RouteServerCollection.IsNull() && !v.RouteServerCollection.IsUnknown() {
-		var servers []RouteServerCollectionValue
-		diags.Append(v.RouteServerCollection.ElementsAs(ctx, &servers, false)...)
+	if v.RouteServerCollection.IsNull() || v.RouteServerCollection.IsUnknown() {
+		return nil
 	}
-	return diags
+	var servers []RouteServerCollectionValue
+	return v.RouteServerCollection.ElementsAs(ctx, &servers, false)
 }
 
 // MarshalFabricPayload selects the fabric-group envelope from the shared model.
 func (v *FabricGroupVxlanAciModel) MarshalFabricPayload(data *resource_fabric_common.NDFCFabricCommonModel) ([]byte, error) {
-	managementJSON, err := json.Marshal(data.Management)
-	if err != nil {
-		return nil, fmt.Errorf("could not encode fabric-group management settings")
-	}
-	var management map[string]json.RawMessage
-	if err := json.Unmarshal(managementJSON, &management); err != nil {
-		return nil, fmt.Errorf("could not decode the generated fabric-group request")
-	}
-	// Unset struct-valued management fields can be serialized as empty objects.
-	for name, value := range management {
-		if string(value) == "{}" {
-			delete(management, name)
-		}
-	}
 	return json.Marshal(struct {
-		Name       string                     `json:"name"`
-		Category   string                     `json:"category"`
-		Management map[string]json.RawMessage `json:"management"`
-	}{Name: data.FabricName, Category: data.Category, Management: management})
-}
-
-func validateFabricGroupIdentity(expectedName, name, category, fabricType string) error {
-	if category != fabricGroupCategory || fabricType != fabricGroupType {
-		return fmt.Errorf("object %q must have category %s and management.type %s", expectedName, fabricGroupCategory, fabricGroupType)
-	}
-	if name == "" || name != expectedName {
-		return fmt.Errorf("the returned fabric-group name does not match the requested name %q", expectedName)
-	}
-	return nil
+		Name       string                                     `json:"name"`
+		Category   string                                     `json:"category"`
+		Management resource_fabric_common.NDFCManagementValue `json:"management"`
+	}{
+		Name:       data.FabricName,
+		Category:   data.Category,
+		Management: data.Management,
+	})
 }
 
 // fabricGroupModel adapts the generated model to shared CRUD for one operation.
@@ -112,30 +88,19 @@ func (v *fabricGroupModel) OnFabricCreateAccepted() {
 	v.createAccepted = true
 }
 
-func (v *fabricGroupModel) PostUnmarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
-	management := &data.Management
-	// SetModelData preserves the key from the Terraform plan or state.
-	management.MultisiteInterConnectBgpKey = ""
-	// Keep omitted optional values null when GET echoes disabled backup settings.
-	if v.importing || v.identityOnly || (management.ScheduledBackup != nil && *management.ScheduledBackup) {
-		return
-	}
-	if v.ScheduledBackup.IsNull() {
-		management.ScheduledBackup = nil
-	}
-	if v.ScheduledBackupTime.IsNull() {
-		management.ScheduledBackupTime = ""
-	}
-}
-
 func (v *fabricGroupModel) SetModelData(data *resource_fabric_common.NDFCFabricCommonModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 	if data == nil {
 		diags.AddError("Invalid Fabric Group Response", "The API returned no fabric-group model.")
 		return diags
 	}
-	if err := validateFabricGroupIdentity(v.GetFabricName(), data.FabricName, data.Category, data.Management.FabricType); err != nil {
-		diags.AddError("Invalid Fabric Group Response", err.Error())
+	expectedName := v.GetFabricName()
+	if data.Category != fabricGroupCategory || data.Management.FabricType != fabricGroupType {
+		diags.AddError("Invalid Fabric Group Response", fmt.Sprintf("object %q must have category %s and management.type %s", expectedName, fabricGroupCategory, fabricGroupType))
+		return diags
+	}
+	if data.FabricName == "" || data.FabricName != expectedName {
+		diags.AddError("Invalid Fabric Group Response", fmt.Sprintf("the returned fabric-group name does not match the requested name %q", expectedName))
 		return diags
 	}
 	if v.identityOnly {
@@ -149,6 +114,20 @@ func (v *fabricGroupModel) SetModelData(data *resource_fabric_common.NDFCFabricC
 			return diags
 		}
 	}
+
+	management := &data.Management
+	// Discard the returned BGP key before converting the response to Terraform state.
+	management.MultisiteInterConnectBgpKey = ""
+	// Keep omitted settings null when GET echoes disabled backup settings.
+	if !v.importing && (management.ScheduledBackup == nil || !*management.ScheduledBackup) {
+		if v.ScheduledBackup.IsNull() {
+			management.ScheduledBackup = nil
+		}
+		if v.ScheduledBackupTime.IsNull() {
+			management.ScheduledBackupTime = ""
+		}
+	}
+
 	current := *v.FabricGroupVxlanAciModel
 	diags.Append(current.SetModelData(data)...)
 	if diags.HasError() {

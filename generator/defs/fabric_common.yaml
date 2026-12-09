@@ -2495,118 +2495,110 @@ resource:
     - management
     description: Syslog Server VRFs. One VRF for all Syslog servers or a list of VRFs,
       one per Syslog server
-  - model_name: netflow
-    tf_name: netflow_enable
-    type: Bool
-    ndfc_type: bool
-    default_value: false
-    example: false
+  - model_name: netflowSettings
+    tf_name: management_netflow_settings
+    type: Struct
+    omitzero: true
     ndfc_nested:
     - management
-    - netflowSettings
-    description: Enable netflow on corresponding interface. Supported only if
-      netflow is enabled on fabric
-  - model_name: netflowExporterCollection
-    tf_name: netflow_exporter_collection
-    type: List
-    ndfc_nested:
-    - management
-    - netflowSettings
     attributes:
-    - model_name: exporterName
-      tf_name: exporter_name
-      type: String
-      example: exporter1
-    - model_name: exporterIp
-      tf_name: exporter_ip
-      type: String
-      example: 192.168.1.1
-    - model_name: vrf
-      tf_name: vrf
-      type: String
-      example: default
-    - model_name: sourceInterfaceName
-      tf_name: source_interface_name
-      type: String
-      example: loopback0
-    - model_name: udpPort
-      tf_name: udp_port
-      type: Int64
-      example: 1
-      default_value: 1
-      description: UDP port
-    description: One or Multiple Netflow Exporters
-  - model_name: netflowRecordCollection
-    tf_name: netflow_record_collection
-    type: List
-    ndfc_nested:
-    - management
-    - netflowSettings
-    attributes:
-    - model_name: recordName
-      tf_name: record_name
-      type: String
-      example: record1
-    - model_name: recordTemplate
-      tf_name: record_template
-      type: String
-      default_value: netflowIpv4Record
-      example: netflowIpv4Record
-    - model_name: layer2Record
-      tf_name: layer2_record
+    - model_name: netflow
+      tf_name: netflow_enable
       type: Bool
+      ndfc_type: bool
       default_value: false
       example: false
-      description: Is Layer2 Record
-  - model_name: netflowMonitorCollection
-    tf_name: netflow_monitor_collection
-    type: List
-    ndfc_nested:
-    - management
-    - netflowSettings
-    attributes:
-    - model_name: monitorName
-      tf_name: monitor_name
-      type: String
-      example: monitor1
-    - model_name: recordName
-      tf_name: monitor_record_name
-      type: String
-      example: record1
-    - model_name: exporter1Name
-      tf_name: exporter1_name
-      type: String
-      example: exporter1
-    - model_name: exporter2Name
-      tf_name: exporter2_name
-      type: String
-      example: exporter2
-      description: Exporter 2 Name
-    description: One or Multiple Netflow Monitors
-  - model_name: netflowSamplerCollection
-    tf_name: netflow_sampler_collection
-    type: List
-    ndfc_nested:
-    - management
-    - netflowSettings
-    attributes:
-    - model_name: samplerName
-      tf_name: sampler_name
-      type: String
-      example: sampler1
-    - model_name: numSamples
-      tf_name: num_samples
-      type: Int64
-      default_value: 1
-      example: 1
-    - model_name: samplingRate
-      tf_name: sampling_rate
-      type: Int64
-      default_value: 1
-      example: 1
-      description: Number of Packets in Each Sampling. Max of 131071 for M3/F3 only VDC &
-        version 9, 8191 for other card types
-    description: One or multiple netflow samplers. Applicable to N7K only
+      description: Enable netflow on corresponding interface. Supported only if
+        netflow is enabled on fabric
+    - model_name: netflowExporterCollection
+      tf_name: netflow_exporter_collection
+      type: List
+      attributes:
+      - model_name: exporterName
+        tf_name: exporter_name
+        type: String
+        example: exporter1
+      - model_name: exporterIp
+        tf_name: exporter_ip
+        type: String
+        example: 192.168.1.1
+      - model_name: vrf
+        tf_name: vrf
+        type: String
+        example: default
+      - model_name: sourceInterfaceName
+        tf_name: source_interface_name
+        type: String
+        example: loopback0
+      - model_name: udpPort
+        tf_name: udp_port
+        type: Int64
+        example: 1
+        default_value: 1
+        description: UDP port
+      description: One or Multiple Netflow Exporters
+    - model_name: netflowRecordCollection
+      tf_name: netflow_record_collection
+      type: List
+      attributes:
+      - model_name: recordName
+        tf_name: record_name
+        type: String
+        example: record1
+      - model_name: recordTemplate
+        tf_name: record_template
+        type: String
+        default_value: netflowIpv4Record
+        example: netflowIpv4Record
+      - model_name: layer2Record
+        tf_name: layer2_record
+        type: Bool
+        default_value: false
+        example: false
+        description: Is Layer2 Record
+    - model_name: netflowMonitorCollection
+      tf_name: netflow_monitor_collection
+      type: List
+      attributes:
+      - model_name: monitorName
+        tf_name: monitor_name
+        type: String
+        example: monitor1
+      - model_name: recordName
+        tf_name: monitor_record_name
+        type: String
+        example: record1
+      - model_name: exporter1Name
+        tf_name: exporter1_name
+        type: String
+        example: exporter1
+      - model_name: exporter2Name
+        tf_name: exporter2_name
+        type: String
+        example: exporter2
+        description: Exporter 2 Name
+      description: One or Multiple Netflow Monitors
+    - model_name: netflowSamplerCollection
+      tf_name: netflow_sampler_collection
+      type: List
+      attributes:
+      - model_name: samplerName
+        tf_name: sampler_name
+        type: String
+        example: sampler1
+      - model_name: numSamples
+        tf_name: num_samples
+        type: Int64
+        default_value: 1
+        example: 1
+      - model_name: samplingRate
+        tf_name: sampling_rate
+        type: Int64
+        default_value: 1
+        example: 1
+        description: Number of Packets in Each Sampling. Max of 131071 for M3/F3 only VDC &
+          version 9, 8191 for other card types
+      description: One or multiple netflow samplers. Applicable to N7K only
   - model_name: dummyField
     tf_name: dummy_field
     description: Just here for some auto gen reason
