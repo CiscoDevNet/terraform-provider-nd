@@ -105,6 +105,7 @@ type NDFCNetworkOSPolicyValue struct {
 	SecondaryIp                   string                       `json:"secondaryIp,omitempty"`
 	AdvertiseLoopback             *bool                        `json:"advertiseLoopback,omitempty"`
 	IsServiceReflect              *bool                        `json:"isServiceReflect,omitempty"`
+	MemberInterfaces              []string                     `json:"ports,omitempty"`
 	AssociationList               NDFCAssociationListValues    `json:"associationList,omitempty"`
 	MappingList                   NDFCMappingListValues        `json:"mappingList,omitempty"`
 	IgmpGroupRanges               NDFCIgmpGroupRangesValues    `json:"igmpGroupRanges,omitempty"`

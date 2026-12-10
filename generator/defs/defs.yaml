@@ -24,6 +24,7 @@ files:
   - interface_ethernet.yaml
   - interface_datasource.yaml
   - interface_vpc.yaml
+  - interface_port_channel.yaml
   - deploy_history.yaml
   - interface_loopback.yaml
   - switch_config.yaml

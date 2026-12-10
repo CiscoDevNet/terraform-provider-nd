@@ -968,6 +968,20 @@ resource:
       - policy
       example: false
 
+    - model_name: ports
+      tf_name: member_interfaces
+      description: Member interfaces of the port-channel, one entry per port
+        (for example `["eth1/29", "eth1/30"]`).
+      type: List:String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '["eth1/29"]'
+
     # --- Array-of-object attributes ---
 
     - model_name: associationList
