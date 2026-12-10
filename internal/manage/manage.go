@@ -36,3 +36,11 @@ func NewManage(client *nd.Client) *NexusDashboardManage {
 	}
 	return manageInstance
 }
+
+// ResetForTest clears the manage, switch inventory, and template singletons
+// so a test can bind a new API client. Production code must not call this.
+func ResetForTest() {
+	manageInstance = nil
+	ResetSwitchDBForTest()
+	templates.ResetForTest()
+}

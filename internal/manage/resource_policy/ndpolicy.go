@@ -17,11 +17,13 @@ import (
 
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/common/templates"
+	"terraform-provider-nd/internal/manage"
 	"terraform-provider-nd/internal/manage/api"
 	"terraform-provider-nd/internal/manage/deployment"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/tidwall/gjson"
@@ -112,20 +114,25 @@ func (r *policyResource) rscReadPolicy(ctx context.Context, dg *diag.Diagnostics
 		return false
 	}
 
-	applyPolicyState(dg, model, outData)
+	r.applyPolicyState(ctx, dg, model, outData)
 	return true
 }
 
-func (r *policyResource) rscUpdatePolicy(ctx context.Context, dg *diag.Diagnostics, input *PolicyModel) {
+const policyPendingDeployKey = "policy_pending_deploy"
+
+// rscUpdatePolicy reports whether the controller write succeeded and the switch
+// push still needs another apply. The public state is left unchanged, the same
+// way a failed interface deploy waits for Read to lower deploy.
+func (r *policyResource) rscUpdatePolicy(ctx context.Context, dg *diag.Diagnostics, input *PolicyModel, priorSwitchIDs []string) bool {
 	inData := policyModelData(input)
 	if !r.preparePolicyWrite(ctx, dg, inData) {
-		return
+		return false
 	}
 
 	payload, err := buildPolicyWritePayload(inData, false)
 	if err != nil {
 		dg.AddError("Error Updating Policy", fmt.Sprintf("Could not marshal policy payload: %v", err))
-		return
+		return false
 	}
 
 	policyAPI := r.newPolicyAPI(inData)
@@ -143,19 +150,32 @@ func (r *policyResource) rscUpdatePolicy(ctx context.Context, dg *diag.Diagnosti
 			"response": res.Raw,
 		})
 		dg.AddError("Error Updating Policy", fmt.Sprintf("Could not update policy: %v %v", err, res))
-		return
+		return false
 	}
 
 	if inData.Deploy {
-		if err := r.deployPolicy(ctx, inData); err != nil {
+		deployData := inData
+		if inData.IsPolicyGroup {
+			// A switch dropped from the group keeps the policy's running config
+			// until it is deployed; its removal is pending on ND, so deploy it too.
+			withRemoved := *inData
+			withRemoved.SwitchIds = r.appendRemovedMembers(ctx, inData.SwitchIds, priorSwitchIDs)
+			deployData = &withRemoved
+		}
+		if err := r.deployPolicy(ctx, deployData); err != nil {
 			dg.AddError("Error Deploying Policy", err.Error())
-			return
+			tflog.Warn(ctx, "Policy switch deployment is pending", map[string]interface{}{
+				"policy_id": inData.Id,
+				"error":     err.Error(),
+			})
+			return true
 		}
 	}
 
 	if !r.refreshPolicyState(ctx, dg, input, inData) {
-		return
+		return false
 	}
+	return false
 }
 
 func (r *policyResource) rscDeletePolicy(ctx context.Context, dg *diag.Diagnostics, state *PolicyModel) {
@@ -348,6 +368,29 @@ func (r *policyResource) resolvePolicySwitches(ctx context.Context, switchIDs []
 	return fabricName, resolved, nil
 }
 
+// appendRemovedMembers returns serials plus the serial of every prior member
+// that is no longer in serials. Prior members missing from inventory are skipped.
+func (r *policyResource) appendRemovedMembers(ctx context.Context, serials, priorSwitchIDs []string) []string {
+	out := append([]string(nil), serials...)
+	seen := make(map[string]bool, len(serials)+len(priorSwitchIDs))
+	for _, s := range serials {
+		seen[s] = true
+	}
+	for _, id := range priorSwitchIDs {
+		entry, ok := r.manageClient.SwitchDB.GetSwitchByID(ctx, id)
+		if !ok || entry.SerialNumber == "" || seen[entry.SerialNumber] {
+			continue
+		}
+		seen[entry.SerialNumber] = true
+		out = append(out, entry.SerialNumber)
+		tflog.Debug(ctx, "Deploying switch removed from policy group", map[string]interface{}{
+			"switch_id": id,
+			"serial":    entry.SerialNumber,
+		})
+	}
+	return out
+}
+
 func (r *policyResource) resolveSwitchIds(ctx context.Context, dg *diag.Diagnostics, fabricName string, ids []string) []string {
 	if len(ids) == 0 {
 		return ids
@@ -410,7 +453,7 @@ func (r *policyResource) refreshPolicyState(ctx context.Context, dg *diag.Diagno
 		dg.AddError("Error Reading Policy", fmt.Sprintf("Could not read policy %s after apply: %v", inData.Id, err))
 		return false
 	}
-	applyPolicyState(dg, model, outData)
+	r.applyPolicyState(ctx, dg, model, outData)
 	return true
 }
 
@@ -772,7 +815,12 @@ func splitTemplateInputs(planned, got map[string]string, out *NDFCPolicyModel) {
 	}
 }
 
-func applyPolicyState(dg *diag.Diagnostics, model *PolicyModel, outData *NDFCPolicyModel) {
+func (r *policyResource) applyPolicyState(ctx context.Context, dg *diag.Diagnostics, model *PolicyModel, outData *NDFCPolicyModel) {
+	if outData != nil && r.manageClient != nil && r.manageClient.SwitchDB != nil {
+		// The controller stores serials. Keep the configured IP or serial when
+		// it still identifies a returned member, so state matches the configuration.
+		outData.SwitchIds = manage.PreserveSwitchIDs(ctx, r.manageClient.SwitchDB, configuredSwitchIDs(ctx, model), outData.SwitchIds)
+	}
 	keepSource := model.Source
 	if modelDiags := model.SetModelData(outData); modelDiags.HasError() {
 		dg.Append(modelDiags...)
@@ -785,11 +833,57 @@ func applyPolicyState(dg *diag.Diagnostics, model *PolicyModel, outData *NDFCPol
 	}
 }
 
+func configuredSwitchIDs(ctx context.Context, model *PolicyModel) []string {
+	if model == nil || model.SwitchIds.IsNull() || model.SwitchIds.IsUnknown() {
+		return nil
+	}
+	var ids []string
+	if diags := model.SwitchIds.ElementsAs(ctx, &ids, false); diags.HasError() {
+		return nil
+	}
+	return ids
+}
+
 func setPolicyIDs(model *PolicyModel, policyID string) {
 	if model == nil || strings.TrimSpace(policyID) == "" {
 		return
 	}
 	model.Id = types.StringValue(policyID)
+}
+
+func markPolicyDeployPending(ctx context.Context, resp *resource.UpdateResponse, policyID string) diag.Diagnostics {
+	if resp == nil || resp.Private == nil || strings.TrimSpace(policyID) == "" {
+		return nil
+	}
+	raw, err := json.Marshal(policyID)
+	if err != nil {
+		var diags diag.Diagnostics
+		diags.AddError("Error Deploying Policy", fmt.Sprintf("Could not record pending deployment for %s: %v", policyID, err))
+		return diags
+	}
+	return resp.Private.SetKey(ctx, policyPendingDeployKey, raw)
+}
+
+func clearPolicyDeployPending(ctx context.Context, resp *resource.UpdateResponse) diag.Diagnostics {
+	if resp == nil || resp.Private == nil {
+		return nil
+	}
+	return resp.Private.SetKey(ctx, policyPendingDeployKey, nil)
+}
+
+func pendingDeployID(ctx context.Context, req resource.ReadRequest) string {
+	if req.Private == nil {
+		return ""
+	}
+	raw, diags := req.Private.GetKey(ctx, policyPendingDeployKey)
+	if diags.HasError() || len(raw) == 0 {
+		return ""
+	}
+	var policyID string
+	if err := json.Unmarshal(raw, &policyID); err != nil {
+		return ""
+	}
+	return policyID
 }
 
 func isNotFoundError(err error) bool {

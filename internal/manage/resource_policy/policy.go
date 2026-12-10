@@ -92,21 +92,19 @@ func (r *policyResource) ValidateConfig(ctx context.Context, req resource.Valida
 		return
 	}
 
-	var serials []string
-	resp.Diagnostics.Append(config.SwitchIds.ElementsAs(ctx, &serials, false)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
+	// A known set can still hold an unknown member, for example a serial
+	// taken from a resource created in the same apply. Count the members
+	// without decoding them; create and update check the values once known.
+	switchCount := len(config.SwitchIds.Elements())
 	if config.IsPolicyGroup.ValueBool() {
-		if len(serials) == 0 {
+		if switchCount == 0 {
 			resp.Diagnostics.AddAttributeError(
 				path.Root("switch_ids"),
 				"Invalid Configuration",
 				"switch_ids must contain at least one switch when is_policy_group is true.",
 			)
 		}
-	} else if len(serials) != 1 {
+	} else if switchCount != 1 {
 		resp.Diagnostics.AddAttributeError(
 			path.Root("switch_ids"),
 			"Invalid Configuration",
@@ -171,6 +169,12 @@ func (r *policyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
+	// deploy is not on the controller record. A failed push is remembered by
+	// policy ID and lowered here, so the next plan retries that switch push.
+	if state.Id.ValueString() != "" && pendingDeployID(ctx, req) == state.Id.ValueString() {
+		state.Deploy = types.BoolValue(false)
+	}
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -181,16 +185,30 @@ func (r *policyResource) Update(ctx context.Context, req resource.UpdateRequest,
 		tflog.Error(ctx, "Failed to decode policy update plan")
 		return
 	}
+	var state PolicyModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		tflog.Error(ctx, "Failed to decode policy update prior state")
+		return
+	}
 
 	tflog.Debug(ctx, "Updating policy", map[string]interface{}{
 		"policy_id": plan.Id.ValueString(),
 	})
 
-	r.rscUpdatePolicy(ctx, &resp.Diagnostics, &plan)
+	pending := r.rscUpdatePolicy(ctx, &resp.Diagnostics, &plan, configuredSwitchIDs(ctx, &state))
+	if pending {
+		resp.Diagnostics.Append(markPolicyDeployPending(ctx, resp, plan.Id.ValueString())...)
+		return
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
+	resp.Diagnostics.Append(clearPolicyDeployPending(ctx, resp)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -248,7 +266,7 @@ func (r *policyResource) ImportState(ctx context.Context, req resource.ImportSta
 		)
 		return
 	}
-	applyPolicyState(&resp.Diagnostics, &state, outData)
+	r.applyPolicyState(ctx, &resp.Diagnostics, &state, outData)
 	if resp.Diagnostics.HasError() {
 		return
 	}

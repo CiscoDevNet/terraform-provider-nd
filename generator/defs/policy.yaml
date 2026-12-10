@@ -95,6 +95,8 @@ resource:
       type: Int64
       description: "Write priority of the policy (1–2000). Nexus Dashboard defaults to 500"
       optional: true
+      computed: true
+      use_state: true
       validator: 'Between(1, 2000)'
       example: 500
 

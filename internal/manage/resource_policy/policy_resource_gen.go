@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -89,8 +90,12 @@ func PolicyResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"priority": schema.Int64Attribute{
 				Optional:            true,
+				Computed:            true,
 				Description:         "Write priority of the policy (1–2000). Nexus Dashboard defaults to 500",
 				MarkdownDescription: "Write priority of the policy (1–2000). Nexus Dashboard defaults to 500",
+				PlanModifiers: []planmodifier.Int64{
+					int64planmodifier.UseStateForUnknown(),
+				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 2000),
 				},
