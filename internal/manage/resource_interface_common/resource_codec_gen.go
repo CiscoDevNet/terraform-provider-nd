@@ -106,6 +106,11 @@ type NDFCNetworkOSPolicyValue struct {
 	VlanMapping                   *bool                        `json:"vlanMapping,omitempty"`
 	VrfInterface                  string                       `json:"vrfInterface,omitempty"`
 	WanLink                       *bool                        `json:"wanLink,omitempty"`
+	MemberInterfaces              []string                     `json:"ports,omitempty"`
+	CopyDescription               *bool                        `json:"copyDescription,omitempty"`
+	LacpSuspend                   *bool                        `json:"lacpSuspend,omitempty"`
+	LacpPortPriority              *int64                       `json:"lacpPortPriority,omitempty"`
+	LacpRate                      string                       `json:"lacpRate,omitempty"`
 	AssociationList               NDFCAssociationListValues    `json:"associationList,omitempty"`
 	MappingList                   NDFCMappingListValues        `json:"mappingList,omitempty"`
 	IgmpGroupRanges               NDFCIgmpGroupRangesValues    `json:"igmpGroupRanges,omitempty"`
