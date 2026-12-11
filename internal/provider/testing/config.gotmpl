@@ -16,3 +16,35 @@ provider "nd" {
   insecure = {{.Insecure}}
 }
 {{end}}
+
+{{/*
+ND_VARIABLES is an opt-in provider template for acceptance modules whose
+rendered HCL is written to a debug snapshot. It keeps controller credentials
+out of that snapshot by reading them from TF_VAR_* environment variables.
+Existing modules continue to use ND unless they explicitly opt in.
+*/}}
+{{define "ND_VARIABLES"}}
+variable "nd_url" {
+  type = string
+}
+
+variable "nd_username" {
+  type = string
+}
+
+variable "nd_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "nd_insecure" {
+  type = bool
+}
+
+provider "nd" {
+  url         = var.nd_url
+  username    = var.nd_username
+  password    = var.nd_password
+  insecure    = var.nd_insecure
+}
+{{end}}

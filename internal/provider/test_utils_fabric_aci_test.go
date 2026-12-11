@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"strconv"
 	"terraform-provider-nd/internal/manage/resource_fabric_aci"
 
@@ -25,13 +26,28 @@ func FabricAciModelHelperStateCheck(RscName string, c resource_fabric_aci.NDFCFa
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("hostname").String(), c.Spec.Hostname))
 	}
 	if c.Spec.Credentials.Username != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("username").String(), c.Spec.Credentials.Username))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("username").String(), func(value string) error {
+			if value != c.Spec.Credentials.Username {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Credentials.Password != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("password").String(), c.Spec.Credentials.Password))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("password").String(), func(value string) error {
+			if value != c.Spec.Credentials.Password {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Credentials.LoginDomain != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("login_domain").String(), c.Spec.Credentials.LoginDomain))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("login_domain").String(), func(value string) error {
+			if value != c.Spec.Credentials.LoginDomain {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Aci.FabricName != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("fabric_name").String(), c.Spec.Aci.FabricName))
