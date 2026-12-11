@@ -1,6 +1,6 @@
 module terraform-provider-nd
 
-go 1.25
+go 1.27.5
 
 require (
 	github.com/Jeffail/gabs/v2 v2.7.0
