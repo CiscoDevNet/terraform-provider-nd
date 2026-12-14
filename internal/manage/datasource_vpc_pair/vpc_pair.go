@@ -167,7 +167,9 @@ func (d *vpcPairDataSource) Read(ctx context.Context, req datasource.ReadRequest
 }
 
 func resolveDataSourceVpcPairFabricName(_ context.Context, client *manage.NexusDashboardManage, switchID string) (string, error) {
-	data, err := client.ApiClient.GetRawJson("/manage/inventory/switches")
+	inventoryAPI := api.NewInventoryAPI(client.ApiClient, "")
+	inventoryAPI.SetOperation(api.OpGetGlobalSwitches)
+	data, err := inventoryAPI.Get()
 	if err != nil {
 		return "", fmt.Errorf("could not read switch inventory: %w", err)
 	}

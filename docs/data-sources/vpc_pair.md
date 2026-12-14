@@ -46,12 +46,14 @@ Read-Only:
 - `is_vteps` (Boolean) Whether the paired switches operate as VTEPs.
 - `keep_alive_hold_timeout` (Number) Hold timeout for the vPC peer keepalive session.
 - `keep_alive_vrf` (String) VRF used for the vPC peer keepalive session.
+- `loopback_secondary_ip` (String) Secondary loopback IP address associated with the vPC pair template.
 - `nve_interface` (Number) NVE interface identifier associated with the pair.
 - `peer_switch_keep_alive_local_ip` (String) Local keepalive source IP address used on the peer switch.
 - `peer_switch_member_interfaces` (Set of String) Interfaces on the peer switch that form the peer-link port channel.
 - `peer_switch_native_vlan` (Number) Native VLAN on the peer switch peer-link interfaces.
 - `peer_switch_po_description` (String) Description of the peer switch peer-link port channel.
 - `peer_switch_po_id` (Number) Port-channel identifier for the peer switch peer link.
+- `peer_switch_primary_ip` (String) Primary IP address associated with the peer switch in the vPC template.
 - `peer_switch_source_loopback` (Number) Source loopback interface number used by the peer switch for keepalive traffic.
 - `po_mode` (String) Port-channel mode configured for the peer link.
 - `switch_keep_alive_local_ip` (String) Local keepalive source IP address used on the switch.
@@ -59,5 +61,6 @@ Read-Only:
 - `switch_native_vlan` (Number) Native VLAN on the switch peer-link interfaces.
 - `switch_po_description` (String) Description of the switch peer-link port channel.
 - `switch_po_id` (Number) Port-channel identifier for the switch peer link.
+- `switch_primary_ip` (String) Primary IP address associated with the switch in the vPC template.
 - `switch_source_loopback` (Number) Source loopback interface number used by the switch for keepalive traffic.
 - `template_type` (String) Template type used for the vPC pair.

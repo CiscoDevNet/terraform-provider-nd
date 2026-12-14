@@ -18,6 +18,9 @@ import (
 
 // Inventory API endpoints
 const (
+	// Global inventory endpoint, not scoped to a single fabric.
+	UrlGlobalInventorySwitches = "/manage/inventory/switches"
+
 	// Switch management endpoints
 	UrlFabricSwitches     = "/manage/fabrics/%s/switches"
 	UrlFabricSwitch       = "/manage/fabrics/%s/switches/%s"
@@ -63,6 +66,7 @@ type InventoryOperation int
 const (
 	OpGetSwitch InventoryOperation = iota
 	OpGetAllSwitches
+	OpGetGlobalSwitches
 	OpAddSwitches
 	OpRemoveSwitches
 	OpUpdateSwitchRole
@@ -90,6 +94,8 @@ func NewInventoryAPI(client *nd.Client, fabric string) *InventoryAPI {
 
 func (c *InventoryAPI) GetUrl() string {
 	switch c.Operation {
+	case OpGetGlobalSwitches:
+		return UrlGlobalInventorySwitches
 	case OpGetSwitch:
 		return fmt.Sprintf(UrlFabricSwitch, c.FabricName, c.SerialNumber)
 	case OpGetAllSwitches:

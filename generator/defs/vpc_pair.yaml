@@ -527,3 +527,21 @@ datasource:
       description: Source loopback interface number used by the switch for keepalive traffic.
       type: Int64
       computed: true
+
+    - model_name: switchPrimaryIp
+      tf_name: switch_primary_ip
+      description: Primary IP address associated with the switch in the vPC template.
+      type: String
+      computed: true
+
+    - model_name: peerSwitchPrimaryIp
+      tf_name: peer_switch_primary_ip
+      description: Primary IP address associated with the peer switch in the vPC template.
+      type: String
+      computed: true
+
+    - model_name: loopbackSecondaryIp
+      tf_name: loopback_secondary_ip
+      description: Secondary loopback IP address associated with the vPC pair template.
+      type: String
+      computed: true

@@ -85,6 +85,11 @@ func VpcPairDataSourceSchema(ctx context.Context) schema.Schema {
 						Description:         "VRF used for the vPC peer keepalive session.",
 						MarkdownDescription: "VRF used for the vPC peer keepalive session.",
 					},
+					"loopback_secondary_ip": schema.StringAttribute{
+						Computed:            true,
+						Description:         "Secondary loopback IP address associated with the vPC pair template.",
+						MarkdownDescription: "Secondary loopback IP address associated with the vPC pair template.",
+					},
 					"nve_interface": schema.Int64Attribute{
 						Computed:            true,
 						Description:         "NVE interface identifier associated with the pair.",
@@ -115,6 +120,11 @@ func VpcPairDataSourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Port-channel identifier for the peer switch peer link.",
 						MarkdownDescription: "Port-channel identifier for the peer switch peer link.",
+					},
+					"peer_switch_primary_ip": schema.StringAttribute{
+						Computed:            true,
+						Description:         "Primary IP address associated with the peer switch in the vPC template.",
+						MarkdownDescription: "Primary IP address associated with the peer switch in the vPC template.",
 					},
 					"peer_switch_source_loopback": schema.Int64Attribute{
 						Computed:            true,
@@ -151,6 +161,11 @@ func VpcPairDataSourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Port-channel identifier for the switch peer link.",
 						MarkdownDescription: "Port-channel identifier for the switch peer link.",
+					},
+					"switch_primary_ip": schema.StringAttribute{
+						Computed:            true,
+						Description:         "Primary IP address associated with the switch in the vPC template.",
+						MarkdownDescription: "Primary IP address associated with the switch in the vPC template.",
 					},
 					"switch_source_loopback": schema.Int64Attribute{
 						Computed:            true,
@@ -373,6 +388,24 @@ func (t VpcPairDetailsType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`keep_alive_vrf expected to be basetypes.StringValue, was: %T`, keepAliveVrfAttribute))
 	}
 
+	loopbackSecondaryIpAttribute, ok := attributes["loopback_secondary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`loopback_secondary_ip is missing from object`)
+
+		return nil, diags
+	}
+
+	loopbackSecondaryIpVal, ok := loopbackSecondaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`loopback_secondary_ip expected to be basetypes.StringValue, was: %T`, loopbackSecondaryIpAttribute))
+	}
+
 	nveInterfaceAttribute, ok := attributes["nve_interface"]
 
 	if !ok {
@@ -479,6 +512,24 @@ func (t VpcPairDetailsType) ValueFromObject(ctx context.Context, in basetypes.Ob
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`peer_switch_po_id expected to be basetypes.Int64Value, was: %T`, peerSwitchPoIdAttribute))
+	}
+
+	peerSwitchPrimaryIpAttribute, ok := attributes["peer_switch_primary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`peer_switch_primary_ip is missing from object`)
+
+		return nil, diags
+	}
+
+	peerSwitchPrimaryIpVal, ok := peerSwitchPrimaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`peer_switch_primary_ip expected to be basetypes.StringValue, was: %T`, peerSwitchPrimaryIpAttribute))
 	}
 
 	peerSwitchSourceLoopbackAttribute, ok := attributes["peer_switch_source_loopback"]
@@ -607,6 +658,24 @@ func (t VpcPairDetailsType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`switch_po_id expected to be basetypes.Int64Value, was: %T`, switchPoIdAttribute))
 	}
 
+	switchPrimaryIpAttribute, ok := attributes["switch_primary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`switch_primary_ip is missing from object`)
+
+		return nil, diags
+	}
+
+	switchPrimaryIpVal, ok := switchPrimaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`switch_primary_ip expected to be basetypes.StringValue, was: %T`, switchPrimaryIpAttribute))
+	}
+
 	switchSourceLoopbackAttribute, ok := attributes["switch_source_loopback"]
 
 	if !ok {
@@ -657,12 +726,14 @@ func (t VpcPairDetailsType) ValueFromObject(ctx context.Context, in basetypes.Ob
 		IsVteps:                    isVtepsVal,
 		KeepAliveHoldTimeout:       keepAliveHoldTimeoutVal,
 		KeepAliveVrf:               keepAliveVrfVal,
+		LoopbackSecondaryIp:        loopbackSecondaryIpVal,
 		NveInterface:               nveInterfaceVal,
 		PeerSwitchKeepAliveLocalIp: peerSwitchKeepAliveLocalIpVal,
 		PeerSwitchMemberInterfaces: peerSwitchMemberInterfacesVal,
 		PeerSwitchNativeVlan:       peerSwitchNativeVlanVal,
 		PeerSwitchPoDescription:    peerSwitchPoDescriptionVal,
 		PeerSwitchPoId:             peerSwitchPoIdVal,
+		PeerSwitchPrimaryIp:        peerSwitchPrimaryIpVal,
 		PeerSwitchSourceLoopback:   peerSwitchSourceLoopbackVal,
 		PoMode:                     poModeVal,
 		SwitchKeepAliveLocalIp:     switchKeepAliveLocalIpVal,
@@ -670,6 +741,7 @@ func (t VpcPairDetailsType) ValueFromObject(ctx context.Context, in basetypes.Ob
 		SwitchNativeVlan:           switchNativeVlanVal,
 		SwitchPoDescription:        switchPoDescriptionVal,
 		SwitchPoId:                 switchPoIdVal,
+		SwitchPrimaryIp:            switchPrimaryIpVal,
 		SwitchSourceLoopback:       switchSourceLoopbackVal,
 		TemplateType:               templateTypeVal,
 		state:                      attr.ValueStateKnown,
@@ -901,6 +973,24 @@ func NewVpcPairDetailsValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`keep_alive_vrf expected to be basetypes.StringValue, was: %T`, keepAliveVrfAttribute))
 	}
 
+	loopbackSecondaryIpAttribute, ok := attributes["loopback_secondary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`loopback_secondary_ip is missing from object`)
+
+		return NewVpcPairDetailsValueUnknown(), diags
+	}
+
+	loopbackSecondaryIpVal, ok := loopbackSecondaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`loopback_secondary_ip expected to be basetypes.StringValue, was: %T`, loopbackSecondaryIpAttribute))
+	}
+
 	nveInterfaceAttribute, ok := attributes["nve_interface"]
 
 	if !ok {
@@ -1007,6 +1097,24 @@ func NewVpcPairDetailsValue(attributeTypes map[string]attr.Type, attributes map[
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`peer_switch_po_id expected to be basetypes.Int64Value, was: %T`, peerSwitchPoIdAttribute))
+	}
+
+	peerSwitchPrimaryIpAttribute, ok := attributes["peer_switch_primary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`peer_switch_primary_ip is missing from object`)
+
+		return NewVpcPairDetailsValueUnknown(), diags
+	}
+
+	peerSwitchPrimaryIpVal, ok := peerSwitchPrimaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`peer_switch_primary_ip expected to be basetypes.StringValue, was: %T`, peerSwitchPrimaryIpAttribute))
 	}
 
 	peerSwitchSourceLoopbackAttribute, ok := attributes["peer_switch_source_loopback"]
@@ -1135,6 +1243,24 @@ func NewVpcPairDetailsValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`switch_po_id expected to be basetypes.Int64Value, was: %T`, switchPoIdAttribute))
 	}
 
+	switchPrimaryIpAttribute, ok := attributes["switch_primary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`switch_primary_ip is missing from object`)
+
+		return NewVpcPairDetailsValueUnknown(), diags
+	}
+
+	switchPrimaryIpVal, ok := switchPrimaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`switch_primary_ip expected to be basetypes.StringValue, was: %T`, switchPrimaryIpAttribute))
+	}
+
 	switchSourceLoopbackAttribute, ok := attributes["switch_source_loopback"]
 
 	if !ok {
@@ -1185,12 +1311,14 @@ func NewVpcPairDetailsValue(attributeTypes map[string]attr.Type, attributes map[
 		IsVteps:                    isVtepsVal,
 		KeepAliveHoldTimeout:       keepAliveHoldTimeoutVal,
 		KeepAliveVrf:               keepAliveVrfVal,
+		LoopbackSecondaryIp:        loopbackSecondaryIpVal,
 		NveInterface:               nveInterfaceVal,
 		PeerSwitchKeepAliveLocalIp: peerSwitchKeepAliveLocalIpVal,
 		PeerSwitchMemberInterfaces: peerSwitchMemberInterfacesVal,
 		PeerSwitchNativeVlan:       peerSwitchNativeVlanVal,
 		PeerSwitchPoDescription:    peerSwitchPoDescriptionVal,
 		PeerSwitchPoId:             peerSwitchPoIdVal,
+		PeerSwitchPrimaryIp:        peerSwitchPrimaryIpVal,
 		PeerSwitchSourceLoopback:   peerSwitchSourceLoopbackVal,
 		PoMode:                     poModeVal,
 		SwitchKeepAliveLocalIp:     switchKeepAliveLocalIpVal,
@@ -1198,6 +1326,7 @@ func NewVpcPairDetailsValue(attributeTypes map[string]attr.Type, attributes map[
 		SwitchNativeVlan:           switchNativeVlanVal,
 		SwitchPoDescription:        switchPoDescriptionVal,
 		SwitchPoId:                 switchPoIdVal,
+		SwitchPrimaryIp:            switchPrimaryIpVal,
 		SwitchSourceLoopback:       switchSourceLoopbackVal,
 		TemplateType:               templateTypeVal,
 		state:                      attr.ValueStateKnown,
@@ -1281,12 +1410,14 @@ type VpcPairDetailsValue struct {
 	IsVteps                    basetypes.BoolValue   `tfsdk:"is_vteps"`
 	KeepAliveHoldTimeout       basetypes.Int64Value  `tfsdk:"keep_alive_hold_timeout"`
 	KeepAliveVrf               basetypes.StringValue `tfsdk:"keep_alive_vrf"`
+	LoopbackSecondaryIp        basetypes.StringValue `tfsdk:"loopback_secondary_ip"`
 	NveInterface               basetypes.Int64Value  `tfsdk:"nve_interface"`
 	PeerSwitchKeepAliveLocalIp basetypes.StringValue `tfsdk:"peer_switch_keep_alive_local_ip"`
 	PeerSwitchMemberInterfaces basetypes.SetValue    `tfsdk:"peer_switch_member_interfaces"`
 	PeerSwitchNativeVlan       basetypes.Int64Value  `tfsdk:"peer_switch_native_vlan"`
 	PeerSwitchPoDescription    basetypes.StringValue `tfsdk:"peer_switch_po_description"`
 	PeerSwitchPoId             basetypes.Int64Value  `tfsdk:"peer_switch_po_id"`
+	PeerSwitchPrimaryIp        basetypes.StringValue `tfsdk:"peer_switch_primary_ip"`
 	PeerSwitchSourceLoopback   basetypes.Int64Value  `tfsdk:"peer_switch_source_loopback"`
 	PoMode                     basetypes.StringValue `tfsdk:"po_mode"`
 	SwitchKeepAliveLocalIp     basetypes.StringValue `tfsdk:"switch_keep_alive_local_ip"`
@@ -1294,13 +1425,14 @@ type VpcPairDetailsValue struct {
 	SwitchNativeVlan           basetypes.Int64Value  `tfsdk:"switch_native_vlan"`
 	SwitchPoDescription        basetypes.StringValue `tfsdk:"switch_po_description"`
 	SwitchPoId                 basetypes.Int64Value  `tfsdk:"switch_po_id"`
+	SwitchPrimaryIp            basetypes.StringValue `tfsdk:"switch_primary_ip"`
 	SwitchSourceLoopback       basetypes.Int64Value  `tfsdk:"switch_source_loopback"`
 	TemplateType               basetypes.StringValue `tfsdk:"template_type"`
 	state                      attr.ValueState
 }
 
 func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 24)
+	attrTypes := make(map[string]tftypes.Type, 27)
 
 	var val tftypes.Value
 	var err error
@@ -1314,6 +1446,7 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 	attrTypes["is_vteps"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["keep_alive_hold_timeout"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["keep_alive_vrf"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["loopback_secondary_ip"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["nve_interface"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["peer_switch_keep_alive_local_ip"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["peer_switch_member_interfaces"] = basetypes.SetType{
@@ -1322,6 +1455,7 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 	attrTypes["peer_switch_native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["peer_switch_po_description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["peer_switch_po_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["peer_switch_primary_ip"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["peer_switch_source_loopback"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["po_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["switch_keep_alive_local_ip"] = basetypes.StringType{}.TerraformType(ctx)
@@ -1331,6 +1465,7 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 	attrTypes["switch_native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["switch_po_description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["switch_po_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["switch_primary_ip"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["switch_source_loopback"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["template_type"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -1338,7 +1473,7 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 24)
+		vals := make(map[string]tftypes.Value, 27)
 
 		val, err = v.AdminState.ToTerraformValue(ctx)
 
@@ -1412,6 +1547,14 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 
 		vals["keep_alive_vrf"] = val
 
+		val, err = v.LoopbackSecondaryIp.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["loopback_secondary_ip"] = val
+
 		val, err = v.NveInterface.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -1459,6 +1602,14 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		}
 
 		vals["peer_switch_po_id"] = val
+
+		val, err = v.PeerSwitchPrimaryIp.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["peer_switch_primary_ip"] = val
 
 		val, err = v.PeerSwitchSourceLoopback.ToTerraformValue(ctx)
 
@@ -1515,6 +1666,14 @@ func (v VpcPairDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		}
 
 		vals["switch_po_id"] = val
+
+		val, err = v.SwitchPrimaryIp.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["switch_primary_ip"] = val
 
 		val, err = v.SwitchSourceLoopback.ToTerraformValue(ctx)
 
@@ -1584,6 +1743,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"is_vteps":                        basetypes.BoolType{},
 			"keep_alive_hold_timeout":         basetypes.Int64Type{},
 			"keep_alive_vrf":                  basetypes.StringType{},
+			"loopback_secondary_ip":           basetypes.StringType{},
 			"nve_interface":                   basetypes.Int64Type{},
 			"peer_switch_keep_alive_local_ip": basetypes.StringType{},
 			"peer_switch_member_interfaces": basetypes.SetType{
@@ -1592,6 +1752,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"peer_switch_native_vlan":     basetypes.Int64Type{},
 			"peer_switch_po_description":  basetypes.StringType{},
 			"peer_switch_po_id":           basetypes.Int64Type{},
+			"peer_switch_primary_ip":      basetypes.StringType{},
 			"peer_switch_source_loopback": basetypes.Int64Type{},
 			"po_mode":                     basetypes.StringType{},
 			"switch_keep_alive_local_ip":  basetypes.StringType{},
@@ -1601,6 +1762,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"switch_native_vlan":     basetypes.Int64Type{},
 			"switch_po_description":  basetypes.StringType{},
 			"switch_po_id":           basetypes.Int64Type{},
+			"switch_primary_ip":      basetypes.StringType{},
 			"switch_source_loopback": basetypes.Int64Type{},
 			"template_type":          basetypes.StringType{},
 		}), diags
@@ -1629,6 +1791,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"is_vteps":                        basetypes.BoolType{},
 			"keep_alive_hold_timeout":         basetypes.Int64Type{},
 			"keep_alive_vrf":                  basetypes.StringType{},
+			"loopback_secondary_ip":           basetypes.StringType{},
 			"nve_interface":                   basetypes.Int64Type{},
 			"peer_switch_keep_alive_local_ip": basetypes.StringType{},
 			"peer_switch_member_interfaces": basetypes.SetType{
@@ -1637,6 +1800,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"peer_switch_native_vlan":     basetypes.Int64Type{},
 			"peer_switch_po_description":  basetypes.StringType{},
 			"peer_switch_po_id":           basetypes.Int64Type{},
+			"peer_switch_primary_ip":      basetypes.StringType{},
 			"peer_switch_source_loopback": basetypes.Int64Type{},
 			"po_mode":                     basetypes.StringType{},
 			"switch_keep_alive_local_ip":  basetypes.StringType{},
@@ -1646,6 +1810,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"switch_native_vlan":     basetypes.Int64Type{},
 			"switch_po_description":  basetypes.StringType{},
 			"switch_po_id":           basetypes.Int64Type{},
+			"switch_primary_ip":      basetypes.StringType{},
 			"switch_source_loopback": basetypes.Int64Type{},
 			"template_type":          basetypes.StringType{},
 		}), diags
@@ -1661,6 +1826,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		"is_vteps":                        basetypes.BoolType{},
 		"keep_alive_hold_timeout":         basetypes.Int64Type{},
 		"keep_alive_vrf":                  basetypes.StringType{},
+		"loopback_secondary_ip":           basetypes.StringType{},
 		"nve_interface":                   basetypes.Int64Type{},
 		"peer_switch_keep_alive_local_ip": basetypes.StringType{},
 		"peer_switch_member_interfaces": basetypes.SetType{
@@ -1669,6 +1835,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		"peer_switch_native_vlan":     basetypes.Int64Type{},
 		"peer_switch_po_description":  basetypes.StringType{},
 		"peer_switch_po_id":           basetypes.Int64Type{},
+		"peer_switch_primary_ip":      basetypes.StringType{},
 		"peer_switch_source_loopback": basetypes.Int64Type{},
 		"po_mode":                     basetypes.StringType{},
 		"switch_keep_alive_local_ip":  basetypes.StringType{},
@@ -1678,6 +1845,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		"switch_native_vlan":     basetypes.Int64Type{},
 		"switch_po_description":  basetypes.StringType{},
 		"switch_po_id":           basetypes.Int64Type{},
+		"switch_primary_ip":      basetypes.StringType{},
 		"switch_source_loopback": basetypes.Int64Type{},
 		"template_type":          basetypes.StringType{},
 	}
@@ -1702,12 +1870,14 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"is_vteps":                        v.IsVteps,
 			"keep_alive_hold_timeout":         v.KeepAliveHoldTimeout,
 			"keep_alive_vrf":                  v.KeepAliveVrf,
+			"loopback_secondary_ip":           v.LoopbackSecondaryIp,
 			"nve_interface":                   v.NveInterface,
 			"peer_switch_keep_alive_local_ip": v.PeerSwitchKeepAliveLocalIp,
 			"peer_switch_member_interfaces":   peerSwitchMemberInterfacesVal,
 			"peer_switch_native_vlan":         v.PeerSwitchNativeVlan,
 			"peer_switch_po_description":      v.PeerSwitchPoDescription,
 			"peer_switch_po_id":               v.PeerSwitchPoId,
+			"peer_switch_primary_ip":          v.PeerSwitchPrimaryIp,
 			"peer_switch_source_loopback":     v.PeerSwitchSourceLoopback,
 			"po_mode":                         v.PoMode,
 			"switch_keep_alive_local_ip":      v.SwitchKeepAliveLocalIp,
@@ -1715,6 +1885,7 @@ func (v VpcPairDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 			"switch_native_vlan":              v.SwitchNativeVlan,
 			"switch_po_description":           v.SwitchPoDescription,
 			"switch_po_id":                    v.SwitchPoId,
+			"switch_primary_ip":               v.SwitchPrimaryIp,
 			"switch_source_loopback":          v.SwitchSourceLoopback,
 			"template_type":                   v.TemplateType,
 		})
@@ -1773,6 +1944,10 @@ func (v VpcPairDetailsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.LoopbackSecondaryIp.Equal(other.LoopbackSecondaryIp) {
+		return false
+	}
+
 	if !v.NveInterface.Equal(other.NveInterface) {
 		return false
 	}
@@ -1794,6 +1969,10 @@ func (v VpcPairDetailsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.PeerSwitchPoId.Equal(other.PeerSwitchPoId) {
+		return false
+	}
+
+	if !v.PeerSwitchPrimaryIp.Equal(other.PeerSwitchPrimaryIp) {
 		return false
 	}
 
@@ -1822,6 +2001,10 @@ func (v VpcPairDetailsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.SwitchPoId.Equal(other.SwitchPoId) {
+		return false
+	}
+
+	if !v.SwitchPrimaryIp.Equal(other.SwitchPrimaryIp) {
 		return false
 	}
 
@@ -1855,6 +2038,7 @@ func (v VpcPairDetailsValue) AttributeTypes(ctx context.Context) map[string]attr
 		"is_vteps":                        basetypes.BoolType{},
 		"keep_alive_hold_timeout":         basetypes.Int64Type{},
 		"keep_alive_vrf":                  basetypes.StringType{},
+		"loopback_secondary_ip":           basetypes.StringType{},
 		"nve_interface":                   basetypes.Int64Type{},
 		"peer_switch_keep_alive_local_ip": basetypes.StringType{},
 		"peer_switch_member_interfaces": basetypes.SetType{
@@ -1863,6 +2047,7 @@ func (v VpcPairDetailsValue) AttributeTypes(ctx context.Context) map[string]attr
 		"peer_switch_native_vlan":     basetypes.Int64Type{},
 		"peer_switch_po_description":  basetypes.StringType{},
 		"peer_switch_po_id":           basetypes.Int64Type{},
+		"peer_switch_primary_ip":      basetypes.StringType{},
 		"peer_switch_source_loopback": basetypes.Int64Type{},
 		"po_mode":                     basetypes.StringType{},
 		"switch_keep_alive_local_ip":  basetypes.StringType{},
@@ -1872,6 +2057,7 @@ func (v VpcPairDetailsValue) AttributeTypes(ctx context.Context) map[string]attr
 		"switch_native_vlan":     basetypes.Int64Type{},
 		"switch_po_description":  basetypes.StringType{},
 		"switch_po_id":           basetypes.Int64Type{},
+		"switch_primary_ip":      basetypes.StringType{},
 		"switch_source_loopback": basetypes.Int64Type{},
 		"template_type":          basetypes.StringType{},
 	}
