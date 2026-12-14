@@ -51,6 +51,9 @@ type NDFCVpcPairDetailsValue struct {
 	SwitchPoDescription        string   `json:"switchPoDescription,omitempty"`
 	SwitchPoId                 *int64   `json:"switchPoId,omitempty"`
 	SwitchSourceLoopback       *int64   `json:"switchSourceLoopback,omitempty"`
+	SwitchPrimaryIp            string   `json:"switchPrimaryIp,omitempty"`
+	PeerSwitchPrimaryIp        string   `json:"peerSwitchPrimaryIp,omitempty"`
+	LoopbackSecondaryIp        string   `json:"loopbackSecondaryIp,omitempty"`
 }
 
 func (v *VpcPairModel) SetModelData(jsonData *NDFCVpcPairModel) diag.Diagnostics {
@@ -287,6 +290,27 @@ func (v *VpcPairDetailsValue) SetValue(jsonData *NDFCVpcPairDetailsValue) diag.D
 		valueStateKnown = true
 	} else {
 		v.SwitchSourceLoopback = types.Int64Null()
+	}
+
+	if jsonData.SwitchPrimaryIp != "" {
+		v.SwitchPrimaryIp = types.StringValue(jsonData.SwitchPrimaryIp)
+		valueStateKnown = true
+	} else {
+		v.SwitchPrimaryIp = types.StringNull()
+	}
+
+	if jsonData.PeerSwitchPrimaryIp != "" {
+		v.PeerSwitchPrimaryIp = types.StringValue(jsonData.PeerSwitchPrimaryIp)
+		valueStateKnown = true
+	} else {
+		v.PeerSwitchPrimaryIp = types.StringNull()
+	}
+
+	if jsonData.LoopbackSecondaryIp != "" {
+		v.LoopbackSecondaryIp = types.StringValue(jsonData.LoopbackSecondaryIp)
+		valueStateKnown = true
+	} else {
+		v.LoopbackSecondaryIp = types.StringNull()
 	}
 
 	if valueStateKnown {
