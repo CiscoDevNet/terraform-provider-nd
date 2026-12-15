@@ -30,7 +30,7 @@ data "nd_vpc_pair" "test_datasource_vpc_pair_1" {
 - `fabric_name` (String) Name of the fabric resolved from switch inventory.
 - `peer_switch_id` (String) Serial number of the other switch in the vPC pair.
 - `use_virtual_peerlink` (Boolean) Whether the vPC pair uses a virtual peer link.
-- `vpc_pair_details` (Attributes) Default-template and peer-link attributes returned for the vPC pair, including keepalive IP addresses. Free-form configuration fields are omitted. (see [below for nested schema](#nestedatt--vpc_pair_details))
+- `vpc_pair_details` (Attributes) Default-template and peer-link attributes returned for the vPC pair, including keepalive IP addresses and free-form switch and port-channel configuration. (see [below for nested schema](#nestedatt--vpc_pair_details))
 
 <a id="nestedatt--vpc_pair_details"></a>
 ### Nested Schema for `vpc_pair_details`
@@ -48,17 +48,21 @@ Read-Only:
 - `keep_alive_vrf` (String) VRF used for the vPC peer keepalive session.
 - `loopback_secondary_ip` (String) Secondary loopback IP address associated with the vPC pair template.
 - `nve_interface` (Number) NVE interface identifier associated with the pair.
+- `peer_switch_domain_config` (String) Additional vPC domain configuration rendered for the peer switch.
 - `peer_switch_keep_alive_local_ip` (String) Local keepalive source IP address used on the peer switch.
 - `peer_switch_member_interfaces` (Set of String) Interfaces on the peer switch that form the peer-link port channel.
 - `peer_switch_native_vlan` (Number) Native VLAN on the peer switch peer-link interfaces.
+- `peer_switch_po_config` (String) Additional port-channel configuration rendered for the peer switch peer link.
 - `peer_switch_po_description` (String) Description of the peer switch peer-link port channel.
 - `peer_switch_po_id` (Number) Port-channel identifier for the peer switch peer link.
 - `peer_switch_primary_ip` (String) Primary IP address associated with the peer switch in the vPC template.
 - `peer_switch_source_loopback` (Number) Source loopback interface number used by the peer switch for keepalive traffic.
 - `po_mode` (String) Port-channel mode configured for the peer link.
+- `switch_domain_config` (String) Additional vPC domain configuration rendered for the switch.
 - `switch_keep_alive_local_ip` (String) Local keepalive source IP address used on the switch.
 - `switch_member_interfaces` (Set of String) Interfaces on the switch that form the peer-link port channel.
 - `switch_native_vlan` (Number) Native VLAN on the switch peer-link interfaces.
+- `switch_po_config` (String) Additional port-channel configuration rendered for the switch peer link.
 - `switch_po_description` (String) Description of the switch peer-link port channel.
 - `switch_po_id` (Number) Port-channel identifier for the switch peer link.
 - `switch_primary_ip` (String) Primary IP address associated with the switch in the vPC template.
