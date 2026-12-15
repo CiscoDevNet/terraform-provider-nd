@@ -25,8 +25,8 @@ type NDFCFabricCommonModel struct {
 	AlertSuspend               string                             `json:"alertSuspend,omitempty"`
 	FeatureStatus              NDFCFeatureStatusValue             `json:"featureStatus,omitempty"`
 	Management                 NDFCManagementValue                `json:"management,omitempty"`
-	ExternalStreamingSettings  NDFCExternalStreamingSettingsValue `json:"externalStreamingSettings,omitempty"`
-	TelemetrySettings          NDFCTelemetrySettingsValue         `json:"telemetrySettings,omitempty"`
+	ExternalStreamingSettings  NDFCExternalStreamingSettingsValue `json:"externalStreamingSettings,omitempty,omitzero"`
+	TelemetrySettings          NDFCTelemetrySettingsValue         `json:"telemetrySettings,omitempty,omitzero"`
 	Meta                       NDFCMetaValue                      `json:"meta,omitempty"`
 }
 
@@ -374,7 +374,7 @@ type NDFCNetflowSamplerCollectionValue struct {
 }
 
 type NDFCExternalStreamingSettingsValue struct {
-	Email      NDFCEmailValues                          `json:"email,omitempty"`
+	Email      NDFCEmailValues                          `json:"email,omitempty,omitzero"`
 	MessageBus NDFCMessageBusValues                     `json:"messageBus,omitempty"`
 	Syslog     NDFCExternalStreamingSettingsSyslogValue `json:"syslog,omitempty"`
 }
@@ -427,7 +427,7 @@ type NDFCSyslogCollectionSettingsValue struct {
 
 type NDFCTelemetrySettingsValue struct {
 	DummyField       string                                     `json:"-"`
-	FlowCollection   NDFCTelemetrySettingsFlowCollectionValue   `json:"flowCollection,omitempty"`
+	FlowCollection   NDFCTelemetrySettingsFlowCollectionValue   `json:"flowCollection,omitempty,omitzero"`
 	Microburst       NDFCTelemetrySettingsMicroburstValue       `json:"microburst,omitempty"`
 	AnalysisSettings NDFCTelemetrySettingsAnalysisSettingsValue `json:"analysisSettings,omitempty"`
 	Nas              NDFCTelemetrySettingsNasValue              `json:"nas,omitempty"`
@@ -435,7 +435,7 @@ type NDFCTelemetrySettingsValue struct {
 }
 
 type NDFCTelemetrySettingsFlowCollectionValue struct {
-	TrafficAnalytics           string                                            `json:"trafficAnalytics,omitempty"`
+	TrafficAnalytics           string                                            `json:"trafficAnalytics,omitempty,omitzero"`
 	OperatingMode              string                                            `json:"operatingMode,omitempty"`
 	UdpCategorizationSupport   string                                            `json:"udpCategorization,omitempty"`
 	FlowCollectionModes        NDFCFlowCollectionFlowCollectionModesValue        `json:"flowCollectionModes,omitempty"`

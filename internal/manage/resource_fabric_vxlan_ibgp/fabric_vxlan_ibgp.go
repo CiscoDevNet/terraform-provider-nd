@@ -141,6 +141,9 @@ func (r *fabricVxlanIbgpResource) ImportState(ctx context.Context, req resource.
 		resp.Diagnostics.AddError("Error Importing Fabric VXLAN iBGP", fmt.Sprintf("Fabric %q was not found", req.ID))
 		return
 	}
+	// ND may omit management.type from the GET response. The resource type
+	// identifies this fabric as VXLAN iBGP during import.
+	state.FabricType = types.StringValue("vxlanIbgp")
 	if !resource_fabric_common.RscValidateFabricType(&resp.Diagnostics, &state, "vxlanIbgp") {
 		return
 	}

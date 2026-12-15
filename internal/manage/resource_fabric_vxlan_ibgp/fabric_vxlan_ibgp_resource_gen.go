@@ -7,9 +7,6 @@ import (
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -26,42 +23,36 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Include AAA configs from advanced tab during device bootup",
 				MarkdownDescription: "Include AAA configs from advanced tab during device bootup",
-				Default:             booldefault.StaticBool(false),
 			},
 			"advanced_ssh_option": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable only, when IP authorization is enabled in the AAA Server",
 				MarkdownDescription: "Enable only, when IP authorization is enabled in the AAA Server",
-				Default:             booldefault.StaticBool(false),
 			},
 			"advertise_physical_ip": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "For Primary VTEP IP Advertisement As Next-Hop Of Prefix Routes",
 				MarkdownDescription: "For Primary VTEP IP Advertisement As Next-Hop Of Prefix Routes",
-				Default:             booldefault.StaticBool(false),
 			},
 			"advertise_physical_ip_on_border": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable advertise-pip on vPC borders and border gateways only. Applicable only when vPC advertise-pip is not enabled",
 				MarkdownDescription: "Enable advertise-pip on vPC borders and border gateways only. Applicable only when vPC advertise-pip is not enabled",
-				Default:             booldefault.StaticBool(true),
 			},
 			"ai_load_sharing": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable AI Load Sharing",
 				MarkdownDescription: "Enable AI Load Sharing",
-				Default:             booldefault.StaticBool(false),
 			},
 			"aiml_qos": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Configures QoS and Queuing Policies specific to N9K Cloud Scale switch fabric for AI/ML network loads",
 				MarkdownDescription: "Configures QoS and Queuing Policies specific to N9K Cloud Scale switch fabric for AI/ML network loads",
-				Default:             booldefault.StaticBool(false),
 			},
 			"aiml_qos_policy": schema.StringAttribute{
 				Optional:            true,
@@ -74,21 +65,18 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Alert Suspend state configured on the fabric",
 				MarkdownDescription: "Alert Suspend state configured on the fabric",
-				Default:             stringdefault.StaticString("disabled"),
 			},
 			"allow_smart_switch_onboarding": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable Smart Switch onboarding",
 				MarkdownDescription: "Enable Smart Switch onboarding",
-				Default:             booldefault.StaticBool(false),
 			},
 			"allow_vlan_on_leaf_tor_pairing": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Set trunk allowed vlan to 'none' or 'all' for leaf-tor pairing port-channels",
 				MarkdownDescription: "Set trunk allowed vlan to 'none' or 'all' for leaf-tor pairing port-channels",
-				Default:             stringdefault.StaticString("none"),
 			},
 			"allowed_actions": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -106,7 +94,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "To advertise Anycast Border Gateway PIP as VTEP. Effective on MSD fabric 'Recalculate Config'",
 				MarkdownDescription: "To advertise Anycast Border Gateway PIP as VTEP. Effective on MSD fabric 'Recalculate Config'",
-				Default:             booldefault.StaticBool(false),
 			},
 			"anycast_gateway_mac": schema.StringAttribute{
 				Optional:            true,
@@ -154,7 +141,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "When enabled, IP prefix allocated to the VRF LITE IFC is not reused on VRF extension over VRF LITE IFC. Instead, unique IP Subnet is allocated for each VRF extension over VRF LITE IFC",
 				MarkdownDescription: "When enabled, IP prefix allocated to the VRF LITE IFC is not reused on VRF extension over VRF LITE IFC. Instead, unique IP Subnet is allocated for each VRF extension over VRF LITE IFC",
-				Default:             booldefault.StaticBool(false),
 			},
 			"auto_vrf_lite_default_vrf": schema.BoolAttribute{
 				Optional:            true,
@@ -178,14 +164,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable BFD",
 				MarkdownDescription: "Enable BFD",
-				Default:             booldefault.StaticBool(false),
 			},
 			"bfd_authentication": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable BFD Authentication. Valid for P2P Interfaces only",
 				MarkdownDescription: "Enable BFD Authentication. Valid for P2P Interfaces only",
-				Default:             booldefault.StaticBool(false),
 			},
 			"bfd_authentication_key": schema.StringAttribute{
 				Optional:            true,
@@ -202,7 +186,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable BFD For iBGP",
 				MarkdownDescription: "Enable BFD For iBGP",
-				Default:             booldefault.StaticBool(false),
 			},
 			"bfd_isis": schema.BoolAttribute{
 				Optional:            true,
@@ -232,7 +215,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enables or disables the BGP Authentication",
 				MarkdownDescription: "Enables or disables the BGP Authentication",
-				Default:             booldefault.StaticBool(false),
 			},
 			"bgp_authentication_key": schema.StringAttribute{
 				Optional:            true,
@@ -250,14 +232,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Underlay Routing Loopback Id",
 				MarkdownDescription: "Underlay Routing Loopback Id",
-				Default:             int64default.StaticInt64(0),
 			},
 			"bgp_loopback_ip_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Typically Loopback0 IP Address Range",
 				MarkdownDescription: "Typically Loopback0 IP Address Range",
-				Default:             stringdefault.StaticString("10.2.0.0/22"),
 			},
 			"bgp_loopback_ipv6_range": schema.StringAttribute{
 				Optional:            true,
@@ -318,17 +298,14 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"category": schema.StringAttribute{
 				Optional:            true,
-				Computed:            true,
 				Description:         "Category name",
 				MarkdownDescription: "Category name",
-				Default:             stringdefault.StaticString("fabric"),
 			},
 			"cdp": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Flag to enable CDP on the interface",
 				MarkdownDescription: "Flag to enable CDP on the interface",
-				Default:             booldefault.StaticBool(false),
 			},
 			"cnp": schema.StringAttribute{
 				Optional:            true,
@@ -351,7 +328,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Fabric Wide CoPP Policy. Customized CoPP policy should be provided when 'manual' is selected",
 				MarkdownDescription: "Fabric Wide CoPP Policy. Customized CoPP policy should be provided when 'manual' is selected",
-				Default:             stringdefault.StaticString("strict"),
 			},
 			"cost": schema.Float64Attribute{
 				Optional:            true,
@@ -364,7 +340,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Support day 0 touchless switch bringup",
 				MarkdownDescription: "Support day 0 touchless switch bringup",
-				Default:             booldefault.StaticBool(false),
 			},
 			"default_private_vlan_secondary_network_template": schema.StringAttribute{
 				Optional:            true,
@@ -376,28 +351,24 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Default Queuing Policies",
 				MarkdownDescription: "Enable Default Queuing Policies",
-				Default:             booldefault.StaticBool(false),
 			},
 			"default_queuing_policy_cloudscale": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Queuing Policy for all 92xx, -EX, -FX, -FX2, -FX3, -GX series switches in the fabric",
 				MarkdownDescription: "Queuing Policy for all 92xx, -EX, -FX, -FX2, -FX3, -GX series switches in the fabric",
-				Default:             stringdefault.StaticString("queuing_policy_default_8q_cloudscale"),
 			},
 			"default_queuing_policy_other": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Queuing Policy for all other switches in the fabric",
 				MarkdownDescription: "Queuing Policy for all other switches in the fabric",
-				Default:             stringdefault.StaticString("queuing_policy_default_other"),
 			},
 			"default_queuing_policy_r_series": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Queueing policy for all Nexus R-series switches",
 				MarkdownDescription: "Queueing policy for all Nexus R-series switches",
-				Default:             stringdefault.StaticString("queuing_policy_default_r_series"),
 			},
 			"default_vrf_redistribution_bgp_route_map": schema.StringAttribute{
 				Optional:            true,
@@ -424,7 +395,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Dynamic Load Balancing (DLB) on all VTEPs",
 				MarkdownDescription: "Enable Dynamic Load Balancing (DLB) on all VTEPs",
-				Default:             booldefault.StaticBool(false),
 			},
 			"dlb_mixed_mode_default": schema.StringAttribute{
 				Optional:            true,
@@ -522,7 +492,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable vPC Peer Switch",
 				MarkdownDescription: "Enable vPC Peer Switch",
-				Default:             booldefault.StaticBool(false),
 			},
 			"export_format": schema.StringAttribute{
 				Optional:            true,
@@ -575,33 +544,34 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Intra fabric interface MTU",
 				MarkdownDescription: "Intra fabric interface MTU",
-				Default:             int64default.StaticInt64(9216),
 			},
 			"fabric_name": schema.StringAttribute{
 				Required:            true,
 				Description:         "The name of the fabric_vxlan_ibgp resource",
 				MarkdownDescription: "The name of the fabric_vxlan_ibgp resource",
 			},
+			"fabric_type": schema.StringAttribute{
+				Computed:            true,
+				Description:         "Type of Interface Group",
+				MarkdownDescription: "Type of Interface Group",
+			},
 			"fabric_vpc_domain_id": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable the same vPC Domain Id for all vPC Pairs. Not Recommended",
 				MarkdownDescription: "Enable the same vPC Domain Id for all vPC Pairs. Not Recommended",
-				Default:             booldefault.StaticBool(false),
 			},
 			"fabric_vpc_qos": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Qos on spines for guaranteed delivery of vPC Fabric Peering communication",
 				MarkdownDescription: "Qos on spines for guaranteed delivery of vPC Fabric Peering communication",
-				Default:             booldefault.StaticBool(false),
 			},
 			"fabric_vpc_qos_policy_name": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Qos Policy name should be same on all spines",
 				MarkdownDescription: "Qos Policy name should be same on all spines",
-				Default:             stringdefault.StaticString("spine_qos_for_fabric_vpc_peering"),
 			},
 			"flow_telemetry": schema.BoolAttribute{
 				Optional:            true,
@@ -624,7 +594,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Allow switch configuration to be cleared without a reload when preserveConfig is set to false",
 				MarkdownDescription: "Allow switch configuration to be cleared without a reload when preserveConfig is set to false",
-				Default:             stringdefault.StaticString("disable"),
 			},
 			"heartbeat_interval": schema.Int64Attribute{
 				Optional:            true,
@@ -690,7 +659,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 										Computed:            true,
 										Description:         "",
 										MarkdownDescription: "",
-										Default:             booldefault.StaticBool(false),
 									},
 									"interface_flow_rule_dst_ip": schema.StringAttribute{
 										Optional:            true,
@@ -774,7 +742,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             stringdefault.StaticString("physical"),
 						},
 						"interface_flow_rule_uuid": schema.StringAttribute{
 							Optional:            true,
@@ -800,21 +767,18 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             booldefault.StaticBool(true),
 						},
 						"interface_rule_enable_l3_out": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             booldefault.StaticBool(true),
 						},
 						"interface_rule_enabled": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             booldefault.StaticBool(true),
 						},
 						"interface_rule_interface_collection": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -837,7 +801,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 													Computed:            true,
 													Description:         "",
 													MarkdownDescription: "",
-													Default:             stringdefault.StaticString("routed"),
 												},
 												"interface_rule_interface_vrf_name": schema.StringAttribute{
 													Optional:            true,
@@ -896,7 +859,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             stringdefault.StaticString("TAInterfaceRule1"),
 						},
 						"interface_rule_subnets": schema.SetAttribute{
 							ElementType:         types.StringType,
@@ -1027,14 +989,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Layer 2 host interface MTU. Must be an even number",
 				MarkdownDescription: "Layer 2 host interface MTU. Must be an even number",
-				Default:             int64default.StaticInt64(9216),
 			},
 			"l2_vni_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Overlay Network Identifier Range (minimum: 1, maximum: 16777214)",
 				MarkdownDescription: "Overlay Network Identifier Range (minimum: 1, maximum: 16777214)",
-				Default:             stringdefault.StaticString("30000-49000"),
 			},
 			"l3_out_flow_rules": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -1100,7 +1060,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             stringdefault.StaticString("subInterface"),
 						},
 						"l3_out_flow_rule_uuid": schema.StringAttribute{
 							Optional:            true,
@@ -1128,14 +1087,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "L3 VNI configuration without VLAN configuration. This value is propagated on vrf creation as the default value of 'Enable L3VNI w/o VLAN' in vrf",
 				MarkdownDescription: "L3 VNI configuration without VLAN configuration. This value is propagated on vrf creation as the default value of 'Enable L3VNI w/o VLAN' in vrf",
-				Default:             booldefault.StaticBool(false),
 			},
 			"l3_vni_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Overlay VRF Identifier Range (minimum: 1, maximum: 16777214)",
 				MarkdownDescription: "Overlay VRF Identifier Range (minimum: 1, maximum: 16777214)",
-				Default:             stringdefault.StaticString("50000-59000"),
 			},
 			"l3vni_multicast_group": schema.StringAttribute{
 				Optional:            true,
@@ -1147,7 +1104,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Use specific vPC/Port-channel ID range for leaf-tor pairings",
 				MarkdownDescription: "Use specific vPC/Port-channel ID range for leaf-tor pairings",
-				Default:             booldefault.StaticBool(false),
 			},
 			"leaf_tor_vpc_port_channel_id_range": schema.StringAttribute{
 				Optional:            true,
@@ -1182,7 +1138,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Automatic IP assignment for POAP from local DHCP server",
 				MarkdownDescription: "Automatic IP assignment for POAP from local DHCP server",
-				Default:             booldefault.StaticBool(false),
 			},
 			"location": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -1378,7 +1333,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable netflow on corresponding interface. Supported only if netflow is enabled on fabric",
 				MarkdownDescription: "Enable netflow on corresponding interface. Supported only if netflow is enabled on fabric",
-				Default:             booldefault.StaticBool(false),
 			},
 			"netflow_exporter_collection": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -1403,7 +1357,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "UDP port",
 							MarkdownDescription: "UDP port",
-							Default:             int64default.StaticInt64(1),
 						},
 						"vrf": schema.StringAttribute{
 							Optional:            true,
@@ -1463,7 +1416,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Is Layer2 Record",
 							MarkdownDescription: "Is Layer2 Record",
-							Default:             booldefault.StaticBool(false),
 						},
 						"record_name": schema.StringAttribute{
 							Optional:            true,
@@ -1475,7 +1427,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             stringdefault.StaticString("netflowIpv4Record"),
 						},
 					},
 					CustomType: NetflowRecordCollectionType{
@@ -1496,7 +1447,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "",
 							MarkdownDescription: "",
-							Default:             int64default.StaticInt64(1),
 						},
 						"sampler_name": schema.StringAttribute{
 							Optional:            true,
@@ -1508,7 +1458,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Number of Packets in Each Sampling. Max of 131071 for M3/F3 only VDC & version 9, 8191 for other card types",
 							MarkdownDescription: "Number of Packets in Each Sampling. Max of 131071 for M3/F3 only VDC & version 9, 8191 for other card types",
-							Default:             int64default.StaticInt64(1),
 						},
 					},
 					CustomType: NetflowSamplerCollectionType{
@@ -1526,35 +1475,30 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Default Overlay Network Template For Borders",
 				MarkdownDescription: "Default Overlay Network Template For Borders",
-				Default:             stringdefault.StaticString("Default_Network_Extension_Universal"),
 			},
 			"network_template": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Default Network Template",
 				MarkdownDescription: "Default Network Template",
-				Default:             stringdefault.StaticString("Default_Network_Universal"),
 			},
 			"network_vlan_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Per Switch Overlay Network VLAN Range (minimum: 2, maximum: 4094)",
 				MarkdownDescription: "Per Switch Overlay Network VLAN Range (minimum: 2, maximum: 4094)",
-				Default:             stringdefault.StaticString("2300-2999"),
 			},
 			"next_generation_oam": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable the Next Generation (NG) OAM feature for all switches in the fabric to aid in trouble-shooting VXLAN EVPN fabrics",
 				MarkdownDescription: "Enable the Next Generation (NG) OAM feature for all switches in the fabric to aid in trouble-shooting VXLAN EVPN fabrics",
-				Default:             booldefault.StaticBool(true),
 			},
 			"ngoam_south_bound_loop_detect": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable the Next Generation (NG) OAM southbound loop detection",
 				MarkdownDescription: "Enable the Next Generation (NG) OAM southbound loop detection",
-				Default:             booldefault.StaticBool(false),
 			},
 			"ngoam_south_bound_loop_detect_probe_interval": schema.Int64Attribute{
 				Optional:            true,
@@ -1583,21 +1527,18 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "NVE Source Inteface HoldDown Time in seconds",
 				MarkdownDescription: "NVE Source Inteface HoldDown Time in seconds",
-				Default:             int64default.StaticInt64(180),
 			},
 			"nve_loopback_id": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Underlay VTEP loopback Id associated with the Network Virtualization Edge (nve) interface",
 				MarkdownDescription: "Underlay VTEP loopback Id associated with the Network Virtualization Edge (nve) interface",
-				Default:             int64default.StaticInt64(1),
 			},
 			"nve_loopback_ip_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Typically Loopback1 IP Address Range",
 				MarkdownDescription: "Typically Loopback1 IP Address Range",
-				Default:             stringdefault.StaticString("10.3.0.0/22"),
 			},
 			"nve_loopback_ipv6_range": schema.StringAttribute{
 				Optional:            true,
@@ -1609,28 +1550,24 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable NX-API over HTTPS",
 				MarkdownDescription: "Enable NX-API over HTTPS",
-				Default:             booldefault.StaticBool(false),
 			},
 			"nxapi_http": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable NX-API over HTTP",
 				MarkdownDescription: "Enable NX-API over HTTP",
-				Default:             booldefault.StaticBool(true),
 			},
 			"nxapi_http_port": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "HTTP port for NX-API",
 				MarkdownDescription: "HTTP port for NX-API",
-				Default:             int64default.StaticInt64(80),
 			},
 			"nxapi_https_port": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "HTTPS port for NX-API",
 				MarkdownDescription: "HTTPS port for NX-API",
-				Default:             int64default.StaticInt64(443),
 			},
 			"object_tracking_number_range": schema.StringAttribute{
 				Optional:            true,
@@ -1675,7 +1612,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Overlay Mode. VRF/Network configuration using config-profile or CLI",
 				MarkdownDescription: "Overlay Mode. VRF/Network configuration using config-profile or CLI",
-				Default:             stringdefault.StaticString("cli"),
 			},
 			"per_packet_dscp": schema.StringAttribute{
 				Optional:            true,
@@ -1687,14 +1623,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Auto provision an IPv4 loopback on a VTEP on VRF attachment. Note: Enabling this option auto-provisions loopback on existing VRF attachments and also when Edit, QuickAttach, or Multiattach actions are performed. Provisioned loopbacks cannot be deleted until VRFs are unattached",
 				MarkdownDescription: "Auto provision an IPv4 loopback on a VTEP on VRF attachment. Note: Enabling this option auto-provisions loopback on existing VRF attachments and also when Edit, QuickAttach, or Multiattach actions are performed. Provisioned loopbacks cannot be deleted until VRFs are unattached",
-				Default:             booldefault.StaticBool(false),
 			},
 			"per_vrf_loopback_auto_provision_ipv6": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Auto provision an IPv6 loopback on a VTEP on VRF attachment",
 				MarkdownDescription: "Auto provision an IPv6 loopback on a VTEP on VRF attachment",
-				Default:             booldefault.StaticBool(false),
 			},
 			"per_vrf_loopback_ip_range": schema.StringAttribute{
 				Optional:            true,
@@ -1711,7 +1645,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable performance monitoring feature",
 				MarkdownDescription: "Enable performance monitoring feature",
-				Default:             booldefault.StaticBool(false),
 			},
 			"phantom_rendezvous_point_loopback_id1": schema.Int64Attribute{
 				Optional:            true,
@@ -1738,7 +1671,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable PIM hello authentication",
 				MarkdownDescription: "Enable PIM hello authentication",
-				Default:             booldefault.StaticBool(false),
 			},
 			"pim_hello_authentication_key": schema.StringAttribute{
 				Optional:            true,
@@ -1756,7 +1688,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Default power supply mode for the fabric",
 				MarkdownDescription: "Default power supply mode for the fabric",
-				Default:             stringdefault.StaticString("redundant"),
 			},
 			"pre_interface_config_leaf": schema.StringAttribute{
 				Optional:            true,
@@ -1783,14 +1714,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable PVLAN on switches except spines and super spines",
 				MarkdownDescription: "Enable PVLAN on switches except spines and super spines",
-				Default:             booldefault.StaticBool(false),
 			},
 			"ptp": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable precision time protocol (PTP)",
 				MarkdownDescription: "Enable precision time protocol (PTP)",
-				Default:             booldefault.StaticBool(false),
 			},
 			"ptp_domain_id": schema.Int64Attribute{
 				Optional:            true,
@@ -1822,14 +1751,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Backup hourly only if there is any config deployment since last backup",
 				MarkdownDescription: "Backup hourly only if there is any config deployment since last backup",
-				Default:             booldefault.StaticBool(true),
 			},
 			"real_time_interface_statistics_collection": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable Real Time Interface Statistics Collection. Valid for NX-OS only",
 				MarkdownDescription: "Enable Real Time Interface Statistics Collection. Valid for NX-OS only",
-				Default:             booldefault.StaticBool(false),
 			},
 			"rendezvous_point_count": schema.Int64Attribute{
 				Optional:            true,
@@ -1842,14 +1769,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Rendezvous Point (RP) loopback identifier",
 				MarkdownDescription: "Rendezvous Point (RP) loopback identifier",
-				Default:             int64default.StaticInt64(254),
 			},
 			"rendezvous_point_mode": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Multicast rendezvous point Mode. For ipv6 underlay, please use asm only",
 				MarkdownDescription: "Multicast rendezvous point Mode. For ipv6 underlay, please use asm only",
-				Default:             stringdefault.StaticString("asm"),
 			},
 			"replication_mode": schema.StringAttribute{
 				Optional:            true,
@@ -1890,7 +1815,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable to Backup at the specified time daily",
 				MarkdownDescription: "Enable to Backup at the specified time daily",
-				Default:             booldefault.StaticBool(false),
 			},
 			"scheduled_backup_time": schema.StringAttribute{
 				Optional:            true,
@@ -1902,7 +1826,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Security Domain associated with the fabric",
 				MarkdownDescription: "Security Domain associated with the fabric",
-				Default:             stringdefault.StaticString("all"),
 			},
 			"security_group_status": schema.StringAttribute{
 				Optional:            true,
@@ -1979,7 +1902,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Configure nexus dashboard as a receiver for SNMP traps",
 				MarkdownDescription: "Configure nexus dashboard as a receiver for SNMP traps",
-				Default:             booldefault.StaticBool(true),
 			},
 			"spine_switch_core_interfaces": schema.StringAttribute{
 				Optional:            true,
@@ -1991,7 +1913,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Checking this will disable dynamic fabric IP address allocations",
 				MarkdownDescription: "Checking this will disable dynamic fabric IP address allocations",
-				Default:             booldefault.StaticBool(false),
 			},
 			"stp_bridge_priority": schema.Int64Attribute{
 				Optional:            true,
@@ -2014,14 +1935,12 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable bi-directional compliance checks to flag additional configs in the running config that are not in the intent/expected config",
 				MarkdownDescription: "Enable bi-directional compliance checks to flag additional configs in the running config that are not in the intent/expected config",
-				Default:             booldefault.StaticBool(false),
 			},
 			"sub_interface_dot1q_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Per aggregation dot1q range (minimum: 2, maximum: 4093) for VRF-Lite connectivity",
 				MarkdownDescription: "Per aggregation dot1q range (minimum: 2, maximum: 4093) for VRF-Lite connectivity",
-				Default:             stringdefault.StaticString("2-511"),
 			},
 			"syslog_anomalies": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -2069,7 +1988,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "TCAM commands are automatically generated for VxLAN and vPC Fabric Peering when Enabled",
 				MarkdownDescription: "TCAM commands are automatically generated for VxLAN and vPC Fabric Peering when Enabled",
-				Default:             booldefault.StaticBool(true),
 			},
 			"telemetry_collection": schema.BoolAttribute{
 				Optional:            true,
@@ -2107,24 +2025,22 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Tenant DHCP",
 				MarkdownDescription: "Enable Tenant DHCP",
-				Default:             booldefault.StaticBool(true),
 			},
 			"tenant_routed_multicast": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "For Overlay ipv4 Multicast Support In VXLAN Fabrics",
 				MarkdownDescription: "For Overlay ipv4 Multicast Support In VXLAN Fabrics",
-				Default:             booldefault.StaticBool(false),
 			},
 			"tenant_routed_multicast_ipv6": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "For Overlay IPv6 Multicast Support In VXLAN Fabrics",
 				MarkdownDescription: "For Overlay IPv6 Multicast Support In VXLAN Fabrics",
-				Default:             booldefault.StaticBool(false),
 			},
 			"traffic_analytics": schema.StringAttribute{
 				Optional:            true,
+				Computed:            true,
 				Description:         "Configuration status of a feature in a fabric",
 				MarkdownDescription: "Configuration status of a feature in a fabric",
 			},
@@ -2183,91 +2099,78 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "If not enabled, IPv4 underlay is used",
 				MarkdownDescription: "If not enabled, IPv4 underlay is used",
-				Default:             booldefault.StaticBool(false),
 			},
 			"underlay_multicast_group_address_limit": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Underlay multicast group address limit. Valid values are 128 or 512",
 				MarkdownDescription: "Underlay multicast group address limit. Valid values are 128 or 512",
-				Default:             int64default.StaticInt64(128),
 			},
 			"vpc_auto_recovery_timer": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "vPC auto recovery timer (in seconds)",
 				MarkdownDescription: "vPC auto recovery timer (in seconds)",
-				Default:             int64default.StaticInt64(360),
 			},
 			"vpc_delay_restore_timer": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "vPC delay restore timer (in seconds)",
 				MarkdownDescription: "vPC delay restore timer (in seconds)",
-				Default:             int64default.StaticInt64(150),
 			},
 			"vpc_domain_id_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "vPC Domain ID range (minimum: 0, maximum: 1000) to use for new pairings",
 				MarkdownDescription: "vPC Domain ID range (minimum: 0, maximum: 1000) to use for new pairings",
-				Default:             stringdefault.StaticString("1-1000"),
 			},
 			"vpc_ipv6_neighbor_discovery_sync": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable IPv6 ND synchronization between vPC peers",
 				MarkdownDescription: "Enable IPv6 ND synchronization between vPC peers",
-				Default:             booldefault.StaticBool(true),
 			},
 			"vpc_layer3_peer_router": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable Layer-3 Peer-Router on all Aggregation switches",
 				MarkdownDescription: "Enable Layer-3 Peer-Router on all Aggregation switches",
-				Default:             booldefault.StaticBool(true),
 			},
 			"vpc_peer_keep_alive_option": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Use vPC Peer Keep Alive with Loopback or Management",
 				MarkdownDescription: "Use vPC Peer Keep Alive with Loopback or Management",
-				Default:             stringdefault.StaticString("management"),
 			},
 			"vpc_peer_link_enable_native_vlan": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable VpcPeer Link for Native Vlan",
 				MarkdownDescription: "Enable VpcPeer Link for Native Vlan",
-				Default:             booldefault.StaticBool(false),
 			},
 			"vpc_peer_link_port_channel_id": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "vPC Peer Link Port Channel ID (minimum: 1, maximum: 4096)",
 				MarkdownDescription: "vPC Peer Link Port Channel ID (minimum: 1, maximum: 4096)",
-				Default:             stringdefault.StaticString("500"),
 			},
 			"vpc_peer_link_vlan": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "VLAN range (minimum: 2, maximum: 4094) for vPC Peer Link SVI",
 				MarkdownDescription: "VLAN range (minimum: 2, maximum: 4094) for vPC Peer Link SVI",
-				Default:             stringdefault.StaticString("3600"),
 			},
 			"vpc_tor_delay_restore_timer": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "vPC delay restore timer for ToR switches (in seconds)",
 				MarkdownDescription: "vPC delay restore timer for ToR switches (in seconds)",
-				Default:             int64default.StaticInt64(30),
 			},
 			"vrf_extension_template": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Default Overlay VRF Template For Borders",
 				MarkdownDescription: "Default Overlay VRF Template For Borders",
-				Default:             stringdefault.StaticString("Default_VRF_Extension_Universal"),
 			},
 			"vrf_flow_rules": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -2285,7 +2188,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 										Computed:            true,
 										Description:         "",
 										MarkdownDescription: "",
-										Default:             booldefault.StaticBool(false),
 									},
 									"vrf_flow_rule_dst_ip": schema.StringAttribute{
 										Optional:            true,
@@ -2365,7 +2267,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "VRF Lite Aggregation-Core and Aggregation-Edge Router Inter-Fabric Connection Options",
 				MarkdownDescription: "VRF Lite Aggregation-Core and Aggregation-Edge Router Inter-Fabric Connection Options",
-				Default:             stringdefault.StaticString("manual"),
 			},
 			"vrf_lite_ipv6_subnet_range": schema.StringAttribute{
 				Optional:            true,
@@ -2378,7 +2279,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "IPv6 VRF Lite Subnet Mask Length",
 				MarkdownDescription: "IPv6 VRF Lite Subnet Mask Length",
-				Default:             int64default.StaticInt64(126),
 			},
 			"vrf_lite_macsec": schema.BoolAttribute{
 				Optional:            true,
@@ -2416,35 +2316,30 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "IPv4 address range to assign P2P Aggregation-Core connections, and peering between vPC Aggregation switches",
 				MarkdownDescription: "IPv4 address range to assign P2P Aggregation-Core connections, and peering between vPC Aggregation switches",
-				Default:             stringdefault.StaticString("10.33.0.0/16"),
 			},
 			"vrf_lite_subnet_target_mask": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "IPv4 VRF Lite Subnet Mask Length",
 				MarkdownDescription: "IPv4 VRF Lite Subnet Mask Length",
-				Default:             int64default.StaticInt64(30),
 			},
 			"vrf_route_import_id_reallocation": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "One time VRI ID re-allocation based on 'MVPN VRI ID Range'",
 				MarkdownDescription: "One time VRI ID re-allocation based on 'MVPN VRI ID Range'",
-				Default:             booldefault.StaticBool(false),
 			},
 			"vrf_template": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Default VRF Template",
 				MarkdownDescription: "Default VRF Template",
-				Default:             stringdefault.StaticString("Default_VRF_Universal"),
 			},
 			"vrf_vlan_range": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Used for Per VRF SVI Peering between Aggregation pairs (minimum: 2, maximum: 4094)",
 				MarkdownDescription: "Used for Per VRF SVI Peering between Aggregation pairs (minimum: 2, maximum: 4094)",
-				Default:             stringdefault.StaticString("2000-2299"),
 			},
 			"wred_drop_probability": schema.Int64Attribute{
 				Optional:            true,
@@ -2553,6 +2448,7 @@ type FabricVxlanIbgpModel struct {
 	FabricInterfaceType                        types.String  `tfsdk:"fabric_interface_type"`
 	FabricMtu                                  types.Int64   `tfsdk:"fabric_mtu"`
 	FabricName                                 types.String  `tfsdk:"fabric_name"`
+	FabricType                                 types.String  `tfsdk:"fabric_type"`
 	FabricVpcDomainId                          types.Bool    `tfsdk:"fabric_vpc_domain_id"`
 	FabricVpcQos                               types.Bool    `tfsdk:"fabric_vpc_qos"`
 	FabricVpcQosPolicyName                     types.String  `tfsdk:"fabric_vpc_qos_policy_name"`

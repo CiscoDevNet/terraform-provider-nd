@@ -84,7 +84,8 @@ resource:
     tf_name: security_domain
     type: String
     example: all
-    default_value: all
+    optional: true
+    computed: true
     description: Security Domain associated with the fabric
   - model_name: allowedActions
     tf_name: allowed_actions
@@ -96,11 +97,11 @@ resource:
   - model_name: type
     tf_name: fabric_type
     type: String
+    computed: true
     example: vxlanIbgp
     ndfc_nested:
     - management
     description: Type of Interface Group
-    tf_hide: true
   - model_name: bgpAsn
     tf_name: bgp_asn
     type: String
@@ -130,7 +131,8 @@ resource:
   - model_name: performanceMonitoring
     tf_name: performance_monitoring
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -158,7 +160,8 @@ resource:
   - model_name: underlayMulticastGroupAddressLimit
     tf_name: underlay_multicast_group_address_limit
     type: Int64
-    default_value: 128
+    optional: true
+    computed: true
     example: 128
     ndfc_nested:
     - management
@@ -166,7 +169,8 @@ resource:
   - model_name: tenantRoutedMulticast
     tf_name: tenant_routed_multicast
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -184,7 +188,6 @@ resource:
   - model_name: category
     tf_name: category
     type: String
-    default_value: fabric
     example: fabric
     description: Category name
   - model_name: location
@@ -211,13 +214,15 @@ resource:
   - model_name: alertSuspend
     tf_name: alert_suspend
     type: String
-    default_value: disabled
+    optional: true
+    computed: true
     example: disabled
     description: Alert Suspend state configured on the fabric
   - model_name: rendezvousPointLoopbackId
     tf_name: rendezvous_point_loopback_id
     type: Int64
-    default_value: 254
+    optional: true
+    computed: true
     example: 254
     ndfc_nested:
     - management
@@ -225,7 +230,8 @@ resource:
   - model_name: vpcPeerLinkVlan
     tf_name: vpc_peer_link_vlan
     type: String
-    default_value: '3600'
+    optional: true
+    computed: true
     example: '3600'
     ndfc_nested:
     - management
@@ -233,7 +239,8 @@ resource:
   - model_name: vpcPeerLinkEnableNativeVlan
     tf_name: vpc_peer_link_enable_native_vlan
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -242,7 +249,8 @@ resource:
   - model_name: vpcPeerKeepAliveOption
     tf_name: vpc_peer_keep_alive_option
     type: String
-    default_value: management
+    optional: true
+    computed: true
     example: management
     ndfc_nested:
     - management
@@ -250,7 +258,8 @@ resource:
   - model_name: vpcAutoRecoveryTimer
     tf_name: vpc_auto_recovery_timer
     type: Int64
-    default_value: 360
+    optional: true
+    computed: true
     example: 360
     ndfc_nested:
     - management
@@ -258,7 +267,8 @@ resource:
   - model_name: vpcDelayRestoreTimer
     tf_name: vpc_delay_restore_timer
     type: Int64
-    default_value: 150
+    optional: true
+    computed: true
     example: 150
     ndfc_nested:
     - management
@@ -266,7 +276,8 @@ resource:
   - model_name: vpcPeerLinkPortChannelId
     tf_name: vpc_peer_link_port_channel_id
     type: String
-    default_value: '500'
+    optional: true
+    computed: true
     example: '500'
     ndfc_nested:
     - management
@@ -274,7 +285,8 @@ resource:
   - model_name: vpcIpv6NeighborDiscoverySync
     tf_name: vpc_ipv6_neighbor_discovery_sync
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     ndfc_type: bool
     example: true
     ndfc_nested:
@@ -283,7 +295,8 @@ resource:
   - model_name: advertisePhysicalIp
     tf_name: advertise_physical_ip
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -292,7 +305,8 @@ resource:
   - model_name: vpcDomainIdRange
     tf_name: vpc_domain_id_range
     type: String
-    default_value: 1-1000
+    optional: true
+    computed: true
     example: 1-1000
     ndfc_nested:
     - management
@@ -300,7 +314,8 @@ resource:
   - model_name: bgpLoopbackId
     tf_name: bgp_loopback_id
     type: Int64
-    default_value: 0
+    optional: true
+    computed: true
     example: 0
     ndfc_nested:
     - management
@@ -308,7 +323,8 @@ resource:
   - model_name: nveLoopbackId
     tf_name: nve_loopback_id
     type: Int64
-    default_value: 1
+    optional: true
+    computed: true
     example: 1
     ndfc_nested:
     - management
@@ -317,7 +333,8 @@ resource:
   - model_name: vrfTemplate
     tf_name: vrf_template
     type: String
-    default_value: Default_VRF_Universal
+    optional: true
+    computed: true
     example: Default_VRF_Universal
     ndfc_nested:
     - management
@@ -325,7 +342,8 @@ resource:
   - model_name: networkTemplate
     tf_name: network_template
     type: String
-    default_value: Default_Network_Universal
+    optional: true
+    computed: true
     example: Default_Network_Universal
     ndfc_nested:
     - management
@@ -333,7 +351,8 @@ resource:
   - model_name: vrfExtensionTemplate
     tf_name: vrf_extension_template
     type: String
-    default_value: Default_VRF_Extension_Universal
+    optional: true
+    computed: true
     example: Default_VRF_Extension_Universal
     ndfc_nested:
     - management
@@ -341,7 +360,8 @@ resource:
   - model_name: networkExtensionTemplate
     tf_name: network_extension_template
     type: String
-    default_value: Default_Network_Extension_Universal
+    optional: true
+    computed: true
     example: Default_Network_Extension_Universal
     ndfc_nested:
     - management
@@ -349,7 +369,8 @@ resource:
   - model_name: l3VniNoVlanDefaultOption
     tf_name: l3_vni_no_vlan_default_option
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -368,7 +389,8 @@ resource:
   - model_name: fabricMtu
     tf_name: fabric_mtu
     type: Int64
-    default_value: 9216
+    optional: true
+    computed: true
     example: 9216
     ndfc_nested:
     - management
@@ -376,7 +398,8 @@ resource:
   - model_name: l2HostInterfaceMtu
     tf_name: l2_host_interface_mtu
     type: Int64
-    default_value: 9216
+    optional: true
+    computed: true
     example: 9216
     ndfc_nested:
     - management
@@ -384,7 +407,8 @@ resource:
   - model_name: tenantDhcp
     tf_name: tenant_dhcp
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     ndfc_type: bool
     example: true
     ndfc_nested:
@@ -393,7 +417,8 @@ resource:
   - model_name: nxapi
     tf_name: nxapi
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -402,7 +427,8 @@ resource:
   - model_name: nxapiHttpsPort
     tf_name: nxapi_https_port
     type: Int64
-    default_value: 443
+    optional: true
+    computed: true
     example: 443
     ndfc_nested:
     - management
@@ -410,7 +436,8 @@ resource:
   - model_name: nxapiHttp
     tf_name: nxapi_http
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -419,7 +446,8 @@ resource:
   - model_name: nxapiHttpPort
     tf_name: nxapi_http_port
     type: Int64
-    default_value: 80
+    optional: true
+    computed: true
     example: 80
     ndfc_nested:
     - management
@@ -427,7 +455,8 @@ resource:
   - model_name: snmpTrap
     tf_name: snmp_trap
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -436,7 +465,8 @@ resource:
   - model_name: anycastBorderGatewayAdvertisePhysicalIp
     tf_name: anycast_border_gateway_advertise_physical_ip
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -446,7 +476,8 @@ resource:
   - model_name: greenfieldDebugFlag
     tf_name: greenfield_debug_flag
     type: String
-    default_value: disable
+    optional: true
+    computed: true
     example: disable
     ndfc_nested:
     - management
@@ -455,7 +486,8 @@ resource:
   - model_name: tcamAllocation
     tf_name: tcam_allocation
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -465,7 +497,8 @@ resource:
   - model_name: realTimeInterfaceStatisticsCollection
     tf_name: real_time_interface_statistics_collection
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -481,7 +514,8 @@ resource:
   - model_name: bgpLoopbackIpRange
     tf_name: bgp_loopback_ip_range
     type: String
-    default_value: 10.2.0.0/22
+    optional: true
+    computed: true
     example: 10.2.0.0/22
     ndfc_nested:
     - management
@@ -489,7 +523,8 @@ resource:
   - model_name: nveLoopbackIpRange
     tf_name: nve_loopback_ip_range
     type: String
-    default_value: 10.3.0.0/22
+    optional: true
+    computed: true
     example: 10.3.0.0/22
     ndfc_nested:
     - management
@@ -515,7 +550,8 @@ resource:
   - model_name: l2VniRange
     tf_name: l2_vni_range
     type: String
-    default_value: 30000-49000
+    optional: true
+    computed: true
     example: 30000-49000
     ndfc_nested:
     - management
@@ -523,7 +559,8 @@ resource:
   - model_name: l3VniRange
     tf_name: l3_vni_range
     type: String
-    default_value: 50000-59000
+    optional: true
+    computed: true
     example: 50000-59000
     ndfc_nested:
     - management
@@ -531,7 +568,8 @@ resource:
   - model_name: networkVlanRange
     tf_name: network_vlan_range
     type: String
-    default_value: 2300-2999
+    optional: true
+    computed: true
     example: 2300-2999
     ndfc_nested:
     - management
@@ -539,7 +577,8 @@ resource:
   - model_name: vrfVlanRange
     tf_name: vrf_vlan_range
     type: String
-    default_value: 2000-2299
+    optional: true
+    computed: true
     example: 2000-2299
     ndfc_nested:
     - management
@@ -547,7 +586,8 @@ resource:
   - model_name: subInterfaceDot1qRange
     tf_name: sub_interface_dot1q_range
     type: String
-    default_value: 2-511
+    optional: true
+    computed: true
     example: 2-511
     ndfc_nested:
     - management
@@ -555,7 +595,8 @@ resource:
   - model_name: vrfLiteAutoConfig
     tf_name: vrf_lite_auto_config
     type: String
-    default_value: manual
+    optional: true
+    computed: true
     example: manual
     ndfc_nested:
     - management
@@ -564,7 +605,8 @@ resource:
   - model_name: vrfLiteSubnetRange
     tf_name: vrf_lite_subnet_range
     type: String
-    default_value: 10.33.0.0/16
+    optional: true
+    computed: true
     example: 10.33.0.0/16
     ndfc_nested:
     - management
@@ -573,7 +615,8 @@ resource:
   - model_name: vrfLiteSubnetTargetMask
     tf_name: vrf_lite_subnet_target_mask
     type: Int64
-    default_value: 30
+    optional: true
+    computed: true
     example: 30
     ndfc_nested:
     - management
@@ -593,7 +636,8 @@ resource:
   - model_name: vrfLiteIpv6SubnetTargetMask
     tf_name: vrf_lite_ipv6_subnet_target_mask
     type: Int64
-    default_value: 126
+    optional: true
+    computed: true
     example: 126
     ndfc_nested:
     - management
@@ -602,7 +646,8 @@ resource:
   - model_name: autoUniqueVrfLiteIpPrefix
     tf_name: auto_unique_vrf_lite_ip_prefix
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -613,7 +658,8 @@ resource:
   - model_name: perVrfLoopbackAutoProvision
     tf_name: per_vrf_loopback_auto_provision
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -633,7 +679,8 @@ resource:
   - model_name: perVrfLoopbackAutoProvisionIpv6
     tf_name: per_vrf_loopback_auto_provision_ipv6
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -657,7 +704,8 @@ resource:
   - model_name: day0Bootstrap
     tf_name: day0_bootstrap
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -666,7 +714,8 @@ resource:
   - model_name: localDhcpServer
     tf_name: local_dhcp_server
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -755,7 +804,8 @@ resource:
   - model_name: realTimeBackup
     tf_name: real_time_backup
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -764,7 +814,8 @@ resource:
   - model_name: scheduledBackup
     tf_name: scheduled_backup
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -781,7 +832,8 @@ resource:
   - model_name: underlayIpv6
     tf_name: underlay_ipv6
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -796,7 +848,8 @@ resource:
   - model_name: tenantRoutedMulticastIpv6
     tf_name: tenant_routed_multicast_ipv6
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -820,7 +873,8 @@ resource:
   - model_name: vrfRouteImportIdReallocation
     tf_name: vrf_route_import_id_reallocation
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -843,7 +897,8 @@ resource:
   - model_name: rendezvousPointMode
     tf_name: rendezvous_point_mode
     type: String
-    default_value: asm
+    optional: true
+    computed: true
     example: asm
     ndfc_nested:
     - management
@@ -892,7 +947,8 @@ resource:
   - model_name: advertisePhysicalIpOnBorder
     tf_name: advertise_physical_ip_on_border
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -902,7 +958,8 @@ resource:
   - model_name: fabricVpcDomainId
     tf_name: fabric_vpc_domain_id
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -918,7 +975,8 @@ resource:
   - model_name: vpcLayer3PeerRouter
     tf_name: vpc_layer3_peer_router
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -927,7 +985,8 @@ resource:
   - model_name: fabricVpcQos
     tf_name: fabric_vpc_qos
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -936,7 +995,8 @@ resource:
   - model_name: fabricVpcQosPolicyName
     tf_name: fabric_vpc_qos_policy_name
     type: String
-    default_value: spine_qos_for_fabric_vpc_peering
+    optional: true
+    computed: true
     example: spine_qos_for_fabric_vpc_peering
     ndfc_nested:
     - management
@@ -944,7 +1004,8 @@ resource:
   - model_name: enablePeerSwitch
     tf_name: enable_peer_switch
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -960,7 +1021,8 @@ resource:
   - model_name: bgpAuthentication
     tf_name: bgp_authentication
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -983,7 +1045,8 @@ resource:
   - model_name: pimHelloAuthentication
     tf_name: pim_hello_authentication
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -998,7 +1061,8 @@ resource:
   - model_name: bfd
     tf_name: bfd
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1007,7 +1071,8 @@ resource:
   - model_name: bfdIbgp
     tf_name: bfd_ibgp
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1016,7 +1081,8 @@ resource:
   - model_name: bfdAuthentication
     tf_name: bfd_authentication
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1085,7 +1151,8 @@ resource:
   - model_name: overlayMode
     tf_name: overlay_mode
     type: String
-    default_value: cli
+    optional: true
+    computed: true
     example: cli
     ndfc_nested:
     - management
@@ -1093,7 +1160,8 @@ resource:
   - model_name: privateVlan
     tf_name: private_vlan
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1108,7 +1176,8 @@ resource:
   - model_name: powerRedundancyMode
     tf_name: power_redundancy_mode
     type: String
-    default_value: redundant
+    optional: true
+    computed: true
     example: redundant
     ndfc_nested:
     - management
@@ -1116,7 +1185,8 @@ resource:
   - model_name: coppPolicy
     tf_name: copp_policy
     type: String
-    default_value: strict
+    optional: true
+    computed: true
     example: strict
     ndfc_nested:
     - management
@@ -1125,7 +1195,8 @@ resource:
   - model_name: nveHoldDownTimer
     tf_name: nve_hold_down_timer
     type: Int64
-    default_value: 180
+    optional: true
+    computed: true
     example: 180
     ndfc_nested:
     - management
@@ -1133,7 +1204,8 @@ resource:
   - model_name: cdp
     tf_name: cdp
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1142,7 +1214,8 @@ resource:
   - model_name: nextGenerationOAM
     tf_name: next_generation_oam
     type: Bool
-    default_value: true
+    optional: true
+    computed: true
     example: true
     ndfc_type: bool
     ndfc_nested:
@@ -1152,7 +1225,8 @@ resource:
   - model_name: ngoamSouthBoundLoopDetect
     tf_name: ngoam_south_bound_loop_detect
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1175,7 +1249,8 @@ resource:
   - model_name: strictConfigComplianceMode
     tf_name: strict_config_compliance_mode
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1185,7 +1260,8 @@ resource:
   - model_name: advancedSshOption
     tf_name: advanced_ssh_option
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1194,7 +1270,8 @@ resource:
   - model_name: ptp
     tf_name: ptp
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1215,7 +1292,8 @@ resource:
   - model_name: defaultQueuingPolicy
     tf_name: default_queuing_policy
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1224,7 +1302,8 @@ resource:
   - model_name: defaultQueuingPolicyCloudscale
     tf_name: default_queuing_policy_cloudscale
     type: String
-    default_value: queuing_policy_default_8q_cloudscale
+    optional: true
+    computed: true
     example: queuing_policy_default_8q_cloudscale
     ndfc_nested:
     - management
@@ -1233,7 +1312,8 @@ resource:
   - model_name: defaultQueuingPolicyRSeries
     tf_name: default_queuing_policy_r_series
     type: String
-    default_value: queuing_policy_default_r_series
+    optional: true
+    computed: true
     example: queuing_policy_default_r_series
     ndfc_nested:
     - management
@@ -1241,7 +1321,8 @@ resource:
   - model_name: defaultQueuingPolicyOther
     tf_name: default_queuing_policy_other
     type: String
-    default_value: queuing_policy_default_other
+    optional: true
+    computed: true
     example: queuing_policy_default_other
     ndfc_nested:
     - management
@@ -1249,7 +1330,8 @@ resource:
   - model_name: aimlQos
     tf_name: aiml_qos
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     ndfc_type: bool
     example: false
     ndfc_nested:
@@ -1276,7 +1358,8 @@ resource:
   - model_name: dlb
     tf_name: dlb
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1322,7 +1405,8 @@ resource:
   - model_name: aiLoadSharing
     tf_name: ai_load_sharing
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1387,7 +1471,8 @@ resource:
   - model_name: staticUnderlayIpAllocation
     tf_name: static_underlay_ip_allocation
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1423,7 +1508,8 @@ resource:
   - model_name: aaa
     tf_name: aaa
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1479,7 +1565,8 @@ resource:
   - model_name: vpcTorDelayRestoreTimer
     tf_name: vpc_tor_delay_restore_timer
     type: Int64
-    default_value: 30
+    optional: true
+    computed: true
     example: 30
     ndfc_nested:
     - management
@@ -1487,7 +1574,8 @@ resource:
   - model_name: leafTorIdRange
     tf_name: leaf_tor_id_range
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -1913,7 +2001,8 @@ resource:
   - model_name: allowVlanOnLeafTorPairing
     tf_name: allow_vlan_on_leaf_tor_pairing
     type: String
-    default_value: none
+    optional: true
+    computed: true
     example: none
     ndfc_nested:
     - management
@@ -2138,7 +2227,8 @@ resource:
   - model_name: allowSmartSwitchOnboarding
     tf_name: allow_smart_switch_onboarding
     type: Bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_type: bool
     ndfc_nested:
@@ -2224,7 +2314,8 @@ resource:
     tf_name: netflow_enable
     type: Bool
     ndfc_type: bool
-    default_value: false
+    optional: true
+    computed: true
     example: false
     ndfc_nested:
     - management
@@ -2258,7 +2349,8 @@ resource:
       tf_name: udp_port
       type: Int64
       example: 1
-      default_value: 1
+      optional: true
+      computed: true
       description: UDP port
     description: One or Multiple Netflow Exporters
   - model_name: netflowRecordCollection
@@ -2275,12 +2367,14 @@ resource:
     - model_name: recordTemplate
       tf_name: record_template
       type: String
-      default_value: netflowIpv4Record
+      optional: true
+      computed: true
       example: netflowIpv4Record
     - model_name: layer2Record
       tf_name: layer2_record
       type: Bool
-      default_value: false
+      optional: true
+      computed: true
       example: false
       description: Is Layer2 Record
   - model_name: netflowMonitorCollection
@@ -2322,12 +2416,14 @@ resource:
     - model_name: numSamples
       tf_name: num_samples
       type: Int64
-      default_value: 1
+      optional: true
+      computed: true
       example: 1
     - model_name: samplingRate
       tf_name: sampling_rate
       type: Int64
-      default_value: 1
+      optional: true
+      computed: true
       example: 1
       description: Number of Packets in Each Sampling. Max of 131071 for M3/F3 only VDC &
         version 9, 8191 for other card types
@@ -2342,7 +2438,10 @@ resource:
     - telemetrySettings
   - model_name: trafficAnalytics
     tf_name: traffic_analytics
+    optional: true
+    computed: true
     type: String
+    omitzero: true
     ndfc_nested:
     - telemetrySettings
     - flowCollection
@@ -2409,7 +2508,8 @@ resource:
       - model_name: bidirectional
         tf_name: vrf_flow_rule_bidirectional
         type: Bool
-        default_value: false
+        optional: true
+        computed: true
         example: false
         ndfc_type: bool
       - model_name: dstIp
@@ -2456,7 +2556,8 @@ resource:
     - model_name: type
       tf_name: interface_flow_rule_type
       type: String
-      default_value: physical
+      optional: true
+      computed: true
       example: physical
     - model_name: interfaceCollection
       tf_name: interface_flow_rule_interface_collection
@@ -2485,7 +2586,8 @@ resource:
       - model_name: bidirectional
         tf_name: interface_flow_rule_bidirectional
         type: Bool
-        default_value: false
+        optional: true
+        computed: true
         example: false
         ndfc_type: bool
       - model_name: dstIp
@@ -2532,7 +2634,8 @@ resource:
     - model_name: type
       tf_name: l3_out_flow_rule_type
       type: String
-      default_value: subInterface
+      optional: true
+      computed: true
       example: subInterface
     - model_name: interfaceCollection
       tf_name: l3_out_flow_rule_interface_collection
@@ -2586,7 +2689,8 @@ resource:
     - model_name: name
       tf_name: interface_rule_name
       type: String
-      default_value: TAInterfaceRule1
+      optional: true
+      computed: true
       example: TAInterfaceRule1
     - model_name: interfaceCollection
       tf_name: interface_rule_interface_collection
@@ -2615,7 +2719,8 @@ resource:
         - model_name: type
           tf_name: interface_rule_interface_type
           type: String
-          default_value: routed
+          optional: true
+          computed: true
           example: routed
         - model_name: encap
           tf_name: interface_rule_interface_encap
@@ -2636,19 +2741,22 @@ resource:
     - model_name: enabled
       tf_name: interface_rule_enabled
       type: Bool
-      default_value: true
+      optional: true
+      computed: true
       example: true
       ndfc_type: bool
     - model_name: enableFabricInterconnect
       tf_name: interface_rule_enable_fabric_interconnect
       type: Bool
-      default_value: true
+      optional: true
+      computed: true
       example: true
       ndfc_type: bool
     - model_name: enableL3Out
       tf_name: interface_rule_enable_l3_out
       type: Bool
-      default_value: true
+      optional: true
+      computed: true
       example: true
       ndfc_type: bool
     - model_name: uuid
@@ -2770,6 +2878,7 @@ resource:
   - model_name: email
     tf_name: email
     type: List
+    omitzero: true
     description: List of email settings
     ndfc_nested:
     - externalStreamingSettings

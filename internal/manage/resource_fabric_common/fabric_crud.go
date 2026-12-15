@@ -99,6 +99,12 @@ func RscGetFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, 
 // resource types supported by an import operation.
 func RscValidateFabricType(dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool {
 	actualType := model.GetModelData().Management.FabricType
+	// Some ND GET responses omit management.type. In that case, use the
+	// resource handler's fixed type; an explicitly returned type is still
+	// validated below.
+	if actualType == "" {
+		actualType = model.GetFabricType()
+	}
 	for _, allowedType := range allowedTypes {
 		if actualType == allowedType {
 			return true
