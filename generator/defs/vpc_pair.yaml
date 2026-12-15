@@ -376,7 +376,7 @@ datasource:
 
   - model_name: vpcPairDetails
     tf_name: vpc_pair_details
-    description: Default-template and peer-link attributes returned for the vPC pair, including keepalive IP addresses. Free-form configuration fields are omitted.
+    description: Default-template and peer-link attributes returned for the vPC pair, including keepalive IP addresses and free-form switch and port-channel configuration.
     type: Struct
     computed: true
     attributes:
@@ -543,5 +543,29 @@ datasource:
     - model_name: loopbackSecondaryIp
       tf_name: loopback_secondary_ip
       description: Secondary loopback IP address associated with the vPC pair template.
+      type: String
+      computed: true
+
+    - model_name: switchDomainConfig
+      tf_name: switch_domain_config
+      description: Additional vPC domain configuration rendered for the switch.
+      type: String
+      computed: true
+
+    - model_name: peerSwitchDomainConfig
+      tf_name: peer_switch_domain_config
+      description: Additional vPC domain configuration rendered for the peer switch.
+      type: String
+      computed: true
+
+    - model_name: switchPoConfig
+      tf_name: switch_po_config
+      description: Additional port-channel configuration rendered for the switch peer link.
+      type: String
+      computed: true
+
+    - model_name: peerSwitchPoConfig
+      tf_name: peer_switch_po_config
+      description: Additional port-channel configuration rendered for the peer switch peer link.
       type: String
       computed: true
