@@ -164,7 +164,7 @@ func (source *interfaceDataSource) Read(ctx context.Context, req datasource.Read
 	interfaces := make(map[string]NDFCInterfacesValue, len(list.Interfaces))
 	for index, rawInterface := range list.Interfaces {
 		var item NDFCInterfacesValue
-		if err := json.Unmarshal(rawInterface, &item); err != nil {
+		if err := unmarshalInterfaceResponse(rawInterface, &item); err != nil {
 			resp.Diagnostics.AddError("Error Decoding Interface", fmt.Sprintf("Could not decode interface at index %d: %v", index, err))
 			return
 		}

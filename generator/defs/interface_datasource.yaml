@@ -14,16 +14,21 @@ datasource:
     description: Fabric containing the interfaces.
     type: String
     mandatory: true
+    example: Trial_VXLAN
   - model_name: switchId
     tf_name: switch_id
     description: Required switch serial number or management IP address.
     type: String
     mandatory: true
+    example: FDO22412H7U
   - model_name: interfaceType
     tf_name: interface_type
-    description: Required interface type to return.
+    description: >-
+      Required interface type to return. Supported values: ethernet, portChannel,
+      vpc, loopback, svi, management, nve, subInterface, and tunnel.
     type: String
     mandatory: true
+    example: ethernet
     enum_values:
     - ethernet
     - portChannel

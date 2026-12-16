@@ -31,8 +31,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"interface_type": schema.StringAttribute{
 				Required:            true,
-				Description:         "Required interface type to return.",
-				MarkdownDescription: "Required interface type to return.",
+				Description:         "Required interface type to return. Supported values: ethernet, portChannel, vpc, loopback, svi, management, nve, subInterface, and tunnel.",
+				MarkdownDescription: "Required interface type to return. Supported values: ethernet, portChannel, vpc, loopback, svi, management, nve, subInterface, and tunnel.",
 			},
 			"interfaces": schema.MapNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{

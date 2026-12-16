@@ -14,9 +14,9 @@ Reads interfaces from Nexus Dashboard into a flat, typed union of interface attr
 
 ```terraform
 data "nd_interface" "test_datasource_interface_1" {
-  fabric_name    = ""
-  switch_id      = ""
-  interface_type = ""
+  fabric_name    = "Trial_VXLAN"
+  switch_id      = "FDO22412H7U"
+  interface_type = "ethernet"
 }
 ```
 
@@ -26,7 +26,7 @@ data "nd_interface" "test_datasource_interface_1" {
 ### Required
 
 - `fabric_name` (String) Fabric containing the interfaces.
-- `interface_type` (String) Required interface type to return.
+- `interface_type` (String) Required interface type to return. Supported values: ethernet, portChannel, vpc, loopback, svi, management, nve, subInterface, and tunnel.
 - `switch_id` (String) Required switch serial number or management IP address.
 
 ### Optional
