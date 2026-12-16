@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"strconv"
 	"terraform-provider-nd/internal/infra/resource_local_user"
 
@@ -25,7 +26,12 @@ func LocalUserModelHelperStateCheck(RscName string, c resource_local_user.NDFCLo
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("login_id").String(), c.LoginId))
 	}
 	if c.UserPassword != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("user_password").String(), c.UserPassword))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("user_password").String(), func(value string) error {
+			if value != c.UserPassword {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Email != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("email").String(), c.Email))

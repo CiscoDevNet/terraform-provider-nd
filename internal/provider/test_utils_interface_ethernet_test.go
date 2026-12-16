@@ -130,6 +130,9 @@ func InterfaceEthernetInterfacesValueHelperStateCheck(RscName string, c resource
 	if c.ConfigData.NetworkOS.Policy.TemplateName != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("template_name").String(), c.ConfigData.NetworkOS.Policy.TemplateName))
 	}
+	for key, value := range c.ConfigData.NetworkOS.Policy.TemplateConfig {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("template_config").AtName(key).String(), value))
+	}
 	if c.ConfigData.NetworkOS.Policy.AdminState != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("admin_state").String(), strconv.FormatBool(*c.ConfigData.NetworkOS.Policy.AdminState)))
 	}
@@ -321,6 +324,30 @@ func InterfaceEthernetInterfacesValueHelperStateCheck(RscName string, c resource
 	}
 	if c.ConfigData.NetworkOS.Policy.WanLink != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("wan_link").String(), strconv.FormatBool(*c.ConfigData.NetworkOS.Policy.WanLink)))
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.AssociationList {
+		attrNewPath := attrPath.AtName("association_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetAssociationListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.MappingList {
+		attrNewPath := attrPath.AtName("mapping_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetMappingListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.IgmpGroupRanges {
+		attrNewPath := attrPath.AtName("igmp_group_ranges").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetIgmpGroupRangesValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.MstPathCostList {
+		attrNewPath := attrPath.AtName("mst_path_cost_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetMstPathCostListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.MstPortPrioList {
+		attrNewPath := attrPath.AtName("mst_port_prio_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetMstPortPrioListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.VlanMappingEntries {
+		attrNewPath := attrPath.AtName("vlan_mapping_entries").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfaceEthernetVlanMappingEntriesValueHelperStateCheck(RscName, value, attrNewPath)...)
 	}
 	return ret
 }

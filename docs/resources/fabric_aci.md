@@ -97,5 +97,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 # If username or password is omitted, configure it and run terraform apply
 # before destroy. For forced destroy, set this Boolean and unset it afterward:
 # export APIC1_FORCE="true"
-terraform import nd_fabric_aci.test_resource_fabric_aci apic1
+terraform import nd_fabric_aci.test_resource_fabric_aci_1 apic1
 ```

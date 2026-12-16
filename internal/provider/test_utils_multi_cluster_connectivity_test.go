@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"terraform-provider-nd/internal/infra/resource_multi_cluster_connectivity"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -27,16 +28,36 @@ func MultiClusterConnectivityModelHelperStateCheck(RscName string, c resource_mu
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("hostname").String(), c.Spec.Hostname))
 	}
 	if c.Spec.Credentials.Username != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("username").String(), c.Spec.Credentials.Username))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("username").String(), func(value string) error {
+			if value != c.Spec.Credentials.Username {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Credentials.Password != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("password").String(), c.Spec.Credentials.Password))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("password").String(), func(value string) error {
+			if value != c.Spec.Credentials.Password {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Credentials.LoginDomain != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("login_domain").String(), c.Spec.Credentials.LoginDomain))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("login_domain").String(), func(value string) error {
+			if value != c.Spec.Credentials.LoginDomain {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.Spec.Nd.MultiClusterLoginDomain != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("multi_cluster_login_domain").String(), c.Spec.Nd.MultiClusterLoginDomain))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("multi_cluster_login_domain").String(), func(value string) error {
+			if value != c.Spec.Nd.MultiClusterLoginDomain {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	return ret
 }

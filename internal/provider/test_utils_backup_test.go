@@ -11,6 +11,7 @@
 package provider
 
 import (
+	"errors"
 	"strconv"
 	"terraform-provider-nd/internal/infra/resource_backup"
 
@@ -33,7 +34,12 @@ func BackupModelHelperStateCheck(RscName string, c resource_backup.NDFCBackupMod
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("destination").String(), c.Destination))
 	}
 	if c.EncryptionKey != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("encryption_key").String(), c.EncryptionKey))
+		ret = append(ret, resource.TestCheckResourceAttrWith(RscName, attrPath.AtName("encryption_key").String(), func(value string) error {
+			if value != c.EncryptionKey {
+				return errors.New("sensitive value does not match expected value")
+			}
+			return nil
+		}))
 	}
 	if c.TelemetryData != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("telemetry_data").String(), strconv.FormatBool(*c.TelemetryData)))
