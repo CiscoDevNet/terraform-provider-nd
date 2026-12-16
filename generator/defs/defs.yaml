@@ -22,6 +22,7 @@ files:
   - interface_common.yaml
   - interface_ethernet.yaml
   - deploy_history.yaml
+  - interface_loopback.yaml
   - switch_config.yaml
   - policy.yaml
   #- sample.yaml

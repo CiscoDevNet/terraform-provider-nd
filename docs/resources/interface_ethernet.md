@@ -3,12 +3,15 @@
 page_title: "nd_interface_ethernet Resource - terraform-provider-nd"
 subcategory: "Interface Management"
 description: |-
-  
+  Manages ethernet interfaces on ND-managed switches within a fabric. Supports NX-OS switches across all ND ethernet policy types including trunk, access, routedHost, classicHost, dot1qTunnel, and others.
+  Each nd_interface_ethernet resource manages a set of ethernet interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with deploy = true.
 ---
 
 # nd_interface_ethernet (Resource)
 
+Manages ethernet interfaces on ND-managed switches within a fabric. Supports NX-OS switches across all ND ethernet policy types including `trunk`, `access`, `routedHost`, `classicHost`, `dot1qTunnel`, and others.
 
+Each `nd_interface_ethernet` resource manages a set of ethernet interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with `deploy = true`.
 
 ## Example Usage
 
@@ -25,7 +28,7 @@ resource "nd_interface_ethernet" "test_resource_interface_ethernet_1" {
       admin_state                       = true
       description                       = "access port for lab host"
       mtu                               = "default"
-      extra_config                      = "logging event port link-status"
+      freeform_config                   = "logging event port link-status"
       access_vlan                       = 100
       allowed_vlans                     = "none"
       bandwidth                         = 1000
@@ -138,8 +141,8 @@ Optional:
 - `description` (String) Interface description. Maximum length varies by policy (typically up to 254 characters).
 - `duplex_mode` (String) Port duplex mode. Allowed values depend on the selected policy and OS type (e.g. auto/full/half).
 - `error_detection_acl` (Boolean) Enable error detection for access-list installation failures.
-- `extra_config` (String) Additional raw configuration appended to the interface.
 - `fec` (String) Forward error correction mode. Allowed values depend on the selected policy (e.g. auto/fcFec/off/rsCons16/rsFec/rsIEEE).
+- `freeform_config` (String) Additional CLI for the interface (freeform configuration).
 - `guard_mode` (String) Spanning-tree guard mode (root/none/loop/delete).
 - `if_name` (String) Internal interface name selector used by csr_multisite_ifc_underlay.
 - `igmp_group_ranges` (Attributes List) IGMP proxy group ranges with prefixes. Maximum 20 entries. (see [below for nested schema](#nestedatt--interfaces--igmp_group_ranges))

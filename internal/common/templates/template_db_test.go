@@ -207,3 +207,55 @@ func TestUnknownAndMissingValidation(t *testing.T) {
 		t.Errorf("UnknownTFNames = %#v", tfUnknown)
 	}
 }
+
+func TestPolicyToTemplateLoopback(t *testing.T) {
+	want := map[string]string{
+		"csr1kvLoopback": "csr1kv_loopback", "csrLoopback": "csr_int_loopback",
+		"iosXeInternalLoopback": "ios_xe_int_loopback_internal", "iosXeLoopback": "ios_xe_int_loopback",
+		"iosXeLoopbackShutNoshut": "ios_xe_int_loopback_admin_state", "iosXeUnderlayLoopback": "ios_xe_int_underlay_loopback",
+		"ipfmLoopback": "int_ipfm_loopback", "loopback": "int_loopback",
+	}
+	for p, tmpl := range want {
+		if got := PolicyToTemplate[p]; got != tmpl {
+			t.Errorf("PolicyToTemplate[%q] = %q, want %q", p, got, tmpl)
+		}
+	}
+}
+
+func TestDecodeTemplateLoopbackParams(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want []string
+	}{
+		{
+			name: "wrapped loopback parameters",
+			raw:  `{"name":"int_ipfm_loopback","contentType":"python","parameters":[{"name":"vrfInterface","parameterType":"string"},{"name":"routingTag","parameterType":"string"}]}`,
+			want: []string{"vrfInterface", "routingTag"},
+		},
+		{
+			name: "bare loopback parameters",
+			raw:  `[{"name":"ip","parameterType":"ipV4Address"}]`,
+			want: []string{"ip"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			info, err := decodeTemplate("int_ipfm_loopback", []byte(tc.raw))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(info.Params) != len(tc.want) {
+				t.Fatalf("got %d parameters, want %d", len(info.Params), len(tc.want))
+			}
+			for i, name := range tc.want {
+				if got := info.Params[i].Name; got != name {
+					t.Errorf("parameter %d = %q, want %q", i, got, name)
+				}
+			}
+		})
+	}
+	if _, err := decodeTemplate("int_ipfm_loopback", []byte(`"x"`)); err == nil {
+		t.Error("expected error for invalid payload")
+	}
+}
