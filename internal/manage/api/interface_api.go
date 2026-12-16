@@ -73,16 +73,23 @@ func NewInterfaceAPI(client *nd.Client, fabric string) *InterfaceAPI {
 	return papi
 }
 
+// interfaceUrl returns the per-interface URL. The name is path-escaped:
+// ethernet names contain "/" (Ethernet1/21), which ND only resolves as
+// Ethernet1%2F21.
+func (c *InterfaceAPI) interfaceUrl() string {
+	return fmt.Sprintf(UrlFabricSwitchInterface, c.FabricName, c.SwitchId, url.PathEscape(c.InterfaceName))
+}
+
 func (c *InterfaceAPI) GetUrl() string {
 	switch c.Operation {
 	case OpInterfaceGetOne:
-		return fmt.Sprintf(UrlFabricSwitchInterface, c.FabricName, c.SwitchId, url.PathEscape(c.InterfaceName))
+		return c.interfaceUrl()
 	case OpInterfaceListPerSwitch:
 		return fmt.Sprintf(UrlFabricSwitchInterfaces, c.FabricName, c.SwitchId)
 	case OpInterfaceSummary:
 		return fmt.Sprintf(UrlFabricInterfaceActSummary+"?switchId=%s", c.FabricName, c.SwitchId)
 	default:
-		return fmt.Sprintf(UrlFabricSwitchInterface, c.FabricName, c.SwitchId, c.InterfaceName)
+		return c.interfaceUrl()
 	}
 }
 
@@ -100,11 +107,11 @@ func (c *InterfaceAPI) PostUrl() string {
 }
 
 func (c *InterfaceAPI) PutUrl() string {
-	return fmt.Sprintf(UrlFabricSwitchInterface, c.FabricName, c.SwitchId, url.PathEscape(c.InterfaceName))
+	return c.interfaceUrl()
 }
 
 func (c *InterfaceAPI) DeleteUrl() string {
-	return fmt.Sprintf(UrlFabricSwitchInterface, c.FabricName, c.SwitchId, url.PathEscape(c.InterfaceName))
+	return c.interfaceUrl()
 }
 
 func (c *InterfaceAPI) GetQueryParams() []string {

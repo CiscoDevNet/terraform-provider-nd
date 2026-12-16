@@ -68,6 +68,13 @@ func (t *TemplateInfo) ParamType(modelName string) string {
 	return ""
 }
 
+// ParamByName returns the TemplateParam for the given camelCase model
+// name, or (nil, false) if not found.
+func (t *TemplateInfo) ParamByName(modelName string) (*TemplateParam, bool) {
+	p, ok := t.paramByName[modelName]
+	return p, ok
+}
+
 // AllowedTFNames returns the set of snake_case Terraform attribute names
 // derived from this template's parameter list. The set is stable and
 // safe for concurrent reads.

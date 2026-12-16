@@ -28,7 +28,7 @@ func policyWithFields(policy, mtu, prefix, routingTag string) NDFCNetworkOSPolic
 // TestDualFormMarshalNumericForms verifies pure-numeric collision strings are
 // emitted as JSON numbers (unquoted) by MarshalJSON on NDFCNetworkOSPolicyValue.
 func TestDualFormMarshalNumericForms(t *testing.T) {
-	v := policyWithFields("routedHost", "9216", "30", "12345")
+	v := policyWithFields("endPointLocator", "9216", "30", "12345")
 	raw, err := json.Marshal(v)
 	if err != nil {
 		t.Fatalf("marshal failed: %v", err)
@@ -90,6 +90,38 @@ func TestDualFormMarshalIPFMRoutingTagIsString(t *testing.T) {
 	// Must NOT have bare numeric routingTag.
 	if strings.Contains(s, `"routingTag":12345`) && !strings.Contains(s, `"routingTag":"12345"`) {
 		t.Errorf("routingTag should be string for ipfmL3Port, got:\n%s", s)
+	}
+}
+
+// TestDualFormMarshalIPFMLoopbackRoutingTagIsString verifies that for
+// ipfmLoopback a numeric-looking routingTag is emitted as a JSON string
+// (int_ipfm_loopback declares routingTag as string) without relying on the
+// live TemplateDB.
+func TestDualFormMarshalIPFMLoopbackRoutingTagIsString(t *testing.T) {
+	raw, err := json.Marshal(policyWithFields("ipfmLoopback", "", "", "100"))
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	s := string(raw)
+	if !strings.Contains(s, `"routingTag":"100"`) || strings.Contains(s, `"routingTag":100`) {
+		t.Errorf("expected quoted routingTag for ipfmLoopback, got:\n%s", s)
+	}
+	var back NDFCNetworkOSPolicyValue
+	if err := json.Unmarshal(raw, &back); err != nil || back.RoutingTag != "100" {
+		t.Errorf("round trip: got %q err=%v", back.RoutingTag, err)
+	}
+}
+
+// TestDualFormMarshalRoutedHostRoutingTagIsString: int_routed_host declares
+// routingTag as string (OpenAPI intRoutedHostTemplate; ND rejects a number).
+func TestDualFormMarshalRoutedHostRoutingTagIsString(t *testing.T) {
+	raw, err := json.Marshal(policyWithFields("routedHost", "9216", "30", "12345"))
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	s := string(raw)
+	if !strings.Contains(s, `"routingTag":"12345"`) || !strings.Contains(s, `"mtu":9216`) || !strings.Contains(s, `"prefix":30`) {
+		t.Errorf("routedHost wire form wrong:\n%s", s)
 	}
 }
 
@@ -191,7 +223,7 @@ func TestInterfacesValueNestedPayloadShape(t *testing.T) {
 			Mode: "routed",
 			NetworkOS: NDFCConfigDataNetworkOSValue{
 				NetworkOsType: "nx-os",
-				Policy:        policyWithFields("routedHost", "9216", "30", "12345"),
+				Policy:        policyWithFields("endPointLocator", "9216", "30", "12345"),
 			},
 		},
 	}
@@ -209,7 +241,7 @@ func TestInterfacesValueNestedPayloadShape(t *testing.T) {
 		`"networkOS":`,
 		`"networkOSType":"nx-os"`,
 		`"policy":`,
-		`"policyType":"routedHost"`,
+		`"policyType":"endPointLocator"`,
 		// Collision fields all numeric here.
 		`"mtu":9216`,
 		`"prefix":30`,
@@ -228,7 +260,7 @@ func TestInterfacesValueNestedPayloadShape(t *testing.T) {
 	if back.InterfaceName != "Ethernet1/14" ||
 		back.ConfigData.Mode != "routed" ||
 		back.ConfigData.NetworkOS.NetworkOsType != "nx-os" ||
-		back.ConfigData.NetworkOS.Policy.PolicyType != "routedHost" ||
+		back.ConfigData.NetworkOS.Policy.PolicyType != "endPointLocator" ||
 		back.ConfigData.NetworkOS.Policy.Mtu != "9216" ||
 		back.ConfigData.NetworkOS.Policy.Prefix != "30" ||
 		back.ConfigData.NetworkOS.Policy.RoutingTag != "12345" {
