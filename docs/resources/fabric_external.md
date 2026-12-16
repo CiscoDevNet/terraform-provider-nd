@@ -479,5 +479,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 ```shell
 # Format of ID used for import:
 # fabric_name
-terraform import nd_fabric_external.test_resource_fabric_external my_fabric
+terraform import nd_fabric_external.test_resource_fabric_external_1 my_fabric
 ```

@@ -1439,6 +1439,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.AdminState != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.AdminState=%v, c.nil", *v.ConfigData.NetworkOS.Policy.AdminState)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.AdminState != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.AdminState=%v", *c.ConfigData.NetworkOS.Policy.AdminState)
 		v.ConfigData.NetworkOS.Policy.AdminState = new(bool)
@@ -1536,6 +1539,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.BorderRouter != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.BorderRouter=%v, c.nil", *v.ConfigData.NetworkOS.Policy.BorderRouter)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.BorderRouter != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.BorderRouter=%v", *c.ConfigData.NetworkOS.Policy.BorderRouter)
 		v.ConfigData.NetworkOS.Policy.BorderRouter = new(bool)
@@ -1565,6 +1571,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Cdp != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Cdp=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Cdp)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Cdp != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Cdp=%v", *c.ConfigData.NetworkOS.Policy.Cdp)
 		v.ConfigData.NetworkOS.Policy.Cdp = new(bool)
@@ -1623,6 +1632,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.ErrorDetectionAcl != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.ErrorDetectionAcl=%v, c.nil", *v.ConfigData.NetworkOS.Policy.ErrorDetectionAcl)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.ErrorDetectionAcl != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.ErrorDetectionAcl=%v", *c.ConfigData.NetworkOS.Policy.ErrorDetectionAcl)
 		v.ConfigData.NetworkOS.Policy.ErrorDetectionAcl = new(bool)
@@ -1684,6 +1696,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.IpRedirects != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.IpRedirects=%v, c.nil", *v.ConfigData.NetworkOS.Policy.IpRedirects)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.IpRedirects != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.IpRedirects=%v", *c.ConfigData.NetworkOS.Policy.IpRedirects)
 		v.ConfigData.NetworkOS.Policy.IpRedirects = new(bool)
@@ -1738,6 +1753,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Monitor != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Monitor=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Monitor)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Monitor != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Monitor=%v", *c.ConfigData.NetworkOS.Policy.Monitor)
 		v.ConfigData.NetworkOS.Policy.Monitor = new(bool)
@@ -1771,6 +1789,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.NegotiateAuto != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.NegotiateAuto=%v, c.nil", *v.ConfigData.NetworkOS.Policy.NegotiateAuto)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.NegotiateAuto != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.NegotiateAuto=%v", *c.ConfigData.NetworkOS.Policy.NegotiateAuto)
 		v.ConfigData.NetworkOS.Policy.NegotiateAuto = new(bool)
@@ -1786,6 +1807,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Netflow != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Netflow=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Netflow)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Netflow != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Netflow=%v", *c.ConfigData.NetworkOS.Policy.Netflow)
 		v.ConfigData.NetworkOS.Policy.Netflow = new(bool)
@@ -1815,6 +1839,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.OrphanPort != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.OrphanPort=%v, c.nil", *v.ConfigData.NetworkOS.Policy.OrphanPort)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.OrphanPort != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.OrphanPort=%v", *c.ConfigData.NetworkOS.Policy.OrphanPort)
 		v.ConfigData.NetworkOS.Policy.OrphanPort = new(bool)
@@ -1848,6 +1875,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Pfc != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Pfc=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Pfc)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Pfc != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Pfc=%v", *c.ConfigData.NetworkOS.Policy.Pfc)
 		v.ConfigData.NetworkOS.Policy.Pfc = new(bool)
@@ -1881,6 +1911,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.PimSparse != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PimSparse=%v, c.nil", *v.ConfigData.NetworkOS.Policy.PimSparse)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.PimSparse != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.PimSparse=%v", *c.ConfigData.NetworkOS.Policy.PimSparse)
 		v.ConfigData.NetworkOS.Policy.PimSparse = new(bool)
@@ -1910,6 +1943,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk=%v, c.nil", *v.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk=%v", *c.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk)
 		v.ConfigData.NetworkOS.Policy.PortTypeEdgeTrunk = new(bool)
@@ -1932,6 +1968,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Ptp != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Ptp=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Ptp)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Ptp != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Ptp=%v", *c.ConfigData.NetworkOS.Policy.Ptp)
 		v.ConfigData.NetworkOS.Policy.Ptp = new(bool)
@@ -1954,6 +1993,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.PtpRole != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PtpRole=%v, c.nil", *v.ConfigData.NetworkOS.Policy.PtpRole)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.PtpRole != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.PtpRole=%v", *c.ConfigData.NetworkOS.Policy.PtpRole)
 		v.ConfigData.NetworkOS.Policy.PtpRole = new(bool)
@@ -2019,6 +2061,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.Qos != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Qos=%v, c.nil", *v.ConfigData.NetworkOS.Policy.Qos)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.Qos != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.Qos=%v", *c.ConfigData.NetworkOS.Policy.Qos)
 		v.ConfigData.NetworkOS.Policy.Qos = new(bool)
@@ -2055,6 +2100,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.SecurityGroupProxy != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.SecurityGroupProxy=%v, c.nil", *v.ConfigData.NetworkOS.Policy.SecurityGroupProxy)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.SecurityGroupProxy != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.SecurityGroupProxy=%v", *c.ConfigData.NetworkOS.Policy.SecurityGroupProxy)
 		v.ConfigData.NetworkOS.Policy.SecurityGroupProxy = new(bool)
@@ -2077,6 +2125,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.StormControl != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.StormControl=%v, c.nil", *v.ConfigData.NetworkOS.Policy.StormControl)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.StormControl != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.StormControl=%v", *c.ConfigData.NetworkOS.Policy.StormControl)
 		v.ConfigData.NetworkOS.Policy.StormControl = new(bool)
@@ -2234,6 +2285,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.VlanMapping != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.VlanMapping=%v, c.nil", *v.ConfigData.NetworkOS.Policy.VlanMapping)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.VlanMapping != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.VlanMapping=%v", *c.ConfigData.NetworkOS.Policy.VlanMapping)
 		v.ConfigData.NetworkOS.Policy.VlanMapping = new(bool)
@@ -2256,6 +2310,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	} else if v.ConfigData.NetworkOS.Policy.WanLink != nil {
 		log.Printf("Update: v.ConfigData.NetworkOS.Policy.WanLink=%v, c.nil", *v.ConfigData.NetworkOS.Policy.WanLink)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	} else if c.ConfigData.NetworkOS.Policy.WanLink != nil {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.WanLink=%v", *c.ConfigData.NetworkOS.Policy.WanLink)
 		v.ConfigData.NetworkOS.Policy.WanLink = new(bool)
@@ -2267,12 +2324,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.AssociationList {
-		retVal := v.ConfigData.NetworkOS.Policy.AssociationList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.AssociationList[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.AssociationList {
+			retVal := v.ConfigData.NetworkOS.Policy.AssociationList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.AssociationList[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}
@@ -2282,12 +2340,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.MappingList {
-		retVal := v.ConfigData.NetworkOS.Policy.MappingList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MappingList[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.MappingList {
+			retVal := v.ConfigData.NetworkOS.Policy.MappingList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MappingList[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}
@@ -2297,12 +2356,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.IgmpGroupRanges {
-		retVal := v.ConfigData.NetworkOS.Policy.IgmpGroupRanges[i].CreatePlan(c.ConfigData.NetworkOS.Policy.IgmpGroupRanges[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.IgmpGroupRanges {
+			retVal := v.ConfigData.NetworkOS.Policy.IgmpGroupRanges[i].CreatePlan(c.ConfigData.NetworkOS.Policy.IgmpGroupRanges[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}
@@ -2312,12 +2372,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.MstPathCostList {
-		retVal := v.ConfigData.NetworkOS.Policy.MstPathCostList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MstPathCostList[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.MstPathCostList {
+			retVal := v.ConfigData.NetworkOS.Policy.MstPathCostList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MstPathCostList[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}
@@ -2327,12 +2388,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.MstPortPrioList {
-		retVal := v.ConfigData.NetworkOS.Policy.MstPortPrioList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MstPortPrioList[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.MstPortPrioList {
+			retVal := v.ConfigData.NetworkOS.Policy.MstPortPrioList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.MstPortPrioList[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}
@@ -2342,12 +2404,13 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
-	}
-	for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
-		retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].CreatePlan(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i], cf)
-		if retVal != ActionNone {
-			if action == ActionNone || action == RequiresUpdate {
-				action = retVal
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
+			retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].CreatePlan(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
 			}
 		}
 	}

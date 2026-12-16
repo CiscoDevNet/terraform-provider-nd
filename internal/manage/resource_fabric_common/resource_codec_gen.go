@@ -23,16 +23,20 @@ type NDFCFabricCommonModel struct {
 	Category                   string                             `json:"category,omitempty"`
 	Location                   NDFCLocationValue                  `json:"location,omitempty"`
 	AlertSuspend               string                             `json:"alertSuspend,omitempty"`
+	Meta                       NDFCMetaValue                      `json:"meta,omitempty"`
 	Management                 NDFCManagementValue                `json:"management,omitempty"`
 	TelemetrySettings          NDFCTelemetrySettingsValue         `json:"telemetrySettings,omitempty"`
 	FeatureStatus              NDFCFeatureStatusValue             `json:"featureStatus,omitempty"`
 	ExternalStreamingSettings  NDFCExternalStreamingSettingsValue `json:"externalStreamingSettings,omitempty"`
-	Meta                       NDFCMetaValue                      `json:"meta,omitempty"`
 }
 
 type NDFCLocationValue struct {
 	Latitude  *float64 `json:"latitude,omitempty"`
 	Longitude *float64 `json:"longitude,omitempty"`
+}
+
+type NDFCMetaValue struct {
+	AllowedActions []string `json:"allowedActions,omitempty"`
 }
 
 type NDFCManagementValue struct {
@@ -595,8 +599,4 @@ type NDFCExternalStreamingSettingsSyslogValue struct {
 
 type NDFCSyslogCollectionSettingsValue struct {
 	SyslogAnomalies []string `json:"anomalies,omitempty"`
-}
-
-type NDFCMetaValue struct {
-	AllowedActions []string `json:"allowedActions,omitempty"`
 }

@@ -72,5 +72,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 # 
 # Nexus Dashboard does not return user_password during import, so Terraform
 # will show a plan difference for the configured user_password after import.
-terraform import nd_local_user.test_resource_local_user local_user_123
+terraform import nd_local_user.test_resource_local_user_1 local_user_123
 ```
