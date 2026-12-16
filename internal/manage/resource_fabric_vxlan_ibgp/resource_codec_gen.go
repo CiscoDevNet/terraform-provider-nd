@@ -121,12 +121,6 @@ func (v *FabricVxlanIbgpModel) SetModelData(jsonData *resource_fabric_common.NDF
 		}
 	}
 
-	if jsonData.Management.FabricType != "" {
-		v.FabricType = types.StringValue(jsonData.Management.FabricType)
-	} else {
-		v.FabricType = types.StringNull()
-	}
-
 	if jsonData.Management.BgpAsn != "" {
 		v.BgpAsn = types.StringValue(jsonData.Management.BgpAsn)
 	} else {

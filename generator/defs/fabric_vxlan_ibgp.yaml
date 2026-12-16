@@ -97,11 +97,11 @@ resource:
   - model_name: type
     tf_name: fabric_type
     type: String
-    computed: true
     example: vxlanIbgp
     ndfc_nested:
     - management
     description: Type of Interface Group
+    tf_hide: true
   - model_name: bgpAsn
     tf_name: bgp_asn
     type: String

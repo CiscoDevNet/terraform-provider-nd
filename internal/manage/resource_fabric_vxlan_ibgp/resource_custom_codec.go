@@ -29,8 +29,3 @@ func (v *FabricVxlanIbgpModel) GetFabricType() string {
 func (v *FabricVxlanIbgpModel) PreMarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
 	data.Management.FabricType = "vxlanIbgp"
 }
-
-// PostUnmarshal restores the fixed fabric type after an API read or import.
-func (v *FabricVxlanIbgpModel) PostUnmarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
-	data.Management.FabricType = "vxlanIbgp"
-}

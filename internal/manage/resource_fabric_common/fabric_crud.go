@@ -95,16 +95,20 @@ func RscGetFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, 
 	return fabricHandler(model.GetFabricType()).Read(ctx, client, dg, model)
 }
 
+// RscImportFabric retrieves a fabric, validates its API-reported type, and
+// populates the model for Terraform import.
+func RscImportFabric(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool {
+	return fabricHandler(model.GetFabricType()).Import(ctx, client, dg, model, allowedTypes...)
+}
+
 // RscValidateFabricType checks that a retrieved fabric belongs to one of the
 // resource types supported by an import operation.
 func RscValidateFabricType(dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool {
 	actualType := model.GetModelData().Management.FabricType
-	// Some ND GET responses omit management.type. In that case, use the
-	// resource handler's fixed type; an explicitly returned type is still
-	// validated below.
-	if actualType == "" {
-		actualType = model.GetFabricType()
-	}
+	return validateFabricType(dg, model.GetFabricName(), actualType, allowedTypes...)
+}
+
+func validateFabricType(dg *diag.Diagnostics, fabricName string, actualType string, allowedTypes ...string) bool {
 	for _, allowedType := range allowedTypes {
 		if actualType == allowedType {
 			return true
@@ -113,9 +117,49 @@ func RscValidateFabricType(dg *diag.Diagnostics, model FabricModel, allowedTypes
 
 	dg.AddError(
 		"Error Importing Fabric",
-		fmt.Sprintf("Fabric %q has type %q; expected one of %v", model.GetFabricName(), actualType, allowedTypes),
+		fmt.Sprintf("Fabric %q has type %q; expected one of %v", fabricName, actualType, allowedTypes),
 	)
 	return false
+}
+
+// importDefault reads the raw fabric response and validates management.type
+// before SetModelData drops fields hidden from the Terraform schema.
+func importDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool {
+	fabricName := model.GetFabricName()
+	fabricAPI := api.NewFabricAPI(client, ndapi.DefaultFabric)
+	fabricAPI.FabricName = fabricName
+
+	respData, err := fabricAPI.Get()
+	if err != nil {
+		if strings.Contains(err.Error(), "StatusCode 404") {
+			return false
+		}
+		dg.AddError(
+			"Error Importing Fabric",
+			fmt.Sprintf("Could not read fabric, unexpected error: %v: %s", err, string(respData)),
+		)
+		return false
+	}
+
+	var outData NDFCFabricCommonModel
+	if err := json.Unmarshal(respData, &outData); err != nil {
+		dg.AddError(
+			"Error Importing Fabric",
+			fmt.Sprintf("Could not decode fabric response: %v", err),
+		)
+		return false
+	}
+
+	if !validateFabricType(dg, fabricName, outData.Management.FabricType, allowedTypes...) {
+		return false
+	}
+
+	outData.Id = fabricName
+	if pu, ok := model.(FabricPostUnmarshal); ok {
+		pu.PostUnmarshal(ctx, &outData)
+	}
+	model.SetModelData(&outData)
+	return true
 }
 
 // readDefault is the built-in read logic.

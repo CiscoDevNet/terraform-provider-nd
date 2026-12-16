@@ -63,9 +63,7 @@ func FabricVxlanIbgpModelHelperStateCheck(RscName string, c resource_fabric_comm
 	if c.SecurityDomain != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("security_domain").String(), c.SecurityDomain))
 	}
-	if c.Management.FabricType != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("fabric_type").String(), c.Management.FabricType))
-	}
+
 	if c.Management.BgpAsn != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("bgp_asn").String(), c.Management.BgpAsn))
 	}

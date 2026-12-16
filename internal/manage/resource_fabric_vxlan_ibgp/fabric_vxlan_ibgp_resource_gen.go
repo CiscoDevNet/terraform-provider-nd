@@ -550,11 +550,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name of the fabric_vxlan_ibgp resource",
 				MarkdownDescription: "The name of the fabric_vxlan_ibgp resource",
 			},
-			"fabric_type": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Type of Interface Group",
-				MarkdownDescription: "Type of Interface Group",
-			},
 			"fabric_vpc_domain_id": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -2448,7 +2443,6 @@ type FabricVxlanIbgpModel struct {
 	FabricInterfaceType                        types.String  `tfsdk:"fabric_interface_type"`
 	FabricMtu                                  types.Int64   `tfsdk:"fabric_mtu"`
 	FabricName                                 types.String  `tfsdk:"fabric_name"`
-	FabricType                                 types.String  `tfsdk:"fabric_type"`
 	FabricVpcDomainId                          types.Bool    `tfsdk:"fabric_vpc_domain_id"`
 	FabricVpcQos                               types.Bool    `tfsdk:"fabric_vpc_qos"`
 	FabricVpcQosPolicyName                     types.String  `tfsdk:"fabric_vpc_qos_policy_name"`
