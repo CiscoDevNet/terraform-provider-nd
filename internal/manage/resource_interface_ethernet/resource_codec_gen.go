@@ -135,10 +135,10 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 		v.Mtu = types.StringNull()
 	}
 
-	if jsonData.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		v.ExtraConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if jsonData.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		v.FreeformConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.FreeformConfig)
 	} else {
-		v.ExtraConfig = types.StringNull()
+		v.FreeformConfig = types.StringNull()
 	}
 
 	if jsonData.ConfigData.NetworkOS.Policy.AccessVlan != nil {
@@ -903,12 +903,12 @@ func (v InterfaceEthernetModel) GetModelData() *resource_interface_common.NDFCIn
 				data1.ConfigData.NetworkOS.Policy.Mtu = ""
 			}
 
-			// extra_config | String| [configData networkOS policy]| false
-			if !ele1.ExtraConfig.IsNull() && !ele1.ExtraConfig.IsUnknown() {
+			// freeform_config | String| [configData networkOS policy]| false
+			if !ele1.FreeformConfig.IsNull() && !ele1.FreeformConfig.IsUnknown() {
 				//-----inline nested----
-				data1.ConfigData.NetworkOS.Policy.ExtraConfig = ele1.ExtraConfig.ValueString()
+				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ele1.FreeformConfig.ValueString()
 			} else {
-				data1.ConfigData.NetworkOS.Policy.ExtraConfig = ""
+				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ""
 			}
 
 			// access_vlan | Int64| [configData networkOS policy]| false

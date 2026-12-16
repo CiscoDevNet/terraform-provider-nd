@@ -144,3 +144,38 @@ func TestTemplateInfoHasParamAndType(t *testing.T) {
 		t.Error("AllowedTFNames should not contain bpdu_guard")
 	}
 }
+
+func TestPolicyToTemplateLoopback(t *testing.T) {
+	want := map[string]string{
+		"csr1kvLoopback": "csr1kv_loopback", "csrLoopback": "csr_int_loopback",
+		"iosXeInternalLoopback": "ios_xe_int_loopback_internal", "iosXeLoopback": "ios_xe_int_loopback",
+		"iosXeLoopbackShutNoshut": "ios_xe_int_loopback_admin_state", "iosXeUnderlayLoopback": "ios_xe_int_underlay_loopback",
+		"ipfmLoopback": "int_ipfm_loopback", "loopback": "int_loopback",
+	}
+	for p, tmpl := range want {
+		if got := PolicyToTemplate[p]; got != tmpl {
+			t.Errorf("PolicyToTemplate[%q] = %q, want %q", p, got, tmpl)
+		}
+	}
+}
+
+// TestParseTemplateParams covers the object form returned by ND 4.x
+// and the legacy bare-array form.
+func TestParseTemplateParams(t *testing.T) {
+	obj := `{"name":"int_ipfm_loopback","contentType":"python","parameters":[{"name":"vrfInterface","parameterType":"string"},{"name":"routingTag","parameterType":"string"}]}`
+	arr := `[{"name":"ip","parameterType":"ipV4Address"}]`
+	for raw, want := range map[string][]string{obj: {"vrfInterface", "routingTag"}, arr: {"ip"}} {
+		params, err := parseTemplateParams([]byte(raw))
+		if err != nil || len(params) != len(want) {
+			t.Fatalf("parse %s: %v %v", raw, params, err)
+		}
+		for i, n := range want {
+			if params[i].Name != n {
+				t.Errorf("param %d: got %q want %q", i, params[i].Name, n)
+			}
+		}
+	}
+	if _, err := parseTemplateParams([]byte(`"x"`)); err == nil {
+		t.Error("expected error for invalid payload")
+	}
+}
