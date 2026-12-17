@@ -162,6 +162,17 @@ const (
 )
 
 func waitForDeploySync(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName string, interfaces map[string]NDFCInterfacesValue) {
+	waitForSync(ctx, client, dg, fabricName, interfaces, false)
+}
+
+// waitForDeleteSync waits for a removal deploy: an interface is done when
+// it is gone from the summary (e.g. a deleted loopback) or back in sync
+// (e.g. an ethernet port reset to default).
+func waitForDeleteSync(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName string, interfaces map[string]NDFCInterfacesValue) {
+	waitForSync(ctx, client, dg, fabricName, interfaces, true)
+}
+
+func waitForSync(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName string, interfaces map[string]NDFCInterfacesValue, absentOK bool) {
 	if len(interfaces) == 0 {
 		return
 	}
@@ -178,11 +189,11 @@ func waitForDeploySync(ctx context.Context, client *nd.Client, dg *diag.Diagnost
 	}
 
 	for switchId, nameSet := range bySwitch {
-		waitForSwitchSync(ctx, client, dg, fabricName, switchId, nameSet)
+		waitForSwitchSync(ctx, client, dg, fabricName, switchId, nameSet, absentOK)
 	}
 }
 
-func waitForSwitchSync(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName, switchId string, nameSet map[string]struct{}) {
+func waitForSwitchSync(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName, switchId string, nameSet map[string]struct{}, absentOK bool) {
 	deadline := time.Now().Add(deploySyncTimeout)
 
 	for time.Now().Before(deadline) {
@@ -194,7 +205,10 @@ func waitForSwitchSync(ctx context.Context, client *nd.Client, dg *diag.Diagnost
 		}
 		allInSync := true
 		for name := range nameSet {
-			status, ok := statusMap[name]
+			status, ok := statusMap[strings.ToLower(name)]
+			if !ok && absentOK {
+				continue
+			}
 			if !ok || !isDeployedStatus(status) {
 				allInSync = false
 				break
@@ -330,6 +344,10 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 	}
 	groups := map[switchPolicy][]NDFCInterfacesValue{}
 	for _, v := range inData.Interfaces {
+		// Fill collision field defaults from the ND template for entries
+		// that omit required fields like mtu. Without this, ND rejects
+		// the POST because templates like int_routed_host mandate mtu.
+		fillCollisionFieldDefaults(ctx, &v.ConfigData.NetworkOS.Policy)
 		key := switchPolicy{switchId: v.SwitchId, policyType: v.ConfigData.NetworkOS.Policy.PolicyType}
 		groups[key] = append(groups[key], v)
 	}
@@ -398,6 +416,12 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 				dg.AddError("Error Rolling Back Interfaces After Deploy Failure",
 					fmt.Sprintf("rollback delete failed for fabric %q: %v", fabricName, rbErr))
 				return
+			} else {
+				// A failed deploy can leave partially-applied config on the
+				// switch; deploy the removal so the switch is cleaned too.
+				// Best-effort: the original deploy error is already reported.
+				var rbDg diag.Diagnostics
+				deployInterfaces(ctx, client, &rbDg, fabricName, rollbackEntries)
 			}
 			// Clear model interfaces to signal deploy-rollback to the caller.
 			// The caller uses this to distinguish deploy-failure (infra clean,
@@ -555,7 +579,7 @@ func RscDeriveDeployStatus(ctx context.Context, client *nd.Client, dg *diag.Diag
 			continue
 		}
 		for _, name := range names {
-			status, ok := statusMap[name]
+			status, ok := statusMap[strings.ToLower(name)]
 			if !ok {
 				// Interface not in summary — treat as not in sync.
 				tflog.Debug(ctx, "interface not in summary; treating as not deployed", map[string]interface{}{
@@ -586,7 +610,7 @@ func RscDeriveDeployStatus(ctx context.Context, client *nd.Client, dg *diag.Diag
 }
 
 // updateDefault diffs plan vs prior state and the live server, then applies
-// the changes in the order prescribed by feature 001 plan.md: delete, deploy,
+// the changes in order: delete, deploy,
 // add, update, deploy.
 //
 // Partial-failure / rollback strategy:
@@ -668,9 +692,12 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 	toAdd := make(map[string][]NDFCInterfacesValue) // keyed by switchId
 	toUpdate := make([]NDFCInterfacesValue, 0)
 
-	// 1. Detect deletions: entries in prior state but absent from plan.
+	// 1. Detect deletions: entries in prior state but absent from plan, or
+	// moved to a different switch. A moved entry is looked up on its new
+	// switch below (404 → create there); the old one must be removed here or
+	// it would be orphaned on the original switch.
 	for name, v := range stateData.Interfaces {
-		if _, ok := plan.Interfaces[name]; !ok {
+		if pv, ok := plan.Interfaces[name]; !ok || (v.SwitchId != "" && pv.SwitchId != v.SwitchId) {
 			toDelete = append(toDelete, NDFCInterfaceAction{
 				InterfaceName: name,
 				SwitchId:      v.SwitchId,
@@ -695,12 +722,31 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		pvCopy := pv
 		cf := false
 		action := pvCopy.CreatePlan(sv, &cf)
+
+		// A policy-type change on a physical ethernet port cannot be applied
+		// with a PUT — ND validates the payload against the OLD template,
+		// which rejects fields that belong to the new policy (e.g. mtu type
+		// mismatch between L2 string and L3 number). Promote to replace so
+		// the port is reset to neutral and re-created with the new policy
+		// via POST, which handles policy reassignment cleanly.
+		if action != commontypes.ActionNone &&
+			action != commontypes.RequiresReplace &&
+			sv.ConfigData.NetworkOS.Policy.PolicyType != pvCopy.ConfigData.NetworkOS.Policy.PolicyType {
+			tflog.Debug(ctx, "update: policy type changed; promoting to replace", map[string]interface{}{
+				"interface_name": name,
+				"old_policy":     sv.ConfigData.NetworkOS.Policy.PolicyType,
+				"new_policy":     pvCopy.ConfigData.NetworkOS.Policy.PolicyType,
+			})
+			action = commontypes.RequiresReplace
+		}
+
 		switch {
 		case action == commontypes.ActionNone:
 			// No change.
 		case action == commontypes.RequiresReplace:
-			// Identity field changed (mode, network_os_type, or switch_id).
-			// Delete the old entry and create the new one.
+			// Identity field changed (mode, network_os_type, or switch_id),
+			// or policy type changed — delete the old entry and create the
+			// new one.
 			toDelete = append(toDelete, NDFCInterfaceAction{
 				InterfaceName: name,
 				SwitchId:      sv.SwitchId,
@@ -711,6 +757,15 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 			toAdd[pvCopy.SwitchId] = append(toAdd[pvCopy.SwitchId], entry)
 		default:
 			// RequiresUpdate, ControlFlagUpdate, etc. — in-place PUT.
+			// CreatePlan does not copy string-typed collision fields (mtu,
+			// prefix, routingTag) from the server. Copy them here so the
+			// PUT payload includes the server's current values for fields
+			// the user did not explicitly change; ND rejects PUTs that omit
+			// required template fields like mtu for routedHost.
+			copyCollisionFieldsFromServer(
+				&pvCopy.ConfigData.NetworkOS.Policy,
+				&sv.ConfigData.NetworkOS.Policy,
+			)
 			entry := pvCopy // use pvCopy — CreatePlan may have filled computed fields
 			entry.InterfaceName = name
 			toUpdate = append(toUpdate, entry)
@@ -741,12 +796,18 @@ func updateDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 			for _, e := range toDelete {
 				delIfaces[e.InterfaceName] = NDFCInterfacesValue{SwitchId: e.SwitchId}
 			}
-			waitForDeploySync(ctx, client, dg, fabricName, delIfaces)
+			waitForDeleteSync(ctx, client, dg, fabricName, delIfaces)
 		}
 	}
 
 	if len(toAdd) > 0 {
 		for switchId, entries := range toAdd {
+			// Fill collision field defaults from the ND template for entries
+			// that omit required fields like mtu. Without this, ND rejects
+			// the POST because templates like int_routed_host mandate mtu.
+			for i := range entries {
+				fillCollisionFieldDefaults(ctx, &entries[i].ConfigData.NetworkOS.Policy)
+			}
 			if err := bulkCreatePerSwitch(ctx, client, fabricName, switchId, entries); err != nil {
 				dg.AddError("Error Updating Interfaces", err.Error())
 				return
@@ -951,7 +1012,7 @@ func resetEthernetInterfaces(ctx context.Context, client *nd.Client, fabricName 
 						AdminState:        &adminState,
 						Description:       "###",
 						Mtu:               "jumbo",
-						ExtraConfig:       "no shutdown",
+						FreeformConfig:    "no shutdown",
 						AllowedVlans:      "none",
 						Speed:             "auto",
 						PortTypeEdgeTrunk: &portTypeEdgeTrunk,
@@ -1024,6 +1085,9 @@ func bulkResponseErrs(switchId, raw string) error {
 			if strings.Contains(r.Message, "null Interface cannot be deleted") {
 				continue // interface already at default — not an error
 			}
+			if (switchId == "(remove)" || switchId == "(delete)") && r.Message == "Invalid Interface" {
+				continue // already removed (e.g. out-of-band) — delete is idempotent
+			}
 			msgs = append(msgs, fmt.Sprintf("%s: %s (%s)", r.Name, r.Message, r.Status))
 		}
 	}
@@ -1077,8 +1141,10 @@ func fetchDeployStatus(ctx context.Context, client *nd.Client, fabricName, switc
 		return nil
 	}
 	result := make(map[string]string, len(summary.Interfaces))
+	// Keyed case-insensitively: ND reports discovered names in switch case
+	// (e.g. "Loopback100") while the resource may use "loopback100".
 	for _, entry := range summary.Interfaces {
-		result[entry.InterfaceName] = entry.ConfigSyncStatus
+		result[strings.ToLower(entry.InterfaceName)] = entry.ConfigSyncStatus
 	}
 	return result
 }
@@ -1131,14 +1197,12 @@ func deleteDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		return
 	}
 
-	// Physical Ethernet ports remain present after removal with a neutral
-	// policy, so wait until that reset is in sync. Logical interfaces are
-	// actually deleted and therefore cannot be observed in the summary.
-	if model.GetInterfaceType() == "ethernet" {
-		resetInterfaces := make(map[string]NDFCInterfacesValue, len(entries))
-		for _, entry := range entries {
-			resetInterfaces[entry.InterfaceName] = NDFCInterfacesValue{SwitchId: entry.SwitchId}
-		}
-		waitForDeploySync(ctx, client, dg, fabricName, resetInterfaces)
+	// Wait for the removal deploy to propagate. waitForDeleteSync tolerates
+	// absent entries (deleted logical interfaces like loopbacks) and treats
+	// in-sync entries (reset ethernet ports) as completed.
+	deleteWaitIfaces := make(map[string]NDFCInterfacesValue, len(entries))
+	for _, entry := range entries {
+		deleteWaitIfaces[entry.InterfaceName] = NDFCInterfacesValue{SwitchId: entry.SwitchId}
 	}
+	waitForDeleteSync(ctx, client, dg, fabricName, deleteWaitIfaces)
 }

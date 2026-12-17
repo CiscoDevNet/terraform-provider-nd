@@ -8,9 +8,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -52,27 +49,18 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "VLAN for this access port (1-4094).",
 							MarkdownDescription: "VLAN for this access port (1-4094).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"admin_state": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Administrative state. Uncheck to disable the interface.",
 							MarkdownDescription: "Administrative state. Uncheck to disable the interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"allowed_vlans": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000.",
 							MarkdownDescription: "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"association_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -103,135 +91,90 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Configure the bandwidth value for this interface. Valid range depends on the selected policy.",
 							MarkdownDescription: "Configure the bandwidth value for this interface. Valid range depends on the selected policy.",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"bandwidth_capacity_percent": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Percentage of bandwidth capacity for this interface (0-100).",
 							MarkdownDescription: "Percentage of bandwidth capacity for this interface (0-100).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"border_router": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Indicates if the interface is a boundary of a PIM-SM domain.",
 							MarkdownDescription: "Indicates if the interface is a boundary of a PIM-SM domain.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"bpdu_filter": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Spanning-tree BPDU filter (enable/disable/default).",
 							MarkdownDescription: "Spanning-tree BPDU filter (enable/disable/default).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"bpdu_guard": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Spanning-tree BPDU guard (enable/disable/default).",
 							MarkdownDescription: "Spanning-tree BPDU guard (enable/disable/default).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"cdp": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable Cisco Discovery Protocol (CDP) on the interface.",
 							MarkdownDescription: "Enable Cisco Discovery Protocol (CDP) on the interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"debounce_linkup_timer": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Debounce timer for link-up transitions (1000..10000).",
 							MarkdownDescription: "Debounce timer for link-up transitions (1000..10000).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"debounce_timer": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Debounce timer (0..20000).",
 							MarkdownDescription: "Debounce timer (0..20000).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"description": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Interface description. Maximum length varies by policy (typically up to 254 characters).",
 							MarkdownDescription: "Interface description. Maximum length varies by policy (typically up to 254 characters).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"duplex_mode": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Port duplex mode. Allowed values depend on the selected policy and OS type (e.g. auto/full/half).",
 							MarkdownDescription: "Port duplex mode. Allowed values depend on the selected policy and OS type (e.g. auto/full/half).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"error_detection_acl": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable error detection for access-list installation failures.",
 							MarkdownDescription: "Enable error detection for access-list installation failures.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
-						},
-						"extra_config": schema.StringAttribute{
-							Optional:            true,
-							Computed:            true,
-							Description:         "Additional raw configuration appended to the interface.",
-							MarkdownDescription: "Additional raw configuration appended to the interface.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"fec": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Forward error correction mode. Allowed values depend on the selected policy (e.g. auto/fcFec/off/rsCons16/rsFec/rsIEEE).",
 							MarkdownDescription: "Forward error correction mode. Allowed values depend on the selected policy (e.g. auto/fcFec/off/rsCons16/rsFec/rsIEEE).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
+						},
+						"freeform_config": schema.StringAttribute{
+							Optional:            true,
+							Computed:            true,
+							Description:         "Additional CLI for the interface (freeform configuration).",
+							MarkdownDescription: "Additional CLI for the interface (freeform configuration).",
 						},
 						"guard_mode": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Spanning-tree guard mode (root/none/loop/delete).",
 							MarkdownDescription: "Spanning-tree guard mode (root/none/loop/delete).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"if_name": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Internal interface name selector used by csr_multisite_ifc_underlay.",
 							MarkdownDescription: "Internal interface name selector used by csr_multisite_ifc_underlay.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"igmp_group_ranges": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -262,54 +205,36 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Sub-interfaces inherit this bandwidth value. Valid range depends on the selected policy.",
 							MarkdownDescription: "Sub-interfaces inherit this bandwidth value. Valid range depends on the selected policy.",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"ip": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "IPv4 address of the interface.",
 							MarkdownDescription: "IPv4 address of the interface.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ip_redirects": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Disable IPv4 and IPv6 redirects on the interface.",
 							MarkdownDescription: "Disable IPv4 and IPv6 redirects on the interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ipv6": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "IPv6 address of the interface.",
 							MarkdownDescription: "IPv6 address of the interface.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ipv6_prefix": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Prefix length associated with the IPv6 address.",
 							MarkdownDescription: "Prefix length associated with the IPv6 address.",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"link_type": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Link type for spanning tree (auto/pointToPoint/shared).",
 							MarkdownDescription: "Link type for spanning tree (auto/pointToPoint/shared).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"mapping_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -340,9 +265,6 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Subnet mask for the IP address (csr_multisite_ifc_underlay).",
 							MarkdownDescription: "Subnet mask for the IP address (csr_multisite_ifc_underlay).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"mode": schema.StringAttribute{
 							Required:            true,
@@ -354,9 +276,6 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Enable switchport monitoring for SPAN or ERSPAN.",
 							MarkdownDescription: "Enable switchport monitoring for SPAN or ERSPAN.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"mst_path_cost_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -413,54 +332,36 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "MTU of the interface. Accepted values vary by policy and OS type (e.g. `default`/`jumbo` for NX-OS L2, numeric for L3). ND validates the value against the active template.",
 							MarkdownDescription: "MTU of the interface. Accepted values vary by policy and OS type (e.g. `default`/`jumbo` for NX-OS L2, numeric for L3). ND validates the value against the active template.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"native_vlan": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Native VLAN for the interface (1..4094).",
 							MarkdownDescription: "Native VLAN for the interface (1..4094).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"negotiate_auto": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable link auto-negotiation.",
 							MarkdownDescription: "Enable link auto-negotiation.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"netflow": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable NetFlow collection (requires fabric NetFlow enabled).",
 							MarkdownDescription: "Enable NetFlow collection (requires fabric NetFlow enabled).",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"netflow_monitor": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Layer 2 monitor name for NetFlow.",
 							MarkdownDescription: "Layer 2 monitor name for NetFlow.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"netflow_sampler": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "NetFlow sampler name (N7K only).",
 							MarkdownDescription: "NetFlow sampler name (N7K only).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"network_os_type": schema.StringAttribute{
 							Required:            true,
@@ -472,45 +373,30 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Configure the interface as a VPC orphan port.",
 							MarkdownDescription: "Configure the interface as a VPC orphan port.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"path_cost": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Spanning-tree port path cost (1..200000000).",
 							MarkdownDescription: "Spanning-tree port path cost (1..200000000).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"pfc": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable priority flow control.",
 							MarkdownDescription: "Enable priority flow control.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"pim_dr_priority": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Priority for PIM DR election (1..4294967295).",
 							MarkdownDescription: "Priority for PIM DR election (1..4294967295).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"pim_sparse": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable PIM sparse mode on the interface.",
 							MarkdownDescription: "Enable PIM sparse mode on the interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"policy_type": schema.StringAttribute{
 							Required:            true,
@@ -522,225 +408,150 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Port-channel identifier the member belongs to.",
 							MarkdownDescription: "Port-channel identifier the member belongs to.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"port_channel_mode": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Port-channel mode. Allowed values depend on the selected policy (e.g. on/active/passive).",
 							MarkdownDescription: "Port-channel mode. Allowed values depend on the selected policy (e.g. on/active/passive).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"port_type_edge_trunk": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enables spanning-tree edge port (PortFast) behaviour.",
 							MarkdownDescription: "Enables spanning-tree edge port (PortFast) behaviour.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"prefix": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Netmask length for the IP address. Wire format varies by policy (numeric or string).",
 							MarkdownDescription: "Netmask length for the IP address. Wire format varies by policy (numeric or string).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ptp": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable precision time protocol (PTP) on the interface.",
 							MarkdownDescription: "Enable precision time protocol (PTP) on the interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ptp_profile": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "PTP profile (ieee1588v2/smpte20592/aes672015).",
 							MarkdownDescription: "PTP profile (ieee1588v2/smpte20592/aes672015).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ptp_role": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Set PTP role to primary-only.",
 							MarkdownDescription: "Set PTP role to primary-only.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"ptp_vlan": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "VLAN for PTP traffic (1..4094).",
 							MarkdownDescription: "VLAN for PTP traffic (1..4094).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"pvlan_allowed_vlans": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "PVLAN allowed VLANs (none or ranges).",
 							MarkdownDescription: "PVLAN allowed VLANs (none or ranges).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"pvlan_mode": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "PVLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary).",
 							MarkdownDescription: "PVLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"pvlan_native_vlan": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Native VLAN on a PVLAN promiscuous port (1..4094).",
 							MarkdownDescription: "Native VLAN on a PVLAN promiscuous port (1..4094).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"qos": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable a QoS policy for this interface.",
 							MarkdownDescription: "Enable a QoS policy for this interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"qos_policy": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Custom QoS policy name.",
 							MarkdownDescription: "Custom QoS policy name.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"queuing_policy": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Queuing policy name.",
 							MarkdownDescription: "Queuing policy name.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"routing_tag": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Routing tag associated with the interface IP. Format varies by policy (numeric or string). ND validates the value against the active template.",
 							MarkdownDescription: "Routing tag associated with the interface IP. Format varies by policy (numeric or string). ND validates the value against the active template.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"security_group_proxy": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable host group proxy functionality.",
 							MarkdownDescription: "Enable host group proxy functionality.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"speed": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Speed setting. Allowed values depend on the selected policy and OS type (e.g. auto, 10Mb, 100Mb, 1Gb, 10Gb, 25Gb, 40Gb, 100Gb, 400Gb).",
 							MarkdownDescription: "Speed setting. Allowed values depend on the selected policy and OS type (e.g. auto, 10Mb, 100Mb, 1Gb, 10Gb, 25Gb, 40Gb, 100Gb, 400Gb).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Configure storm control on this interface.",
 							MarkdownDescription: "Configure storm control on this interface.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_action": schema.StringAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Storm-control action (shutdown/trap/default).",
 							MarkdownDescription: "Storm-control action (shutdown/trap/default).",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_broadcast_level": schema.Float64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Broadcast storm-control level (percentage).",
 							MarkdownDescription: "Broadcast storm-control level (percentage).",
-							PlanModifiers: []planmodifier.Float64{
-								float64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_broadcast_level_pps": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Broadcast storm-control level (packets per second).",
 							MarkdownDescription: "Broadcast storm-control level (packets per second).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_multicast_level": schema.Float64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Multicast storm-control level (percentage).",
 							MarkdownDescription: "Multicast storm-control level (percentage).",
-							PlanModifiers: []planmodifier.Float64{
-								float64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_multicast_level_pps": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Multicast storm-control level (packets per second).",
 							MarkdownDescription: "Multicast storm-control level (packets per second).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_unicast_level": schema.Float64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Unicast storm-control level (percentage).",
 							MarkdownDescription: "Unicast storm-control level (percentage).",
-							PlanModifiers: []planmodifier.Float64{
-								float64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"storm_control_unicast_level_pps": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Unicast storm-control level (packets per second).",
 							MarkdownDescription: "Unicast storm-control level (packets per second).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"switch_id": schema.StringAttribute{
 							Optional:            true,
@@ -762,36 +573,24 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise.",
 							MarkdownDescription: "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"unicast_bandwidth_percent": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Local override for percentage of bandwidth set aside for unicast (0-100).",
 							MarkdownDescription: "Local override for percentage of bandwidth set aside for unicast (0-100).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"v6prefix": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "IPv6 netmask length used with the IPv6 address (iosXeNumbered).",
 							MarkdownDescription: "IPv6 netmask length used with the IPv6 address (iosXeNumbered).",
-							PlanModifiers: []planmodifier.Int64{
-								int64planmodifier.UseStateForUnknown(),
-							},
 						},
 						"vlan_mapping": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Enable VLAN mapping.",
 							MarkdownDescription: "Enable VLAN mapping.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"vlan_mapping_entries": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
@@ -833,18 +632,12 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "VRF name for the interface. Uses default VRF if not specified.",
 							MarkdownDescription: "VRF name for the interface. Uses default VRF if not specified.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
 						},
 						"wan_link": schema.BoolAttribute{
 							Optional:            true,
 							Computed:            true,
 							Description:         "Indicates if the interface is connected to an external network.",
 							MarkdownDescription: "Indicates if the interface is connected to an external network.",
-							PlanModifiers: []planmodifier.Bool{
-								boolplanmodifier.UseStateForUnknown(),
-							},
 						},
 					},
 					CustomType: InterfacesType{
@@ -866,6 +659,8 @@ func InterfaceEthernetResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 		},
+		Description:         "Manages ethernet interfaces on ND-managed switches within a fabric. Supports NX-OS switches across all ND ethernet policy types including `trunk`, `access`, `routedHost`, `classicHost`, `dot1qTunnel`, and others.\n\nEach `nd_interface_ethernet` resource manages a set of ethernet interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with `deploy = true`.",
+		MarkdownDescription: "Manages ethernet interfaces on ND-managed switches within a fabric. Supports NX-OS switches across all ND ethernet policy types including `trunk`, `access`, `routedHost`, `classicHost`, `dot1qTunnel`, and others.\n\nEach `nd_interface_ethernet` resource manages a set of ethernet interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with `deploy = true`.",
 	}
 }
 
@@ -1172,24 +967,6 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return nil, diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
-	}
-
 	fecAttribute, ok := attributes["fec"]
 
 	if !ok {
@@ -1206,6 +983,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fec expected to be basetypes.StringValue, was: %T`, fecAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return nil, diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	guardModeAttribute, ok := attributes["guard_mode"]
@@ -2344,8 +2139,8 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
 		ErrorDetectionAcl:             errorDetectionAclVal,
-		ExtraConfig:                   extraConfigVal,
 		Fec:                           fecVal,
+		FreeformConfig:                freeformConfigVal,
 		GuardMode:                     guardModeVal,
 		IfName:                        ifNameVal,
 		IgmpGroupRanges:               igmpGroupRangesVal,
@@ -2745,24 +2540,6 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
-	}
-
 	fecAttribute, ok := attributes["fec"]
 
 	if !ok {
@@ -2779,6 +2556,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fec expected to be basetypes.StringValue, was: %T`, fecAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	guardModeAttribute, ok := attributes["guard_mode"]
@@ -3917,8 +3712,8 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
 		ErrorDetectionAcl:             errorDetectionAclVal,
-		ExtraConfig:                   extraConfigVal,
 		Fec:                           fecVal,
+		FreeformConfig:                freeformConfigVal,
 		GuardMode:                     guardModeVal,
 		IfName:                        ifNameVal,
 		IgmpGroupRanges:               igmpGroupRangesVal,
@@ -4068,8 +3863,8 @@ type InterfacesValue struct {
 	Description                   basetypes.StringValue  `tfsdk:"description"`
 	DuplexMode                    basetypes.StringValue  `tfsdk:"duplex_mode"`
 	ErrorDetectionAcl             basetypes.BoolValue    `tfsdk:"error_detection_acl"`
-	ExtraConfig                   basetypes.StringValue  `tfsdk:"extra_config"`
 	Fec                           basetypes.StringValue  `tfsdk:"fec"`
+	FreeformConfig                basetypes.StringValue  `tfsdk:"freeform_config"`
 	GuardMode                     basetypes.StringValue  `tfsdk:"guard_mode"`
 	IfName                        basetypes.StringValue  `tfsdk:"if_name"`
 	IgmpGroupRanges               basetypes.ListValue    `tfsdk:"igmp_group_ranges"`
@@ -4158,8 +3953,8 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["duplex_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["error_detection_acl"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["extra_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["fec"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["freeform_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["guard_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["if_name"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["igmp_group_ranges"] = basetypes.ListType{
@@ -4361,14 +4156,6 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["error_detection_acl"] = val
 
-		val, err = v.ExtraConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["extra_config"] = val
-
 		val, err = v.Fec.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -4376,6 +4163,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["fec"] = val
+
+		val, err = v.FreeformConfig.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["freeform_config"] = val
 
 		val, err = v.GuardMode.ToTerraformValue(ctx)
 
@@ -5107,8 +4902,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"description":                basetypes.StringType{},
 			"duplex_mode":                basetypes.StringType{},
 			"error_detection_acl":        basetypes.BoolType{},
-			"extra_config":               basetypes.StringType{},
 			"fec":                        basetypes.StringType{},
+			"freeform_config":            basetypes.StringType{},
 			"guard_mode":                 basetypes.StringType{},
 			"if_name":                    basetypes.StringType{},
 			"igmp_group_ranges": basetypes.ListType{
@@ -5204,8 +4999,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"description":                basetypes.StringType{},
 		"duplex_mode":                basetypes.StringType{},
 		"error_detection_acl":        basetypes.BoolType{},
-		"extra_config":               basetypes.StringType{},
 		"fec":                        basetypes.StringType{},
+		"freeform_config":            basetypes.StringType{},
 		"guard_mode":                 basetypes.StringType{},
 		"if_name":                    basetypes.StringType{},
 		"igmp_group_ranges": basetypes.ListType{
@@ -5308,8 +5103,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"description":                       v.Description,
 			"duplex_mode":                       v.DuplexMode,
 			"error_detection_acl":               v.ErrorDetectionAcl,
-			"extra_config":                      v.ExtraConfig,
 			"fec":                               v.Fec,
+			"freeform_config":                   v.FreeformConfig,
 			"guard_mode":                        v.GuardMode,
 			"if_name":                           v.IfName,
 			"igmp_group_ranges":                 igmpGroupRanges,
@@ -5452,11 +5247,11 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.ExtraConfig.Equal(other.ExtraConfig) {
+	if !v.Fec.Equal(other.Fec) {
 		return false
 	}
 
-	if !v.Fec.Equal(other.Fec) {
+	if !v.FreeformConfig.Equal(other.FreeformConfig) {
 		return false
 	}
 
@@ -5738,8 +5533,8 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"description":                basetypes.StringType{},
 		"duplex_mode":                basetypes.StringType{},
 		"error_detection_acl":        basetypes.BoolType{},
-		"extra_config":               basetypes.StringType{},
 		"fec":                        basetypes.StringType{},
+		"freeform_config":            basetypes.StringType{},
 		"guard_mode":                 basetypes.StringType{},
 		"if_name":                    basetypes.StringType{},
 		"igmp_group_ranges": basetypes.ListType{

@@ -142,8 +142,8 @@ func InterfaceEthernetInterfacesValueHelperStateCheck(RscName string, c resource
 	if c.ConfigData.NetworkOS.Policy.Mtu != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("mtu").String(), c.ConfigData.NetworkOS.Policy.Mtu))
 	}
-	if c.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("extra_config").String(), c.ConfigData.NetworkOS.Policy.ExtraConfig))
+	if c.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("freeform_config").String(), c.ConfigData.NetworkOS.Policy.FreeformConfig))
 	}
 	if c.ConfigData.NetworkOS.Policy.AccessVlan != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("access_vlan").String(), strconv.Itoa(int(*c.ConfigData.NetworkOS.Policy.AccessVlan))))

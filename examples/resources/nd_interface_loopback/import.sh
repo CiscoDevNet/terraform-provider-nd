@@ -1,0 +1,6 @@
+
+# Format of ID used for import:
+# fabric_name/switch_id/interface_name
+# fabric_name/switch_id/comma_separated_interface_names
+terraform import nd_interface_loopback.test_resource_interface_loopback_1 Trial_VXLAN/FDO22412H7U/loopback100
+terraform import nd_interface_loopback.test_resource_interface_loopback_1 Trial_VXLAN/FDO22412H7U/loopback100,loopback101

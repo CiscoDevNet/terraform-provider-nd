@@ -60,6 +60,13 @@ func (t *TemplateInfo) ParamType(modelName string) string {
 	return ""
 }
 
+// ParamByName returns the TemplateParam for the given camelCase model
+// name, or (nil, false) if not found.
+func (t *TemplateInfo) ParamByName(modelName string) (*TemplateParam, bool) {
+	p, ok := t.paramByName[modelName]
+	return p, ok
+}
+
 // AllowedTFNames returns the set of snake_case Terraform attribute names
 // derived from this template's parameter list. The set is stable and
 // safe for concurrent reads.
@@ -184,6 +191,22 @@ func (db *TemplateDB) AllowedTFNamesForPolicy(ctx context.Context, policyType st
 
 // --- internal ---------------------------------------------------------------
 
+// parseTemplateParams accepts both the object form returned by ND 4.x
+// (`{"name":...,"parameters":[...]}`) and a bare array.
+func parseTemplateParams(raw []byte) ([]TemplateParam, error) {
+	var wrapped struct {
+		Parameters []TemplateParam `json:"parameters"`
+	}
+	if err := json.Unmarshal(raw, &wrapped); err == nil {
+		return wrapped.Parameters, nil
+	}
+	var params []TemplateParam
+	if err := json.Unmarshal(raw, &params); err != nil {
+		return nil, err
+	}
+	return params, nil
+}
+
 // templateParamsURL is the manage API path for template parameters.
 const templateParamsURL = "/manage/configTemplates/%s/parameters"
 
@@ -198,8 +221,8 @@ func (db *TemplateDB) fetchTemplate(ctx context.Context, templateName string) (*
 		return nil, fmt.Errorf("TemplateDB: GET %s: %w", url, err)
 	}
 
-	var params []TemplateParam
-	if err := json.Unmarshal(raw, &params); err != nil {
+	params, err := parseTemplateParams(raw)
+	if err != nil {
 		return nil, fmt.Errorf("TemplateDB: unmarshal %s: %w", templateName, err)
 	}
 

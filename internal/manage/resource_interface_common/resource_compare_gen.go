@@ -245,6 +245,34 @@ func (v NDFCVlanMappingEntriesValue) DeepEqual(c NDFCVlanMappingEntriesValue) in
 	return ValuesDeeplyEqual
 }
 
+func (v NDFCSecondaryIpListValue) DeepEqual(c NDFCSecondaryIpListValue) int {
+	cf := false
+	if v.Ip != c.Ip {
+		log.Printf("v.Ip=%v, c.Ip=%v", v.Ip, c.Ip)
+		return RequiresUpdate
+	}
+
+	if v.Prefix != nil && c.Prefix != nil {
+		if *v.Prefix != *c.Prefix {
+			log.Printf("v.Prefix=%v, c.Prefix=%v", *v.Prefix, *c.Prefix)
+			return RequiresUpdate
+		}
+	} else {
+		if v.Prefix != nil {
+			log.Printf("v.Prefix=%v", *v.Prefix)
+			return RequiresUpdate
+		} else if c.Prefix != nil {
+			log.Printf("c.Prefix=%v", *c.Prefix)
+			return RequiresUpdate
+		}
+	}
+
+	if cf {
+		return ControlFlagUpdate
+	}
+	return ValuesDeeplyEqual
+}
+
 func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	cf := false
 	if v.SwitchId != c.SwitchId {
@@ -312,13 +340,13 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	} else {
 		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Mtu=%v, c.ConfigData.NetworkOS.Policy.Mtu=%v", v.ConfigData.NetworkOS.Policy.Mtu, c.ConfigData.NetworkOS.Policy.Mtu)
 	}
-	if v.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		if v.ConfigData.NetworkOS.Policy.ExtraConfig != c.ConfigData.NetworkOS.Policy.ExtraConfig {
-			log.Printf("v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if v.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		if v.ConfigData.NetworkOS.Policy.FreeformConfig != c.ConfigData.NetworkOS.Policy.FreeformConfig {
+			log.Printf("v.ConfigData.NetworkOS.Policy.FreeformConfig=%v, c.ConfigData.NetworkOS.Policy.FreeformConfig=%v", v.ConfigData.NetworkOS.Policy.FreeformConfig, c.ConfigData.NetworkOS.Policy.FreeformConfig)
 			return RequiresUpdate
 		}
 	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.FreeformConfig=%v, c.ConfigData.NetworkOS.Policy.FreeformConfig=%v", v.ConfigData.NetworkOS.Policy.FreeformConfig, c.ConfigData.NetworkOS.Policy.FreeformConfig)
 	}
 
 	if v.ConfigData.NetworkOS.Policy.AccessVlan != nil && c.ConfigData.NetworkOS.Policy.AccessVlan != nil {
@@ -1054,6 +1082,64 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 		}
 	}
 
+	if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil && c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		if *v.ConfigData.NetworkOS.Policy.RouteMapTag != *c.ConfigData.NetworkOS.Policy.RouteMapTag {
+			log.Printf("v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag, *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.EnablePim != nil && c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		if *v.ConfigData.NetworkOS.Policy.EnablePim != *c.ConfigData.NetworkOS.Policy.EnablePim {
+			log.Printf("v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim, *c.ConfigData.NetworkOS.Policy.EnablePim)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.EnablePim != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim)
+		} else if c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.EnablePim=%v", *c.ConfigData.NetworkOS.Policy.EnablePim)
+		}
+	}
+	if v.ConfigData.NetworkOS.Policy.SecondaryIp != c.ConfigData.NetworkOS.Policy.SecondaryIp {
+		log.Printf("v.ConfigData.NetworkOS.Policy.SecondaryIp=%v, c.ConfigData.NetworkOS.Policy.SecondaryIp=%v", v.ConfigData.NetworkOS.Policy.SecondaryIp, c.ConfigData.NetworkOS.Policy.SecondaryIp)
+		return RequiresUpdate
+	}
+
+	if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil && c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		if *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback {
+			log.Printf("v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback, *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		} else if c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil && c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		if *v.ConfigData.NetworkOS.Policy.IsServiceReflect != *c.ConfigData.NetworkOS.Policy.IsServiceReflect {
+			log.Printf("v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect, *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		} else if c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		}
+	}
+
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {
 		log.Printf("len(v.ConfigData.NetworkOS.Policy.AssociationList)=%d, len(c.ConfigData.NetworkOS.Policy.AssociationList)=%d", len(v.ConfigData.NetworkOS.Policy.AssociationList), len(c.ConfigData.NetworkOS.Policy.AssociationList))
 		return RequiresUpdate
@@ -1115,6 +1201,17 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	}
 	for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
 		retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].DeepEqual(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i])
+		if retVal != ValuesDeeplyEqual {
+			return retVal
+		}
+	}
+
+	if len(v.ConfigData.NetworkOS.Policy.SecondaryIpList) != len(c.ConfigData.NetworkOS.Policy.SecondaryIpList) {
+		log.Printf("len(v.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d, len(c.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d", len(v.ConfigData.NetworkOS.Policy.SecondaryIpList), len(c.ConfigData.NetworkOS.Policy.SecondaryIpList))
+		return RequiresUpdate
+	}
+	for i := range v.ConfigData.NetworkOS.Policy.SecondaryIpList {
+		retVal := v.ConfigData.NetworkOS.Policy.SecondaryIpList[i].DeepEqual(c.ConfigData.NetworkOS.Policy.SecondaryIpList[i])
 		if retVal != ValuesDeeplyEqual {
 			return retVal
 		}
@@ -1370,6 +1467,37 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 	return action
 }
 
+func (v *NDFCSecondaryIpListValue) CreatePlan(c NDFCSecondaryIpListValue, cf *bool) int {
+	action := ActionNone
+
+	if v.Ip != c.Ip {
+		log.Printf("Ip-Update: v.Ip=%v, c.Ip=%v", v.Ip, c.Ip)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.Prefix != nil && c.Prefix != nil {
+		if *v.Prefix != *c.Prefix {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update:: v.Prefix=%v, c.Prefix=%v", *v.Prefix, *c.Prefix)
+		}
+	} else if v.Prefix != nil {
+		log.Printf("Update: v.Prefix=%v, c.Prefix=nil", *v.Prefix)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.Prefix != nil {
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
+	}
+
+	return action
+}
+
 func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 	action := ActionNone
 
@@ -1462,8 +1590,8 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	}
 
-	if v.ConfigData.NetworkOS.Policy.ExtraConfig != c.ConfigData.NetworkOS.Policy.ExtraConfig {
-		log.Printf("Update: v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if v.ConfigData.NetworkOS.Policy.FreeformConfig != c.ConfigData.NetworkOS.Policy.FreeformConfig {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.FreeformConfig=%v, c.ConfigData.NetworkOS.Policy.FreeformConfig=%v", v.ConfigData.NetworkOS.Policy.FreeformConfig, c.ConfigData.NetworkOS.Policy.FreeformConfig)
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
@@ -2319,6 +2447,85 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		*v.ConfigData.NetworkOS.Policy.WanLink = *c.ConfigData.NetworkOS.Policy.WanLink
 	}
 
+	if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil && c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		if *v.ConfigData.NetworkOS.Policy.RouteMapTag != *c.ConfigData.NetworkOS.Policy.RouteMapTag {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag, *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=nil", *v.ConfigData.NetworkOS.Policy.RouteMapTag)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		v.ConfigData.NetworkOS.Policy.RouteMapTag = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.RouteMapTag=nil, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+		*v.ConfigData.NetworkOS.Policy.RouteMapTag = *c.ConfigData.NetworkOS.Policy.RouteMapTag
+	}
+
+	if v.ConfigData.NetworkOS.Policy.EnablePim != nil && c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		if *v.ConfigData.NetworkOS.Policy.EnablePim != *c.ConfigData.NetworkOS.Policy.EnablePim {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim, *c.ConfigData.NetworkOS.Policy.EnablePim)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.nil", *v.ConfigData.NetworkOS.Policy.EnablePim)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *c.ConfigData.NetworkOS.Policy.EnablePim)
+		v.ConfigData.NetworkOS.Policy.EnablePim = new(bool)
+		*v.ConfigData.NetworkOS.Policy.EnablePim = *c.ConfigData.NetworkOS.Policy.EnablePim
+	}
+
+	if v.ConfigData.NetworkOS.Policy.SecondaryIp != c.ConfigData.NetworkOS.Policy.SecondaryIp {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.SecondaryIp=%v, c.ConfigData.NetworkOS.Policy.SecondaryIp=%v", v.ConfigData.NetworkOS.Policy.SecondaryIp, c.ConfigData.NetworkOS.Policy.SecondaryIp)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil && c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		if *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback, *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.nil", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		v.ConfigData.NetworkOS.Policy.AdvertiseLoopback = new(bool)
+		*v.ConfigData.NetworkOS.Policy.AdvertiseLoopback = *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback
+	}
+
+	if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil && c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		if *v.ConfigData.NetworkOS.Policy.IsServiceReflect != *c.ConfigData.NetworkOS.Policy.IsServiceReflect {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect, *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.nil", *v.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		v.ConfigData.NetworkOS.Policy.IsServiceReflect = new(bool)
+		*v.ConfigData.NetworkOS.Policy.IsServiceReflect = *c.ConfigData.NetworkOS.Policy.IsServiceReflect
+	}
+
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {
 		log.Printf("AssociationList-Update: len(v.ConfigData.NetworkOS.Policy.AssociationList)=%d, len(c.ConfigData.NetworkOS.Policy.AssociationList)=%d", len(v.ConfigData.NetworkOS.Policy.AssociationList), len(c.ConfigData.NetworkOS.Policy.AssociationList))
 		if action == ActionNone || action == RequiresUpdate {
@@ -2407,6 +2614,22 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 	} else {
 		for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
 			retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].CreatePlan(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
+			}
+		}
+	}
+
+	if len(v.ConfigData.NetworkOS.Policy.SecondaryIpList) != len(c.ConfigData.NetworkOS.Policy.SecondaryIpList) {
+		log.Printf("SecondaryIpList-Update: len(v.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d, len(c.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d", len(v.ConfigData.NetworkOS.Policy.SecondaryIpList), len(c.ConfigData.NetworkOS.Policy.SecondaryIpList))
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.SecondaryIpList {
+			retVal := v.ConfigData.NetworkOS.Policy.SecondaryIpList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.SecondaryIpList[i], cf)
 			if retVal != ActionNone {
 				if action == ActionNone || action == RequiresUpdate {
 					action = retVal

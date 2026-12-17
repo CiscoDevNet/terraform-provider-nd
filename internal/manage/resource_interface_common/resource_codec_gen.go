@@ -42,7 +42,7 @@ type NDFCNetworkOSPolicyValue struct {
 	AdminState                    *bool                        `json:"adminState,omitempty"`
 	Description                   string                       `json:"description,omitempty"`
 	Mtu                           string                       `json:"mtu,omitempty"`
-	ExtraConfig                   string                       `json:"extraConfig,omitempty"`
+	FreeformConfig                string                       `json:"extraConfig,omitempty"`
 	AccessVlan                    *int64                       `json:"accessVlan,omitempty"`
 	AllowedVlans                  string                       `json:"allowedVlans,omitempty"`
 	Bandwidth                     *int64                       `json:"bandwidth,omitempty"`
@@ -106,12 +106,18 @@ type NDFCNetworkOSPolicyValue struct {
 	VlanMapping                   *bool                        `json:"vlanMapping,omitempty"`
 	VrfInterface                  string                       `json:"vrfInterface,omitempty"`
 	WanLink                       *bool                        `json:"wanLink,omitempty"`
+	RouteMapTag                   *int64                       `json:"routeMapTag,omitempty"`
+	EnablePim                     *bool                        `json:"enablePim,omitempty"`
+	SecondaryIp                   string                       `json:"secondaryIp,omitempty"`
+	AdvertiseLoopback             *bool                        `json:"advertiseLoopback,omitempty"`
+	IsServiceReflect              *bool                        `json:"isServiceReflect,omitempty"`
 	AssociationList               NDFCAssociationListValues    `json:"associationList,omitempty"`
 	MappingList                   NDFCMappingListValues        `json:"mappingList,omitempty"`
 	IgmpGroupRanges               NDFCIgmpGroupRangesValues    `json:"igmpGroupRanges,omitempty"`
 	MstPathCostList               NDFCMstPathCostListValues    `json:"mstPathCostList,omitempty"`
 	MstPortPrioList               NDFCMstPortPrioListValues    `json:"mstPortPrioList,omitempty"`
 	VlanMappingEntries            NDFCVlanMappingEntriesValues `json:"vlanMappingEntries,omitempty"`
+	SecondaryIpList               NDFCSecondaryIpListValues    `json:"secondaryIpList,omitempty"`
 }
 
 type NDFCAssociationListValues []NDFCAssociationListValue
@@ -156,4 +162,11 @@ type NDFCVlanMappingEntriesValue struct {
 	Dot1qTunnel         *bool    `json:"dot1qTunnel,omitempty"`
 	CustomerInnerVlanId *int64   `json:"customerInnerVlanId,omitempty"`
 	ProviderVlanId      *int64   `json:"providerVlanId,omitempty"`
+}
+
+type NDFCSecondaryIpListValues []NDFCSecondaryIpListValue
+
+type NDFCSecondaryIpListValue struct {
+	Ip     string `json:"ip,omitempty"`
+	Prefix *int64 `json:"prefix,omitempty"`
 }

@@ -11,7 +11,7 @@ resource "nd_interface_ethernet" "test_resource_interface_ethernet_1" {
       admin_state                       = true
       description                       = "access port for lab host"
       mtu                               = "default"
-      extra_config                      = "logging event port link-status"
+      freeform_config                   = "logging event port link-status"
       access_vlan                       = 100
       allowed_vlans                     = "none"
       bandwidth                         = 1000

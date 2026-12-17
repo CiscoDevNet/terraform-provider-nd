@@ -22,6 +22,10 @@ resource:
   parent_model: interface_common
   category: manage
   doc_category: Interface Management
+  description: |-
+    Manages ethernet interfaces on ND-managed switches within a fabric. Supports NX-OS switches across all ND ethernet policy types including `trunk`, `access`, `routedHost`, `classicHost`, `dot1qTunnel`, and others.
+
+    Each `nd_interface_ethernet` resource manages a set of ethernet interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with `deploy = true`.
   attributes:
   - model_name: id
     tf_name: id
@@ -138,7 +142,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -162,7 +166,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -175,7 +179,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -193,19 +197,19 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
       - policy
       example: default
     - model_name: extraConfig
-      tf_name: extra_config
-      description: Additional raw configuration appended to the interface.
+      tf_name: freeform_config
+      description: Additional CLI for the interface (freeform configuration).
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -217,7 +221,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -230,7 +234,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -243,7 +247,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -255,7 +259,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -268,7 +272,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -280,7 +284,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -292,7 +296,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -305,7 +309,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -317,7 +321,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -329,7 +333,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -342,7 +346,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -355,7 +359,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -368,7 +372,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -380,7 +384,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -392,7 +396,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -405,7 +409,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -417,7 +421,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -430,7 +434,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -442,7 +446,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -454,7 +458,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -466,7 +470,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -478,7 +482,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -491,7 +495,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -503,7 +507,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -516,7 +520,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -529,7 +533,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -541,7 +545,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -553,7 +557,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -566,7 +570,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -578,7 +582,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -591,7 +595,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -603,7 +607,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -616,7 +620,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -628,7 +632,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -641,7 +645,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -654,7 +658,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -668,7 +672,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -681,7 +685,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -693,7 +697,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -706,7 +710,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -718,7 +722,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -730,7 +734,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -742,7 +746,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -754,7 +758,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -767,7 +771,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -779,7 +783,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -791,7 +795,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -810,7 +814,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -823,7 +827,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -836,7 +840,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -849,7 +853,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -861,7 +865,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -873,7 +877,7 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -885,7 +889,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -897,7 +901,7 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -909,7 +913,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -921,7 +925,7 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -933,7 +937,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -946,7 +950,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -958,7 +962,7 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -971,7 +975,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -983,7 +987,7 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -996,7 +1000,7 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1011,7 +1015,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1036,7 +1040,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1061,7 +1065,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1086,7 +1090,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1111,7 +1115,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
@@ -1136,7 +1140,7 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
+
       ndfc_nested:
       - configData
       - networkOS
