@@ -15,11 +15,13 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 )
 
 // unmarshalVPCInterfaceResponse normalizes scalar fields whose JSON types vary
 // across ND responses, then decodes the payload into the interface model.
-func unmarshalVPCInterfaceResponse(data []byte, target *NDFCInterfacesValue) error {
+func unmarshalVPCInterfaceResponse(data []byte, target *resource_interface_common.NDFCInterfacesValue) error {
 	normalized, err := normalizeVPCResponseFields(data, reflect.TypeOf(*target))
 	if err != nil {
 		return fmt.Errorf("normalize VPC interface response: %w", err)
@@ -60,7 +62,7 @@ func normalizeVPCResponseFields(raw json.RawMessage, targetType reflect.Type) (j
 		case bool:
 			return json.Marshal(strconv.FormatBool(value))
 		default:
-			return raw, nil
+			return nil, fmt.Errorf("expected a string, number, or boolean, got %s", trimmed)
 		}
 	case reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Float32, reflect.Float64:
 		if trimmed[0] != '"' {
@@ -114,6 +116,12 @@ func normalizeVPCResponseFields(raw json.RawMessage, targetType reflect.Type) (j
 			}
 			if name == "" {
 				name = field.Name
+			}
+			if targetType == reflect.TypeOf(resource_interface_common.NDFCNetworkOSPolicyValue{}) {
+				if _, ok := reflect.TypeOf(InterfacesValue{}).FieldByName(field.Name); !ok {
+					delete(fields, name)
+					continue
+				}
 			}
 			fieldRaw, ok := fields[name]
 			if !ok {

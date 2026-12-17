@@ -12,13 +12,14 @@ package provider
 
 import (
 	"strconv"
-	"terraform-provider-nd/internal/manage/resource_interface_vpc"
+
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func InterfaceVpcModelHelperStateCheck(RscName string, c resource_interface_vpc.NDFCInterfaceVpcModel, attrPath path.Path) []resource.TestCheckFunc {
+func InterfaceVpcModelHelperStateCheck(RscName string, c resource_interface_common.NDFCInterfaceCommonModel, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
 	if c.Id != "" {
@@ -42,7 +43,7 @@ func InterfaceVpcModelHelperStateCheck(RscName string, c resource_interface_vpc.
 	return ret
 }
 
-func AssociationListValueHelperStateCheck(RscName string, c resource_interface_vpc.NDFCAssociationListValue, attrPath path.Path) []resource.TestCheckFunc {
+func AssociationListValueHelperStateCheck(RscName string, c resource_interface_common.NDFCAssociationListValue, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
 	if c.PVlan != nil {
@@ -54,7 +55,7 @@ func AssociationListValueHelperStateCheck(RscName string, c resource_interface_v
 	return ret
 }
 
-func MappingListValueHelperStateCheck(RscName string, c resource_interface_vpc.NDFCMappingListValue, attrPath path.Path) []resource.TestCheckFunc {
+func MappingListValueHelperStateCheck(RscName string, c resource_interface_common.NDFCMappingListValue, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
 	if c.PVlan != nil {
@@ -66,7 +67,7 @@ func MappingListValueHelperStateCheck(RscName string, c resource_interface_vpc.N
 	return ret
 }
 
-func VlanMappingEntriesValueHelperStateCheck(RscName string, c resource_interface_vpc.NDFCVlanMappingEntriesValue, attrPath path.Path) []resource.TestCheckFunc {
+func VlanMappingEntriesValueHelperStateCheck(RscName string, c resource_interface_common.NDFCVlanMappingEntriesValue, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
 	if c.CustomerInnerVlanId != nil {
@@ -81,7 +82,7 @@ func VlanMappingEntriesValueHelperStateCheck(RscName string, c resource_interfac
 	return ret
 }
 
-func InterfacesValueHelperStateCheck(RscName string, c resource_interface_vpc.NDFCInterfacesValue, attrPath path.Path) []resource.TestCheckFunc {
+func InterfacesValueHelperStateCheck(RscName string, c resource_interface_common.NDFCInterfacesValue, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
 	if c.SwitchId != "" {

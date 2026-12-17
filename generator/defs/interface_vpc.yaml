@@ -2,6 +2,8 @@ resource:
   name: interface_vpc
   generate_tf_resource: true
   skip_equality: false
+  parent_package: resource_interface_common
+  parent_model: interface_common
   category: manage
   doc_category: Interface Management
   description: >-

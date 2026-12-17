@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"terraform-provider-nd/internal/manage"
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 	"terraform-provider-nd/internal/registry"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -85,7 +86,7 @@ func (r *interfaceVpcResource) configured(diagnostics *diag.Diagnostics) bool {
 // vpcResourceID creates a stable import/state identifier from the fabric,
 // resource-level switch, and sorted interface targets. Per-interface switch
 // IDs are included when they differ from the resource-level switch.
-func vpcResourceID(data *NDFCInterfaceVpcModel) string {
+func vpcResourceID(data *resource_interface_common.NDFCInterfaceCommonModel) string {
 	names := make([]string, 0, len(data.Interfaces))
 	for name, entry := range data.Interfaces {
 		if entry.SwitchId != "" && entry.SwitchId != data.SwitchId {
@@ -112,13 +113,9 @@ func (r *interfaceVpcResource) Create(ctx context.Context, req resource.CreateRe
 		resp.Diagnostics.AddError("Invalid VPC Fabric or Switch", err.Error())
 		return
 	}
-	RscCreateInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, data)
+	model.Id = types.StringValue(data.Id)
+	resource_interface_common.RscCreateInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &model)
 	if resp.Diagnostics.HasError() {
-		return
-	}
-	conversionDiagnostics := model.SetModelData(data)
-	resp.Diagnostics.Append(conversionDiagnostics...)
-	if conversionDiagnostics.HasError() {
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &model)...)
@@ -132,8 +129,7 @@ func (r *interfaceVpcResource) Read(ctx context.Context, req resource.ReadReques
 	if resp.Diagnostics.HasError() || !r.configured(&resp.Diagnostics) {
 		return
 	}
-	data := model.GetModelData()
-	found := RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, data)
+	found := resource_interface_common.RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &model)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -141,7 +137,6 @@ func (r *interfaceVpcResource) Read(ctx context.Context, req resource.ReadReques
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	resp.Diagnostics.Append(model.SetModelData(data)...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, &model)...)
 	}
@@ -163,11 +158,11 @@ func (r *interfaceVpcResource) Update(ctx context.Context, req resource.UpdateRe
 		resp.Diagnostics.AddError("Invalid VPC Fabric or Switch", err.Error())
 		return
 	}
-	RscUpdateInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, state.GetModelData(), planData)
+	plan.Id = types.StringValue(planData.Id)
+	resource_interface_common.RscUpdateInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &state, &plan)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(plan.SetModelData(planData)...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 	}
@@ -180,7 +175,7 @@ func (r *interfaceVpcResource) Delete(ctx context.Context, req resource.DeleteRe
 	if resp.Diagnostics.HasError() || !r.configured(&resp.Diagnostics) {
 		return
 	}
-	RscDeleteInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, state.GetModelData())
+	resource_interface_common.RscDeleteInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &state)
 }
 
 // ImportState accepts fabric_name/switch_id/interface1,interface2,..., reads
@@ -211,14 +206,12 @@ func (r *interfaceVpcResource) ImportState(ctx context.Context, req resource.Imp
 		return
 	}
 	model := InterfaceVpcModel{Id: types.StringValue(req.ID), FabricName: types.StringValue(parts[0]), SwitchId: types.StringValue(parts[1]), Deploy: types.BoolValue(false), Interfaces: interfaceMap}
-	data := model.GetModelData()
-	if !RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, data) {
+	if !resource_interface_common.RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &model) {
 		if !resp.Diagnostics.HasError() {
 			resp.Diagnostics.AddError("Import Failed", fmt.Sprintf("No interfaces found for %q.", req.ID))
 		}
 		return
 	}
-	resp.Diagnostics.Append(model.SetModelData(data)...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(resp.State.Set(ctx, &model)...)
 	}

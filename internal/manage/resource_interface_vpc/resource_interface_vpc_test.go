@@ -7,6 +7,8 @@ import (
 	"os"
 	"testing"
 
+	"terraform-provider-nd/internal/manage/resource_interface_common"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -39,7 +41,7 @@ func TestResourceInterfaceVpc(t *testing.T) {
 				t.Errorf("File read failure %v", err)
 				return
 			}
-			modelData := NDFCInterfaceVpcModel{}
+			modelData := resource_interface_common.NDFCInterfaceCommonModel{}
 			v := InterfaceVpcModel{}
 
 			err = json.Unmarshal(dataFromFile, &modelData)

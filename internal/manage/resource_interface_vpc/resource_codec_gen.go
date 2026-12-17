@@ -1,11 +1,3 @@
-// Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
-//
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-//
-// SPDX-License-Identifier: MPL-2.0
-
 // Code generated;  DO NOT EDIT.
 
 package resource_interface_vpc
@@ -13,130 +5,14 @@ package resource_interface_vpc
 import (
 	"context"
 	"log"
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type NDFCInterfaceVpcModel struct {
-	Id         string                         `json:"-"`
-	FabricName string                         `json:"-"`
-	SwitchId   string                         `json:"-"`
-	Deploy     bool                           `json:"-"`
-	Interfaces map[string]NDFCInterfacesValue `json:"interfaces,omitempty"`
-}
-
-type NDFCInterfacesValue struct {
-	InterfaceName string              `json:"interfaceName,omitempty"`
-	InterfaceType string              `json:"interfaceType,omitempty"`
-	SwitchId      string              `json:"switchId,omitempty"`
-	ConfigData    NDFCConfigDataValue `json:"configData,omitempty"`
-}
-
-type NDFCConfigDataValue struct {
-	Mode      string                       `json:"mode,omitempty"`
-	NetworkOS NDFCConfigDataNetworkOSValue `json:"networkOS,omitempty"`
-}
-
-type NDFCConfigDataNetworkOSValue struct {
-	NetworkOsType string                   `json:"networkOSType,omitempty"`
-	Policy        NDFCNetworkOSPolicyValue `json:"policy,omitempty"`
-}
-
-type NDFCNetworkOSPolicyValue struct {
-	PolicyType                    string                       `json:"policyType,omitempty"`
-	TemplateName                  string                       `json:"templateName,omitempty"`
-	TemplateConfig                map[string]string            `json:"templateConfig,omitempty"`
-	AccessVlan                    *int64                       `json:"accessVlan,omitempty"`
-	AdminState                    *bool                        `json:"adminState,omitempty"`
-	AllowedVlans                  string                       `json:"allowedVlans,omitempty"`
-	Bandwidth                     *int64                       `json:"bandwidth,omitempty"`
-	BpduFilter                    string                       `json:"bpduFilter,omitempty"`
-	BpduGuard                     string                       `json:"bpduGuard,omitempty"`
-	Cdp                           *bool                        `json:"cdp,omitempty"`
-	CopyDescription               *bool                        `json:"copyDescription,omitempty"`
-	Description                   string                       `json:"description,omitempty"`
-	DuplexMode                    string                       `json:"duplexMode,omitempty"`
-	ExtraConfig                   string                       `json:"extraConfig,omitempty"`
-	FexId                         *int64                       `json:"fexId,omitempty"`
-	InheritBandwidth              *int64                       `json:"inheritBandwidth,omitempty"`
-	LacpPortPriority              *int64                       `json:"lacpPortPriority,omitempty"`
-	LacpRate                      string                       `json:"lacpRate,omitempty"`
-	LacpSuspend                   *bool                        `json:"lacpSuspend,omitempty"`
-	LacpVpcConvergence            *bool                        `json:"lacpVpcConvergence,omitempty"`
-	LinkType                      string                       `json:"linkType,omitempty"`
-	MirrorConfig                  *bool                        `json:"mirrorConfig,omitempty"`
-	Mtu                           string                       `json:"mtu,omitempty"`
-	NativeVlan                    *int64                       `json:"nativeVlan,omitempty"`
-	NbrInterfaceName              string                       `json:"nbrInterfaceName,omitempty"`
-	NbrSwitchId                   string                       `json:"nbrSwitchId,omitempty"`
-	NegotiateAuto                 *bool                        `json:"negotiateAuto,omitempty"`
-	Netflow                       *bool                        `json:"netflow,omitempty"`
-	NetflowMonitor                string                       `json:"netflowMonitor,omitempty"`
-	NetflowSampler                string                       `json:"netflowSampler,omitempty"`
-	Peer1PortChannelConfiguration string                       `json:"peer1PortChannelConfiguration,omitempty"`
-	Peer1PortChannelDescription   string                       `json:"peer1PortChannelDescription,omitempty"`
-	Peer1PortChannelId            *int64                       `json:"peer1PortChannelId,omitempty"`
-	Peer2PortChannelConfiguration string                       `json:"peer2PortChannelConfiguration,omitempty"`
-	Peer2PortChannelDescription   string                       `json:"peer2PortChannelDescription,omitempty"`
-	Peer2PortChannelId            *int64                       `json:"peer2PortChannelId,omitempty"`
-	PeerSwitchId                  string                       `json:"peerSwitchId,omitempty"`
-	Peer1MemberPorts              []string                     `json:"peer1MemberPorts,omitempty"`
-	Peer2MemberPorts              []string                     `json:"peer2MemberPorts,omitempty"`
-	Pfc                           *bool                        `json:"pfc,omitempty"`
-	PortChannelConfiguration      string                       `json:"portChannelConfiguration,omitempty"`
-	PortChannelDescription        string                       `json:"portChannelDescription,omitempty"`
-	PortChannelId                 string                       `json:"portChannelId,omitempty"`
-	PortChannelMode               string                       `json:"portChannelMode,omitempty"`
-	PortTypeEdgeTrunk             *bool                        `json:"portTypeEdgeTrunk,omitempty"`
-	PtpVlan                       *int64                       `json:"ptpVlan,omitempty"`
-	PvlanAllowedVlans             string                       `json:"pvlanAllowedVlans,omitempty"`
-	PvlanMode                     string                       `json:"pvlanMode,omitempty"`
-	PvlanNativeVlan               *int64                       `json:"pvlanNativeVlan,omitempty"`
-	Qos                           *bool                        `json:"qos,omitempty"`
-	QosPolicy                     string                       `json:"qosPolicy,omitempty"`
-	QueuingPolicy                 string                       `json:"queuingPolicy,omitempty"`
-	Speed                         string                       `json:"speed,omitempty"`
-	StormControl                  *bool                        `json:"stormControl,omitempty"`
-	StormControlAction            string                       `json:"stormControlAction,omitempty"`
-	StormControlBroadcastLevel    *float64                     `json:"stormControlBroadcastLevel,omitempty"`
-	StormControlBroadcastLevelPps *int64                       `json:"stormControlBroadcastLevelPps,omitempty"`
-	StormControlMulticastLevel    *float64                     `json:"stormControlMulticastLevel,omitempty"`
-	StormControlMulticastLevelPps *int64                       `json:"stormControlMulticastLevelPps,omitempty"`
-	StormControlUnicastLevel      *float64                     `json:"stormControlUnicastLevel,omitempty"`
-	StormControlUnicastLevelPps   *int64                       `json:"stormControlUnicastLevelPps,omitempty"`
-	SwitchRole                    string                       `json:"switchRole,omitempty"`
-	VlanMapping                   *bool                        `json:"vlanMapping,omitempty"`
-	AssociationList               NDFCAssociationListValues    `json:"associationList,omitempty"`
-	MappingList                   NDFCMappingListValues        `json:"mappingList,omitempty"`
-	VlanMappingEntries            NDFCVlanMappingEntriesValues `json:"vlanMappingEntries,omitempty"`
-}
-
-type NDFCAssociationListValues []NDFCAssociationListValue
-
-type NDFCAssociationListValue struct {
-	PVlan *int64 `json:"pVlan,omitempty"`
-	SVlan *int64 `json:"sVlan,omitempty"`
-}
-
-type NDFCMappingListValues []NDFCMappingListValue
-
-type NDFCMappingListValue struct {
-	PVlan *int64 `json:"pVlan,omitempty"`
-	SVlan *int64 `json:"sVlan,omitempty"`
-}
-
-type NDFCVlanMappingEntriesValues []NDFCVlanMappingEntriesValue
-
-type NDFCVlanMappingEntriesValue struct {
-	CustomerVlanId      []string `json:"customerVlanId,omitempty"`
-	CustomerInnerVlanId *int64   `json:"customerInnerVlanId,omitempty"`
-	Dot1qTunnel         *bool    `json:"dot1qTunnel,omitempty"`
-	ProviderVlanId      *int64   `json:"providerVlanId,omitempty"`
-}
-
-func (v *InterfaceVpcModel) SetModelData(jsonData *NDFCInterfaceVpcModel) diag.Diagnostics {
+func (v *InterfaceVpcModel) SetModelData(jsonData *resource_interface_common.NDFCInterfaceCommonModel) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
@@ -184,8 +60,7 @@ func (v *InterfaceVpcModel) SetModelData(jsonData *NDFCInterfaceVpcModel) diag.D
 	return err
 }
 
-func (v *InterfacesValue) SetValue(jsonData *NDFCInterfacesValue) diag.Diagnostics {
-
+func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInterfacesValue) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
@@ -667,8 +542,7 @@ func (v *InterfacesValue) SetValue(jsonData *NDFCInterfacesValue) diag.Diagnosti
 	return err
 }
 
-func (v *AssociationListValue) SetValue(jsonData *NDFCAssociationListValue) diag.Diagnostics {
-
+func (v *AssociationListValue) SetValue(jsonData *resource_interface_common.NDFCAssociationListValue) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
@@ -687,8 +561,7 @@ func (v *AssociationListValue) SetValue(jsonData *NDFCAssociationListValue) diag
 	return err
 }
 
-func (v *MappingListValue) SetValue(jsonData *NDFCMappingListValue) diag.Diagnostics {
-
+func (v *MappingListValue) SetValue(jsonData *resource_interface_common.NDFCMappingListValue) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
@@ -707,14 +580,17 @@ func (v *MappingListValue) SetValue(jsonData *NDFCMappingListValue) diag.Diagnos
 	return err
 }
 
-func (v *VlanMappingEntriesValue) SetValue(jsonData *NDFCVlanMappingEntriesValue) diag.Diagnostics {
-
+func (v *VlanMappingEntriesValue) SetValue(jsonData *resource_interface_common.NDFCVlanMappingEntriesValue) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
 	if len(jsonData.CustomerVlanId) == 0 {
 		log.Printf("v.CustomerVlanId is empty")
 		v.CustomerVlanId = types.SetNull(types.StringType)
+		if err != nil {
+			log.Printf("Error in converting []string to  List %v", err)
+			return err
+		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.CustomerVlanId))
 		for i, item := range jsonData.CustomerVlanId {
@@ -749,8 +625,8 @@ func (v *VlanMappingEntriesValue) SetValue(jsonData *NDFCVlanMappingEntriesValue
 	return err
 }
 
-func (v InterfaceVpcModel) GetModelData() *NDFCInterfaceVpcModel {
-	var data = new(NDFCInterfaceVpcModel)
+func (v InterfaceVpcModel) GetModelData() *resource_interface_common.NDFCInterfaceCommonModel {
+	var data = new(resource_interface_common.NDFCInterfaceCommonModel)
 
 	//MARSHAL_BODY
 
@@ -773,14 +649,13 @@ func (v InterfaceVpcModel) GetModelData() *NDFCInterfaceVpcModel {
 	if !v.Interfaces.IsNull() && !v.Interfaces.IsUnknown() {
 		elements1 := make(map[string]InterfacesValue, len(v.Interfaces.Elements()))
 
-		data.Interfaces = make(map[string]NDFCInterfacesValue)
-
+		data.Interfaces = make(map[string]resource_interface_common.NDFCInterfacesValue)
 		diag := v.Interfaces.ElementsAs(context.Background(), &elements1, false)
 		if diag != nil {
 			panic(diag)
 		}
 		for k1, ele1 := range elements1 {
-			data1 := new(NDFCInterfacesValue)
+			data1 := new(resource_interface_common.NDFCInterfacesValue)
 
 			// interface_name | String| []| true
 
@@ -1371,16 +1246,14 @@ func (v InterfaceVpcModel) GetModelData() *NDFCInterfaceVpcModel {
 
 			if !ele1.AssociationList.IsNull() && !ele1.AssociationList.IsUnknown() {
 
-				data1.ConfigData.NetworkOS.Policy.AssociationList = make([]NDFCAssociationListValue, len(ele1.AssociationList.Elements()))
-
+				data1.ConfigData.NetworkOS.Policy.AssociationList = make([]resource_interface_common.NDFCAssociationListValue, len(ele1.AssociationList.Elements()))
 				elements2 := make([]AssociationListValue, len(ele1.AssociationList.Elements()))
 				diag := ele1.AssociationList.ElementsAs(context.Background(), &elements2, false)
 				if diag.HasError() {
 					panic(diag.Errors())
 				}
 				for i2, ele2 := range elements2 {
-					data2 := new(NDFCAssociationListValue)
-
+					data2 := new(resource_interface_common.NDFCAssociationListValue)
 					if !ele2.PVlan.IsNull() && !ele2.PVlan.IsUnknown() {
 						data2.PVlan = new(int64)
 						*data2.PVlan = ele2.PVlan.ValueInt64()
@@ -1404,16 +1277,14 @@ func (v InterfaceVpcModel) GetModelData() *NDFCInterfaceVpcModel {
 
 			if !ele1.MappingList.IsNull() && !ele1.MappingList.IsUnknown() {
 
-				data1.ConfigData.NetworkOS.Policy.MappingList = make([]NDFCMappingListValue, len(ele1.MappingList.Elements()))
-
+				data1.ConfigData.NetworkOS.Policy.MappingList = make([]resource_interface_common.NDFCMappingListValue, len(ele1.MappingList.Elements()))
 				elements2 := make([]MappingListValue, len(ele1.MappingList.Elements()))
 				diag := ele1.MappingList.ElementsAs(context.Background(), &elements2, false)
 				if diag.HasError() {
 					panic(diag.Errors())
 				}
 				for i2, ele2 := range elements2 {
-					data2 := new(NDFCMappingListValue)
-
+					data2 := new(resource_interface_common.NDFCMappingListValue)
 					if !ele2.PVlan.IsNull() && !ele2.PVlan.IsUnknown() {
 						data2.PVlan = new(int64)
 						*data2.PVlan = ele2.PVlan.ValueInt64()
@@ -1437,16 +1308,14 @@ func (v InterfaceVpcModel) GetModelData() *NDFCInterfaceVpcModel {
 
 			if !ele1.VlanMappingEntries.IsNull() && !ele1.VlanMappingEntries.IsUnknown() {
 
-				data1.ConfigData.NetworkOS.Policy.VlanMappingEntries = make([]NDFCVlanMappingEntriesValue, len(ele1.VlanMappingEntries.Elements()))
-
+				data1.ConfigData.NetworkOS.Policy.VlanMappingEntries = make([]resource_interface_common.NDFCVlanMappingEntriesValue, len(ele1.VlanMappingEntries.Elements()))
 				elements2 := make([]VlanMappingEntriesValue, len(ele1.VlanMappingEntries.Elements()))
 				diag := ele1.VlanMappingEntries.ElementsAs(context.Background(), &elements2, false)
 				if diag.HasError() {
 					panic(diag.Errors())
 				}
 				for i2, ele2 := range elements2 {
-					data2 := new(NDFCVlanMappingEntriesValue)
-
+					data2 := new(resource_interface_common.NDFCVlanMappingEntriesValue)
 					if !ele2.CustomerVlanId.IsNull() && !ele2.CustomerVlanId.IsUnknown() {
 						listStringData := make([]string, len(ele2.CustomerVlanId.Elements()))
 						dg := ele2.CustomerVlanId.ElementsAs(context.Background(), &listStringData, false)

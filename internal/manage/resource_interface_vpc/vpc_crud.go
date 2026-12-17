@@ -12,6 +12,7 @@ import (
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/manage"
 	"terraform-provider-nd/internal/manage/api"
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/netascode/go-nd"
@@ -20,6 +21,32 @@ import (
 type vpcAction struct {
 	InterfaceName string `json:"interfaceName"`
 	SwitchId      string `json:"switchId"`
+}
+
+type vpcPolicy resource_interface_common.NDFCNetworkOSPolicyValue
+
+type vpcWireInterface struct {
+	InterfaceName string `json:"interfaceName,omitempty"`
+	InterfaceType string `json:"interfaceType,omitempty"`
+	SwitchId      string `json:"switchId,omitempty"`
+	ConfigData    struct {
+		Mode      string `json:"mode,omitempty"`
+		NetworkOS struct {
+			NetworkOsType string    `json:"networkOSType,omitempty"`
+			Policy        vpcPolicy `json:"policy,omitempty"`
+		} `json:"networkOS,omitempty"`
+	} `json:"configData,omitempty"`
+}
+
+func vpcWireEntry(entry resource_interface_common.NDFCInterfacesValue) vpcWireInterface {
+	var result vpcWireInterface
+	result.InterfaceName = entry.InterfaceName
+	result.InterfaceType = entry.InterfaceType
+	result.SwitchId = entry.SwitchId
+	result.ConfigData.Mode = entry.ConfigData.Mode
+	result.ConfigData.NetworkOS.NetworkOsType = entry.ConfigData.NetworkOS.NetworkOsType
+	result.ConfigData.NetworkOS.Policy = vpcPolicy(entry.ConfigData.NetworkOS.Policy)
+	return result
 }
 
 // vpcBulkResponse represents per-interface results returned by ND bulk
@@ -55,7 +82,7 @@ func vpcAPI(client *nd.Client, fabric, switchID, name string, operation api.Inte
 
 // vpcValidateFabricAndSwitches verifies the fabric exists and every configured
 // local and peer switch identifier is present in that fabric's inventory.
-func vpcValidateFabricAndSwitches(ctx context.Context, client *nd.Client, model *NDFCInterfaceVpcModel) error {
+func vpcValidateFabricAndSwitches(ctx context.Context, client *nd.Client, model *resource_interface_common.NDFCInterfaceCommonModel) error {
 	fabricName := strings.TrimSpace(model.FabricName)
 	if fabricName == "" {
 		return fmt.Errorf("fabric_name is required to validate VPC interface targets")
@@ -105,11 +132,11 @@ func vpcValidateFabricAndSwitches(ctx context.Context, client *nd.Client, model 
 		return fmt.Errorf("could not decode switch inventory for fabric %q: %w", fabricName, err)
 	}
 
-	known := make(map[string]struct{}, len(inventory.Switches)*3)
-	for _, switchEntry := range inventory.Switches {
+	known := make(map[string]int, len(inventory.Switches)*3)
+	for index, switchEntry := range inventory.Switches {
 		for _, id := range []string{switchEntry.SerialNumber, switchEntry.IPAddress, switchEntry.FabricManagementIP} {
 			if id != "" {
-				known[id] = struct{}{}
+				known[id] = index
 			}
 		}
 	}
@@ -127,13 +154,23 @@ func vpcValidateFabricAndSwitches(ctx context.Context, client *nd.Client, model 
 		sort.Strings(interfaceNames)
 		return fmt.Errorf("peer_switch_id %q was not found in fabric %q (used by interface(s): %s); set the peer switch serial number or IP from the selected VPC pair", peerSwitchID, fabricName, strings.Join(interfaceNames, ", "))
 	}
+	for name, entry := range model.Interfaces {
+		switchID := strings.TrimSpace(entry.SwitchId)
+		if switchID == "" {
+			switchID = strings.TrimSpace(model.SwitchId)
+		}
+		peerSwitchID := strings.TrimSpace(entry.ConfigData.NetworkOS.Policy.PeerSwitchId)
+		if known[switchID] == known[peerSwitchID] {
+			return fmt.Errorf("interface %q has peer_switch_id %q identifying the same switch as local switch_id %q; a VPC pair requires two different switches", name, peerSwitchID, switchID)
+		}
+	}
 	return nil
 }
 
 // vpcEntries resolves each interface's switch target, converts IP targets to
 // serial numbers when needed, and fills the API identity fields on each entry.
-func vpcEntries(ctx context.Context, dg *diag.Diagnostics, model *NDFCInterfaceVpcModel) map[string]NDFCInterfacesValue {
-	entries := make(map[string]NDFCInterfacesValue, len(model.Interfaces))
+func vpcEntries(ctx context.Context, dg *diag.Diagnostics, model *resource_interface_common.NDFCInterfaceCommonModel) map[string]resource_interface_common.NDFCInterfacesValue {
+	entries := make(map[string]resource_interface_common.NDFCInterfacesValue, len(model.Interfaces))
 	for name, entry := range model.Interfaces {
 		switchID := strings.TrimSpace(entry.SwitchId)
 		if switchID == "" {
@@ -161,7 +198,7 @@ func vpcEntries(ctx context.Context, dg *diag.Diagnostics, model *NDFCInterfaceV
 
 // vpcNames returns interface map keys in lexical order for deterministic API
 // operations and deterministic first-failure behavior.
-func vpcNames(entries map[string]NDFCInterfacesValue) []string {
+func vpcNames(entries map[string]resource_interface_common.NDFCInterfacesValue) []string {
 	names := make([]string, 0, len(entries))
 	for name := range entries {
 		names = append(names, name)
@@ -188,7 +225,7 @@ func vpcCheckBulk(raw string) error {
 
 // vpcValidateCreate applies create-specific policy rules, including policies
 // that ND allows only when updating an existing interface.
-func vpcValidateCreate(entries map[string]NDFCInterfacesValue) error {
+func vpcValidateCreate(entries map[string]resource_interface_common.NDFCInterfacesValue) error {
 	for name, entry := range entries {
 		if err := validateVPCPeerSwitchID(entry.ConfigData.NetworkOS.Policy.PeerSwitchId); err != nil {
 			return fmt.Errorf("interface %q: %w", name, err)
@@ -207,12 +244,12 @@ func vpcValidateCreate(entries map[string]NDFCInterfacesValue) error {
 // vpcCreate groups interfaces by local switch and policy type, then submits
 // groups in sorted order because ND's bulk-create endpoint accepts one group
 // per request.
-func vpcCreate(ctx context.Context, client *nd.Client, fabric string, entries map[string]NDFCInterfacesValue) error {
+func vpcCreate(ctx context.Context, client *nd.Client, fabric string, entries map[string]resource_interface_common.NDFCInterfacesValue) error {
 	if err := vpcValidateCreate(entries); err != nil {
 		return err
 	}
 	type groupKey struct{ switchID, policy string }
-	groups := make(map[groupKey][]NDFCInterfacesValue)
+	groups := make(map[groupKey][]resource_interface_common.NDFCInterfacesValue)
 	for _, name := range vpcNames(entries) {
 		entry := entries[name]
 		key := groupKey{entry.SwitchId, entry.ConfigData.NetworkOS.Policy.PolicyType}
@@ -229,9 +266,13 @@ func vpcCreate(ctx context.Context, client *nd.Client, fabric string, entries ma
 		return keys[left].policy < keys[right].policy
 	})
 	for _, key := range keys {
+		wireEntries := make([]vpcWireInterface, 0, len(groups[key]))
+		for _, entry := range groups[key] {
+			wireEntries = append(wireEntries, vpcWireEntry(entry))
+		}
 		body, err := json.Marshal(struct {
-			Interfaces []NDFCInterfacesValue `json:"interfaces"`
-		}{groups[key]})
+			Interfaces []vpcWireInterface `json:"interfaces"`
+		}{wireEntries})
 		if err != nil {
 			return fmt.Errorf("marshal create request: %w", err)
 		}
@@ -248,15 +289,15 @@ func vpcCreate(ctx context.Context, client *nd.Client, fabric string, entries ma
 
 // vpcGet reads one interface. A 404 is returned as found=false so callers can
 // distinguish absence from API and decoding failures.
-func vpcGet(client *nd.Client, fabric, name string, entry NDFCInterfacesValue) (NDFCInterfacesValue, bool, error) {
+func vpcGet(client *nd.Client, fabric, name string, entry resource_interface_common.NDFCInterfacesValue) (resource_interface_common.NDFCInterfacesValue, bool, error) {
 	response, err := vpcAPI(client, fabric, entry.SwitchId, name, api.OpInterfaceGetOne).Get()
 	if err != nil {
 		if strings.Contains(err.Error(), "StatusCode 404") {
-			return NDFCInterfacesValue{}, false, nil
+			return resource_interface_common.NDFCInterfacesValue{}, false, nil
 		}
-		return NDFCInterfacesValue{}, false, fmt.Errorf("GET %s/%s/%s: %v: %s", fabric, entry.SwitchId, name, err, response)
+		return resource_interface_common.NDFCInterfacesValue{}, false, fmt.Errorf("GET %s/%s/%s: %v: %s", fabric, entry.SwitchId, name, err, response)
 	}
-	var result NDFCInterfacesValue
+	var result resource_interface_common.NDFCInterfacesValue
 	if err := unmarshalVPCInterfaceResponse(response, &result); err != nil {
 		return result, false, fmt.Errorf("decode GET %s/%s/%s: %w", fabric, entry.SwitchId, name, err)
 	}
@@ -265,7 +306,7 @@ func vpcGet(client *nd.Client, fabric, name string, entry NDFCInterfacesValue) (
 
 // vpcDelete deletes interfaces in deterministic order and treats 404 responses
 // as success, making repeated deletion safe.
-func vpcDelete(client *nd.Client, fabric string, entries map[string]NDFCInterfacesValue) error {
+func vpcDelete(client *nd.Client, fabric string, entries map[string]resource_interface_common.NDFCInterfacesValue) error {
 	for _, name := range vpcNames(entries) {
 		entry := entries[name]
 		response, err := vpcAPI(client, fabric, entry.SwitchId, name, api.OpInterfaceDeleteOne).Delete()
@@ -279,7 +320,7 @@ func vpcDelete(client *nd.Client, fabric string, entries map[string]NDFCInterfac
 // vpcMergePolicy fills fields omitted from both plan and prior state with their
 // live ND values, but only when the policy type is unchanged. This prevents an
 // update from clearing remote defaults that the configuration did not specify.
-func vpcMergePolicy(plan, state, live NDFCNetworkOSPolicyValue) NDFCNetworkOSPolicyValue {
+func vpcMergePolicy(plan, state, live resource_interface_common.NDFCNetworkOSPolicyValue) resource_interface_common.NDFCNetworkOSPolicyValue {
 	if plan.PolicyType != live.PolicyType || plan.PolicyType != state.PolicyType {
 		return plan
 	}
@@ -297,7 +338,7 @@ func vpcMergePolicy(plan, state, live NDFCNetworkOSPolicyValue) NDFCNetworkOSPol
 
 // vpcDeploy submits interface actions under the fabric deploy lock so deploys
 // from concurrent provider operations do not overlap.
-func vpcDeploy(client *nd.Client, fabric string, entries map[string]NDFCInterfacesValue) error {
+func vpcDeploy(client *nd.Client, fabric string, entries map[string]resource_interface_common.NDFCInterfacesValue) error {
 	if len(entries) == 0 {
 		return nil
 	}
@@ -323,7 +364,7 @@ func vpcDeploy(client *nd.Client, fabric string, entries map[string]NDFCInterfac
 // RscCreateInterfaces creates the planned interfaces, optionally deploys them,
 // and refreshes the model from ND. Interfaces are rolled back when deployment
 // fails, where ND permits deletion.
-func RscCreateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *NDFCInterfaceVpcModel) {
+func RscCreateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *resource_interface_common.NDFCInterfaceCommonModel) {
 	entries := vpcEntries(ctx, dg, model)
 	if dg.HasError() {
 		return
@@ -345,7 +386,7 @@ func RscCreateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 				dg.AddError("Error Rolling Back VPC Interfaces", rollbackErr.Error())
 				return
 			}
-			model.Interfaces = make(map[string]NDFCInterfacesValue)
+			model.Interfaces = make(map[string]resource_interface_common.NDFCInterfacesValue)
 			return
 		}
 	}
@@ -356,12 +397,12 @@ func RscCreateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 
 // RscGetInterfaces refreshes the requested interface set and replaces the
 // model's map with only the interfaces found in ND.
-func RscGetInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *NDFCInterfaceVpcModel) bool {
+func RscGetInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *resource_interface_common.NDFCInterfaceCommonModel) bool {
 	entries := vpcEntries(ctx, dg, model)
 	if dg.HasError() {
 		return false
 	}
-	fresh := make(map[string]NDFCInterfacesValue, len(entries))
+	fresh := make(map[string]resource_interface_common.NDFCInterfacesValue, len(entries))
 	for _, name := range vpcNames(entries) {
 		entry, found, err := vpcGet(client, model.FabricName, name, entries[name])
 		if err != nil {
@@ -380,7 +421,7 @@ func RscGetInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnosti
 // RscUpdateInterfaces computes removals, additions, and per-interface updates
 // against prior state and live ND data. PUTs are sequential and fail-fast;
 // earlier remote changes are not rolled back if a later request fails.
-func RscUpdateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, state, plan *NDFCInterfaceVpcModel) {
+func RscUpdateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, state, plan *resource_interface_common.NDFCInterfaceCommonModel) {
 	oldEntries := vpcEntries(ctx, dg, state)
 	if dg.HasError() {
 		return
@@ -393,9 +434,9 @@ func RscUpdateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 		dg.AddError("Error Updating VPC Interfaces", "Changing fabric requires replacement.")
 		return
 	}
-	remove := make(map[string]NDFCInterfacesValue)
-	add := make(map[string]NDFCInterfacesValue)
-	update := make(map[string]NDFCInterfacesValue)
+	remove := make(map[string]resource_interface_common.NDFCInterfacesValue)
+	add := make(map[string]resource_interface_common.NDFCInterfacesValue)
+	update := make(map[string]resource_interface_common.NDFCInterfacesValue)
 	for name, old := range oldEntries {
 		if _, ok := newEntries[name]; !ok {
 			remove[name] = old
@@ -449,7 +490,7 @@ func RscUpdateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 	}
 	for _, name := range vpcNames(update) {
 		entry := update[name]
-		body, err := json.Marshal(entry)
+		body, err := json.Marshal(vpcWireEntry(entry))
 		if err != nil {
 			dg.AddError("Error Updating VPC Interface", err.Error())
 			return
@@ -473,7 +514,7 @@ func RscUpdateInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 
 // RscDeleteInterfaces removes all managed interfaces and optionally deploys
 // the resulting configuration.
-func RscDeleteInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *NDFCInterfaceVpcModel) {
+func RscDeleteInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *resource_interface_common.NDFCInterfaceCommonModel) {
 	entries := vpcEntries(ctx, dg, model)
 	if dg.HasError() {
 		return
@@ -491,7 +532,7 @@ func RscDeleteInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagno
 
 // RscDeployInterfaces explicitly deploys the interfaces in the model without
 // creating, updating, or deleting them.
-func RscDeployInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *NDFCInterfaceVpcModel) {
+func RscDeployInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model *resource_interface_common.NDFCInterfaceCommonModel) {
 	entries := vpcEntries(ctx, dg, model)
 	if dg.HasError() {
 		return
