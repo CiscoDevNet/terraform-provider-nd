@@ -334,6 +334,14 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 				panic(fmt.Sprintf("Failed to execute ND_FABRIC_ACI_RSC template: %v", err))
 			}
 
+		case *InterfacePortChannelTestResource:
+			args["InterfacePortChannel"] = v.Model
+			args["RscName"] = rscName
+			err = t.ExecuteTemplate(&output, "ND_INTERFACE_PORT_CHANNEL_RSC", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_INTERFACE_PORT_CHANNEL_RSC template: %v", err))
+			}
+
 		case *resource_interface_common.NDFCInterfaceCommonModel:
 			args["InterfaceEthernet"] = v
 			args["RscName"] = rscName

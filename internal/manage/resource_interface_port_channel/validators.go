@@ -212,6 +212,8 @@ func contains(s []string, v string) bool {
 //   - netflow_monitor is mandatory when netflow is true.
 //   - qos_policy only applies when qos is true.
 //   - storm control level and its *_pps counterpart are mutually exclusive.
+//   - trunkPoHost: allowed_vlans is mandatory (ND has no default for it);
+//     vlan_mapping_entries is mandatory when vlan_mapping is true.
 //
 // Only values known at plan time are checked.
 func validatePolicyRules(dg *diag.Diagnostics, entryPath path.Path, name, policy string,
@@ -242,6 +244,23 @@ func validatePolicyRules(dg *diag.Diagnostics, entryPath path.Path, name, policy
 	}
 
 	switch policy {
+	case "trunkPoHost":
+		// The int_port_channel_trunk_host template has no default for allowedVlans;
+		// ND rejects the create with "Validation failed for following fields:
+		// [allowedVlans]" when it is omitted.
+		if !configured["allowed_vlans"] && !e.AllowedVlans.IsUnknown() {
+			dg.AddAttributeError(entryPath.AtName("allowed_vlans"),
+				"allowed_vlans is required for trunkPoHost",
+				fmt.Sprintf("Interface %q uses policy_type=trunkPoHost but allowed_vlans is not set. "+
+					"Use 'none', 'all', or VLAN ranges such as 1-200,500-2000,3000.", name))
+		}
+		// vlanMappingEntries is mandatory when vlanMapping==true.
+		if configured["vlan_mapping"] && !e.VlanMapping.IsUnknown() && e.VlanMapping.ValueBool() &&
+			!e.VlanMappingEntries.IsUnknown() && len(e.VlanMappingEntries.Elements()) == 0 {
+			dg.AddAttributeError(entryPath.AtName("vlan_mapping_entries"),
+				"vlan_mapping_entries is required when vlan_mapping is true",
+				fmt.Sprintf("Interface %q enables vlan_mapping but does not set any vlan_mapping_entries.", name))
+		}
 	case "pvlanPoHost":
 		if !configured["pvlan_mode"] {
 			dg.AddAttributeError(entryPath.AtName("pvlan_mode"),
