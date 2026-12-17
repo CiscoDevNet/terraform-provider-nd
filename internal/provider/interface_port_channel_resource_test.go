@@ -470,7 +470,8 @@ func TestAccInterfacePortChannel_OptionalFieldsAndDefaults(t *testing.T) {
 						InterfacePortChannelModelHelperStateCheck(rn, *model, path.Empty()),
 						resource.TestCheckResourceAttrSet(rn, "interfaces.port-channel609.port_channel_id"),
 						resource.TestCheckResourceAttrSet(rn, "interfaces.port-channel609.lacp_rate"),
-						resource.TestCheckResourceAttrSet(rn, "interfaces.port-channel609.lacp_port_priority"),
+						// lacp_port_priority is not asserted: ND does not echo it back when it was not
+						// sent, even though the template lists a default of 32768.
 					)...,
 				),
 			},
