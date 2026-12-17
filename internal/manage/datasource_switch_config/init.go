@@ -6,12 +6,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-package datasource_switch_config_diff
+package datasource_switch_config
 
 import (
 	"terraform-provider-nd/internal/registry"
 )
 
 func init() {
-	registry.RegisterDataSource(ModuleKey, NewSwitchConfigDiffDataSource)
+	registry.RegisterDataSource(ModuleKey, NewSwitchConfigDataSource)
 }

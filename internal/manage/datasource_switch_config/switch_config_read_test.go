@@ -1,4 +1,4 @@
-package datasource_switch_config_diff
+package datasource_switch_config
 
 import (
 	"context"
@@ -17,7 +17,7 @@ import (
 	nd "github.com/netascode/go-nd"
 )
 
-func newSwitchConfigDiffTestSource(test *testing.T, handler http.HandlerFunc) *switchConfigDiffDataSource {
+func newSwitchConfigTestSource(test *testing.T, handler http.HandlerFunc) *switchConfigDataSource {
 	test.Helper()
 	server := httptest.NewServer(handler)
 	test.Cleanup(server.Close)
@@ -28,15 +28,15 @@ func newSwitchConfigDiffTestSource(test *testing.T, handler http.HandlerFunc) *s
 	client.Token = "test-token"
 	client.AuthTimeStamp = time.Now()
 	client.AuthTokenTimeout = time.Hour
-	return &switchConfigDiffDataSource{manageClient: &manage.NexusDashboardManage{ApiClient: &client}}
+	return &switchConfigDataSource{manageClient: &manage.NexusDashboardManage{ApiClient: &client}}
 }
 
-func switchConfigDiffReadRequest(test *testing.T, fabricName, switchID types.String) (datasource.ReadRequest, datasource.ReadResponse) {
+func switchConfigReadRequest(test *testing.T, fabricName, switchID types.String) (datasource.ReadRequest, datasource.ReadResponse) {
 	test.Helper()
 	ctx := context.Background()
-	sourceSchema := SwitchConfigDiffDataSourceSchema(ctx)
+	sourceSchema := SwitchConfigDataSourceSchema(ctx)
 	configState := tfsdk.State{Schema: sourceSchema}
-	config := SwitchConfigDiffModel{
+	config := SwitchConfigModel{
 		FabricName:  fabricName,
 		SwitchId:    switchID,
 		DiffConfigs: types.ListNull(DiffConfigsValue{}.Type(ctx)),
@@ -48,7 +48,7 @@ func switchConfigDiffReadRequest(test *testing.T, fabricName, switchID types.Str
 		datasource.ReadResponse{State: tfsdk.State{Schema: sourceSchema}}
 }
 
-func TestSwitchConfigDiffRead(test *testing.T) {
+func TestSwitchConfigRead(test *testing.T) {
 	testCases := []struct {
 		name        string
 		payload     string
@@ -76,7 +76,7 @@ func TestSwitchConfigDiffRead(test *testing.T) {
 	for _, testCase := range testCases {
 		test.Run(testCase.name, func(test *testing.T) {
 			var requestCount atomic.Int32
-			source := newSwitchConfigDiffTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
+			source := newSwitchConfigTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
 				requestCount.Add(1)
 				if request.Method != http.MethodGet || request.URL.Path != "/api/v1/manage/fabrics/AK_VXLAN/switches/9QOQ1PKTKPU/diff" {
 					test.Errorf("unexpected request: %s %s", request.Method, request.URL.Path)
@@ -90,7 +90,7 @@ func TestSwitchConfigDiffRead(test *testing.T) {
 				}
 				_, _ = writer.Write([]byte(testCase.payload))
 			})
-			request, response := switchConfigDiffReadRequest(test, types.StringValue("AK_VXLAN"), types.StringValue("9QOQ1PKTKPU"))
+			request, response := switchConfigReadRequest(test, types.StringValue("AK_VXLAN"), types.StringValue("9QOQ1PKTKPU"))
 			source.Read(context.Background(), request, &response)
 			if requestCount.Load() != 1 {
 				test.Errorf("expected one API request, got %d", requestCount.Load())
@@ -107,7 +107,7 @@ func TestSwitchConfigDiffRead(test *testing.T) {
 			if response.Diagnostics.HasError() {
 				test.Fatalf("read diff: %v", response.Diagnostics)
 			}
-			var state SwitchConfigDiffModel
+			var state SwitchConfigModel
 			if diagnostics := response.State.Get(context.Background(), &state); diagnostics.HasError() {
 				test.Fatalf("decode state: %v", diagnostics)
 			}
@@ -138,7 +138,7 @@ func TestSwitchConfigDiffRead(test *testing.T) {
 	}
 }
 
-func TestSwitchConfigDiffReadValidation(test *testing.T) {
+func TestSwitchConfigReadValidation(test *testing.T) {
 	testCases := []struct {
 		name       string
 		fabricName types.String
@@ -156,13 +156,13 @@ func TestSwitchConfigDiffReadValidation(test *testing.T) {
 	}
 	for _, testCase := range testCases {
 		test.Run(testCase.name, func(test *testing.T) {
-			source := newSwitchConfigDiffTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
+			source := newSwitchConfigTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
 				test.Error("invalid configuration made an API request")
 			})
 			if testCase.noClient {
 				source.manageClient = nil
 			}
-			request, response := switchConfigDiffReadRequest(test, testCase.fabricName, testCase.switchID)
+			request, response := switchConfigReadRequest(test, testCase.fabricName, testCase.switchID)
 			source.Read(context.Background(), request, &response)
 			if !response.Diagnostics.HasError() || response.Diagnostics[0].Summary() != testCase.wantError {
 				test.Fatalf("expected %q, got %v", testCase.wantError, response.Diagnostics)
@@ -171,8 +171,8 @@ func TestSwitchConfigDiffReadValidation(test *testing.T) {
 	}
 }
 
-func TestSwitchConfigDiffFabricLock(test *testing.T) {
-	source := newSwitchConfigDiffTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
+func TestSwitchConfigFabricLock(test *testing.T) {
+	source := newSwitchConfigTestSource(test, func(writer http.ResponseWriter, request *http.Request) {
 		writer.Header().Set("Content-Type", "application/json")
 		_, _ = writer.Write([]byte(`{"diffConfigs":[]}`))
 	})
@@ -183,7 +183,7 @@ func TestSwitchConfigDiffFabricLock(test *testing.T) {
 			guard.Release()
 		}
 	})
-	request, response := switchConfigDiffReadRequest(test, types.StringValue(lockedFabric), types.StringValue("switch1"))
+	request, response := switchConfigReadRequest(test, types.StringValue(lockedFabric), types.StringValue("switch1"))
 	started := make(chan struct{})
 	finished := make(chan struct{})
 	go func() {
@@ -197,7 +197,7 @@ func TestSwitchConfigDiffFabricLock(test *testing.T) {
 		test.Fatal("same-fabric read bypassed the deployment lock")
 	case <-time.After(100 * time.Millisecond):
 	}
-	otherRequest, otherResponse := switchConfigDiffReadRequest(test, types.StringValue("switch-config-diff-other-fabric"), types.StringValue("switch2"))
+	otherRequest, otherResponse := switchConfigReadRequest(test, types.StringValue("switch-config-diff-other-fabric"), types.StringValue("switch2"))
 	otherFinished := make(chan struct{})
 	go func() {
 		source.Read(context.Background(), otherRequest, &otherResponse)
@@ -223,18 +223,18 @@ func TestSwitchConfigDiffFabricLock(test *testing.T) {
 	}
 }
 
-type switchConfigDiffTestProvider struct {
+type switchConfigTestProvider struct {
 	module interface{}
 }
 
-func (provider switchConfigDiffTestProvider) GetModule(name string) interface{} {
+func (provider switchConfigTestProvider) GetModule(name string) interface{} {
 	if name != ModuleKey {
 		return nil
 	}
 	return provider.module
 }
 
-func TestSwitchConfigDiffConfigure(test *testing.T) {
+func TestSwitchConfigConfigure(test *testing.T) {
 	manageClient := &manage.NexusDashboardManage{}
 	testCases := []struct {
 		name         string
@@ -244,13 +244,13 @@ func TestSwitchConfigDiffConfigure(test *testing.T) {
 	}{
 		{name: "nil provider"},
 		{name: "wrong provider type", providerData: "invalid", wantError: "Unexpected DataSource Configure Type"},
-		{name: "missing module", providerData: switchConfigDiffTestProvider{}, wantError: "Manage Module Not Found"},
-		{name: "wrong module type", providerData: switchConfigDiffTestProvider{module: "invalid"}, wantError: "Unexpected Manage Module Type"},
-		{name: "configured", providerData: switchConfigDiffTestProvider{module: manageClient}, wantClient: manageClient},
+		{name: "missing module", providerData: switchConfigTestProvider{}, wantError: "Manage Module Not Found"},
+		{name: "wrong module type", providerData: switchConfigTestProvider{module: "invalid"}, wantError: "Unexpected Manage Module Type"},
+		{name: "configured", providerData: switchConfigTestProvider{module: manageClient}, wantClient: manageClient},
 	}
 	for _, testCase := range testCases {
 		test.Run(testCase.name, func(test *testing.T) {
-			source := NewSwitchConfigDiffDataSource().(*switchConfigDiffDataSource)
+			source := NewSwitchConfigDataSource().(*switchConfigDataSource)
 			var response datasource.ConfigureResponse
 			source.Configure(context.Background(), datasource.ConfigureRequest{ProviderData: testCase.providerData}, &response)
 			if testCase.wantError != "" {
@@ -266,12 +266,12 @@ func TestSwitchConfigDiffConfigure(test *testing.T) {
 	}
 }
 
-func TestSwitchConfigDiffMetadataAndSchema(test *testing.T) {
+func TestSwitchConfigMetadataAndSchema(test *testing.T) {
 	ctx := context.Background()
-	source := NewSwitchConfigDiffDataSource()
+	source := NewSwitchConfigDataSource()
 	var metadata datasource.MetadataResponse
 	source.Metadata(ctx, datasource.MetadataRequest{ProviderTypeName: "nd"}, &metadata)
-	if metadata.TypeName != "nd_switch_config_diff" {
+	if metadata.TypeName != "nd_switch_config" {
 		test.Errorf("unexpected data source name: %s", metadata.TypeName)
 	}
 	var response datasource.SchemaResponse

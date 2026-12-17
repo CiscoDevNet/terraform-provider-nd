@@ -241,11 +241,11 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 				panic(fmt.Sprintf("Failed to execute ND_TENANT_DS template: %v", err))
 			}
 
-		case *SwitchConfigDiffDataSourceTestData:
-			args["SwitchConfigDiffDataSource"] = v
-			err = t.ExecuteTemplate(&output, "ND_SWITCH_CONFIG_DIFF_DS", args)
+		case *SwitchConfigDataSourceTestData:
+			args["SwitchConfigDataSource"] = v
+			err = t.ExecuteTemplate(&output, "ND_SWITCH_CONFIG_DS", args)
 			if err != nil {
-				panic(fmt.Sprintf("Failed to execute ND_SWITCH_CONFIG_DIFF_DS template: %v", err))
+				panic(fmt.Sprintf("Failed to execute ND_SWITCH_CONFIG_DS template: %v", err))
 			}
 
 		case *DeployHistoryDataSourceTestData:

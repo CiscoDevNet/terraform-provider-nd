@@ -19,12 +19,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func TestAccManageSwitchConfigDiffRead(test *testing.T) {
-	cfg := switchConfigDiffAcceptanceConfig(test)
+func TestAccManageSwitchConfigRead(test *testing.T) {
+	cfg := switchConfigAcceptanceConfig(test)
 	if cfg.ND.Fabric == "" || len(cfg.ND.Switches) == 0 || cfg.ND.Switches[0] == "" {
 		test.Skip("Need nd.fabric and nd.switches in the testbed config")
 	}
-	x := switchConfigDiffProviderConfig(cfg)
+	x := switchConfigProviderConfig(cfg)
 	tfConfig := new(string)
 
 	resource.Test(test, resource.TestCase{
@@ -34,7 +34,7 @@ func TestAccManageSwitchConfigDiffRead(test *testing.T) {
 			{
 				Config: func() string {
 					helper.GetTFConfigWithSingleResource(test.Name(), *x, []interface{}{
-						helper.SwitchConfigDiffDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0]),
+						helper.SwitchConfigDataSource("test", cfg.ND.Fabric, cfg.ND.Switches[0]),
 					}, &tfConfig)
 					return *tfConfig
 				}(),
@@ -43,13 +43,13 @@ func TestAccManageSwitchConfigDiffRead(test *testing.T) {
 	})
 }
 
-func TestAccManageSwitchConfigDiffInvalidFabric(test *testing.T) {
-	cfg := switchConfigDiffAcceptanceConfig(test)
+func TestAccManageSwitchConfigInvalidFabric(test *testing.T) {
+	cfg := switchConfigAcceptanceConfig(test)
 	if cfg.ND.Fabric == "" || len(cfg.ND.Switches) == 0 || cfg.ND.Switches[0] == "" {
 		test.Skip("Need nd.fabric and nd.switches in the testbed config")
 	}
 	fabricName := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
-	x := switchConfigDiffProviderConfig(cfg)
+	x := switchConfigProviderConfig(cfg)
 	tfConfig := new(string)
 
 	resource.Test(test, resource.TestCase{
@@ -59,7 +59,7 @@ func TestAccManageSwitchConfigDiffInvalidFabric(test *testing.T) {
 			{
 				Config: func() string {
 					helper.GetTFConfigWithSingleResource(test.Name(), *x, []interface{}{
-						helper.SwitchConfigDiffDataSource("test", fabricName, cfg.ND.Switches[0]),
+						helper.SwitchConfigDataSource("test", fabricName, cfg.ND.Switches[0]),
 					}, &tfConfig)
 					return *tfConfig
 				}(),
@@ -69,13 +69,13 @@ func TestAccManageSwitchConfigDiffInvalidFabric(test *testing.T) {
 	})
 }
 
-func TestAccManageSwitchConfigDiffInvalidSwitch(test *testing.T) {
-	cfg := switchConfigDiffAcceptanceConfig(test)
+func TestAccManageSwitchConfigInvalidSwitch(test *testing.T) {
+	cfg := switchConfigAcceptanceConfig(test)
 	if cfg.ND.Fabric == "" || len(cfg.ND.Switches) == 0 || cfg.ND.Switches[0] == "" {
 		test.Skip("Need nd.fabric and nd.switches in the testbed config")
 	}
 	switchID := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
-	x := switchConfigDiffProviderConfig(cfg)
+	x := switchConfigProviderConfig(cfg)
 	tfConfig := new(string)
 
 	resource.Test(test, resource.TestCase{
@@ -85,7 +85,7 @@ func TestAccManageSwitchConfigDiffInvalidSwitch(test *testing.T) {
 			{
 				Config: func() string {
 					helper.GetTFConfigWithSingleResource(test.Name(), *x, []interface{}{
-						helper.SwitchConfigDiffDataSource("test", cfg.ND.Fabric, switchID),
+						helper.SwitchConfigDataSource("test", cfg.ND.Fabric, switchID),
 					}, &tfConfig)
 					return *tfConfig
 				}(),
@@ -95,14 +95,14 @@ func TestAccManageSwitchConfigDiffInvalidSwitch(test *testing.T) {
 	})
 }
 
-func TestAccManageSwitchConfigDiffInvalidFabricAndSwitch(test *testing.T) {
-	cfg := switchConfigDiffAcceptanceConfig(test)
+func TestAccManageSwitchConfigInvalidFabricAndSwitch(test *testing.T) {
+	cfg := switchConfigAcceptanceConfig(test)
 	if cfg.ND.Fabric == "" {
 		test.Skip("Need nd.fabric in the testbed config")
 	}
 	fabricName := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
 	switchID := "tf_missing_" + acctest.RandStringFromCharSet(12, acctest.CharSetAlphaNum)
-	x := switchConfigDiffProviderConfig(cfg)
+	x := switchConfigProviderConfig(cfg)
 	tfConfig := new(string)
 
 	resource.Test(test, resource.TestCase{
@@ -112,7 +112,7 @@ func TestAccManageSwitchConfigDiffInvalidFabricAndSwitch(test *testing.T) {
 			{
 				Config: func() string {
 					helper.GetTFConfigWithSingleResource(test.Name(), *x, []interface{}{
-						helper.SwitchConfigDiffDataSource("test", fabricName, switchID),
+						helper.SwitchConfigDataSource("test", fabricName, switchID),
 					}, &tfConfig)
 					return *tfConfig
 				}(),
@@ -122,7 +122,7 @@ func TestAccManageSwitchConfigDiffInvalidFabricAndSwitch(test *testing.T) {
 	})
 }
 
-func switchConfigDiffAcceptanceConfig(test *testing.T) *helper.Config {
+func switchConfigAcceptanceConfig(test *testing.T) *helper.Config {
 	test.Helper()
 	if os.Getenv("TF_ACC") == "" {
 		test.Skip("Set TF_ACC to run acceptance tests")
@@ -130,9 +130,9 @@ func switchConfigDiffAcceptanceConfig(test *testing.T) *helper.Config {
 	return helper.GetConfig("global")
 }
 
-func switchConfigDiffProviderConfig(config *helper.Config) *map[string]string {
+func switchConfigProviderConfig(config *helper.Config) *map[string]string {
 	return &map[string]string{
-		"RscType":  "nd_switch_config_diff",
+		"RscType":  "nd_switch_config",
 		"RscName":  "test",
 		"User":     config.ND.User,
 		"Password": config.ND.Password,

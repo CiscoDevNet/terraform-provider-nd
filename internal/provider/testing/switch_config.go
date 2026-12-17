@@ -8,17 +8,17 @@
 
 package testing
 
-// SwitchConfigDiffDataSourceTestData contains the inputs rendered by the switch
+// SwitchConfigDataSourceTestData contains the inputs rendered by the switch
 // config diff data-source acceptance-test template.
-type SwitchConfigDiffDataSourceTestData struct {
+type SwitchConfigDataSourceTestData struct {
 	RscName    string
 	FabricName string
 	SwitchID   string
 }
 
-// SwitchConfigDiffDataSource creates test data for the switch config diff data source.
-func SwitchConfigDiffDataSource(rscName, fabricName, switchID string) *SwitchConfigDiffDataSourceTestData {
-	return &SwitchConfigDiffDataSourceTestData{
+// SwitchConfigDataSource creates test data for the switch config diff data source.
+func SwitchConfigDataSource(rscName, fabricName, switchID string) *SwitchConfigDataSourceTestData {
+	return &SwitchConfigDataSourceTestData{
 		RscName:    rscName,
 		FabricName: fabricName,
 		SwitchID:   switchID,

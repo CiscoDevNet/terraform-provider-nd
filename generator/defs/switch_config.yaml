@@ -1,5 +1,5 @@
 datasource:
-  name: switch_config_diff
+  name: switch_config
   generate_tf_resource: true
   skip_equality: true
   category: manage

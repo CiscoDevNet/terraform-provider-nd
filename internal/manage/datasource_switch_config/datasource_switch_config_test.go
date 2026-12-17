@@ -1,6 +1,6 @@
 // Code generated;  DO NOT EDIT.
 
-package datasource_switch_config_diff
+package datasource_switch_config
 
 import (
 	"encoding/json"
@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestDatasourceSwitchConfigDiff(t *testing.T) {
+func TestDatasourceSwitchConfig(t *testing.T) {
 	type args struct {
 		rscType  string
 		rscName  string
@@ -19,11 +19,11 @@ func TestDatasourceSwitchConfigDiff(t *testing.T) {
 		args args
 	}{
 		{
-			name: "Test_datasource_switch_config_diff",
+			name: "Test_datasource_switch_config",
 			args: args{
 				rscType:  "datasource",
-				rscName:  "switch_config_diff",
-				dataFile: "/examples/ndfc_payloads/data_switch_config_diff.json",
+				rscName:  "switch_config",
+				dataFile: "/examples/ndfc_payloads/data_switch_config.json",
 			},
 		},
 	}
@@ -37,8 +37,8 @@ func TestDatasourceSwitchConfigDiff(t *testing.T) {
 				t.Errorf("File read failure %v", err)
 				return
 			}
-			modelData := NDFCSwitchConfigDiffModel{}
-			v := SwitchConfigDiffModel{}
+			modelData := NDFCSwitchConfigModel{}
+			v := SwitchConfigModel{}
 
 			err = json.Unmarshal(dataFromFile, &modelData)
 			if err != nil {

@@ -8,7 +8,7 @@
 
 // Code generated;  DO NOT EDIT.
 
-package datasource_switch_config_diff
+package datasource_switch_config
 
 import (
 	"context"
@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type NDFCSwitchConfigDiffModel struct {
+type NDFCSwitchConfigModel struct {
 	FabricName  string                `json:"fabricName,omitempty"`
 	SwitchId    string                `json:"switchId,omitempty"`
 	DiffConfigs NDFCDiffConfigsValues `json:"diffConfigs,omitempty"`
@@ -33,7 +33,7 @@ type NDFCDiffConfigsValue struct {
 	RunningConfig  string `json:"runningConfig,omitempty"`
 }
 
-func (v *SwitchConfigDiffModel) SetModelData(jsonData *NDFCSwitchConfigDiffModel) diag.Diagnostics {
+func (v *SwitchConfigModel) SetModelData(jsonData *NDFCSwitchConfigModel) diag.Diagnostics {
 	var err diag.Diagnostics
 	err = nil
 
@@ -101,8 +101,8 @@ func (v *DiffConfigsValue) SetValue(jsonData *NDFCDiffConfigsValue) diag.Diagnos
 	return err
 }
 
-func (v SwitchConfigDiffModel) GetModelData() *NDFCSwitchConfigDiffModel {
-	var data = new(NDFCSwitchConfigDiffModel)
+func (v SwitchConfigModel) GetModelData() *NDFCSwitchConfigModel {
+	var data = new(NDFCSwitchConfigModel)
 
 	//MARSHAL_BODY
 

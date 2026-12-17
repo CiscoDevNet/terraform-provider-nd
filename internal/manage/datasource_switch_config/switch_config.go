@@ -1,4 +1,4 @@
-package datasource_switch_config_diff
+package datasource_switch_config
 
 import (
 	"context"
@@ -18,37 +18,37 @@ const ModuleKey = "manage"
 // Compile-time checks ensure this type implements the provider framework's
 // datasource interfaces, including the optional provider-configuration hook.
 var (
-	_ datasource.DataSource              = &switchConfigDiffDataSource{}
-	_ datasource.DataSourceWithConfigure = &switchConfigDiffDataSource{}
+	_ datasource.DataSource              = &switchConfigDataSource{}
+	_ datasource.DataSourceWithConfigure = &switchConfigDataSource{}
 )
 
 // The provider's manage client is retained here so Read can call the ND API.
-type switchConfigDiffDataSource struct {
+type switchConfigDataSource struct {
 	manageClient *manage.NexusDashboardManage
 }
 
 // The API response model is generated alongside the Terraform-facing model.
 // Type alias for the API response model used by this data source.
-type NDSwitchConfigDiffModel = NDFCSwitchConfigDiffModel
+type NDSwitchConfigModel = NDFCSwitchConfigModel
 
 // The framework calls this when constructing the data source.
-func NewSwitchConfigDiffDataSource() datasource.DataSource {
-	return &switchConfigDiffDataSource{}
+func NewSwitchConfigDataSource() datasource.DataSource {
+	return &switchConfigDataSource{}
 }
 
 // Metadata supplies the Terraform type name used in configuration and state.
-func (source *switchConfigDiffDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_switch_config_diff"
+func (source *switchConfigDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_switch_config"
 }
 
 // Schema publishes the generated input and computed-output attributes.
-func (source *switchConfigDiffDataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
-	resp.Schema = SwitchConfigDiffDataSourceSchema(ctx)
+func (source *switchConfigDataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	resp.Schema = SwitchConfigDataSourceSchema(ctx)
 }
 
 // Configure obtains the shared manage module from provider data and retains its
 // client for subsequent Read calls. Diagnostics stop configuration on mismatch.
-func (source *switchConfigDiffDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (source *switchConfigDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -72,10 +72,10 @@ func (source *switchConfigDiffDataSource) Configure(_ context.Context, req datas
 
 // Read validates the configured fabric and switch, requests their configuration
 // diff from ND, converts the response to Terraform values, and writes state.
-func (source *switchConfigDiffDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+func (source *switchConfigDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 
 	// Decode the user's Terraform arguments into the GO model first.
-	var data SwitchConfigDiffModel
+	var data SwitchConfigModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -115,7 +115,7 @@ func (source *switchConfigDiffDataSource) Read(ctx context.Context, req datasour
 
 	// Decode ND's JSON payload into its API-shaped model. Malformed payloads fail
 	// here rather than producing partial or misleading Terraform state.
-	var diff NDSwitchConfigDiffModel
+	var diff NDSwitchConfigModel
 	if err := json.Unmarshal(responseData, &diff); err != nil {
 		resp.Diagnostics.AddError("Error Decoding Switch Configuration Diff", fmt.Sprintf("Could not decode configuration differences for switch %q in fabric %q: %v", switchID, fabricName, err))
 		return
