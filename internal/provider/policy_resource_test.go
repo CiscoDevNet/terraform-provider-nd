@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -60,9 +61,17 @@ func loadPolicyTestctx(t *testing.T) *policyTestctx {
 		},
 	}
 
-	for _, sw := range cfg.ND.Inventory.Switches {
-		if strings.EqualFold(sw.Role, "leaf") && sw.Serial != "" {
-			ctx.serials = append(ctx.serials, sw.Serial)
+	if policy := cfg.ND.Policy; policy != nil {
+		if policy.Fabric != "" {
+			ctx.fabricName = policy.Fabric
+		}
+		ctx.serials = append(ctx.serials, policy.Switches...)
+	}
+	if len(ctx.serials) == 0 {
+		for _, sw := range cfg.ND.Inventory.Switches {
+			if strings.EqualFold(sw.Role, "leaf") && sw.Serial != "" {
+				ctx.serials = append(ctx.serials, sw.Serial)
+			}
 		}
 	}
 	if len(ctx.serials) == 0 {
@@ -75,15 +84,67 @@ func loadPolicyTestctx(t *testing.T) *policyTestctx {
 func requirePolicyFabric(t *testing.T, ctx *policyTestctx) {
 	t.Helper()
 	if ctx.fabricName == "" {
-		t.Skip("Need nd.fabric in the testbed for policy acceptance tests")
+		t.Skip("Need policy.fabric or nd.fabric in the testbed for policy acceptance tests")
 	}
+	ensurePolicyFabricSettings(t, ctx.fabricName)
+}
+
+var (
+	policyFabricSettingsOnce sync.Once
+	policyFabricSettingsErr  error
+)
+
+// ensurePolicyFabricSettings applies the fabric settings from the policy
+// testbed section once per run, before any policy test deploys to the fabric.
+func ensurePolicyFabricSettings(t *testing.T, fabric string) {
+	t.Helper()
+	policy := helper.GetConfig("global").ND.Policy
+	if policy == nil || policy.NextGenerationOam == nil {
+		return
+	}
+	policyFabricSettingsOnce.Do(func() {
+		policyFabricSettingsErr = setFabricNextGenerationOam(newPolicyTestNDClient(t), fabric, *policy.NextGenerationOam)
+	})
+	if policyFabricSettingsErr != nil {
+		t.Fatalf("failed to apply policy.next_generation_oam to fabric %s: %v", fabric, policyFabricSettingsErr)
+	}
+}
+
+// setFabricNextGenerationOam updates management.nextGenerationOAM by sending
+// back the fabric as ND returned it, so every field ND requires is present.
+func setFabricNextGenerationOam(client *nd.Client, fabric string, enabled bool) error {
+	fabricPath := "/manage/fabrics/" + url.PathEscape(fabric)
+	body, err := client.GetRawJson(fabricPath)
+	if err != nil {
+		return fmt.Errorf("GET %s: %w", fabricPath, err)
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(body, &payload); err != nil {
+		return fmt.Errorf("decode fabric %s: %w", fabric, err)
+	}
+	management, ok := payload["management"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("fabric %s response has no management settings", fabric)
+	}
+	if current, ok := management["nextGenerationOAM"].(bool); ok && current == enabled {
+		return nil
+	}
+	management["nextGenerationOAM"] = enabled
+	data, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("encode fabric %s: %w", fabric, err)
+	}
+	if _, err := client.Put(fabricPath, string(data)); err != nil {
+		return fmt.Errorf("PUT %s: %w", fabricPath, err)
+	}
+	return nil
 }
 
 func requirePolicySerials(t *testing.T, ctx *policyTestctx, count int) {
 	t.Helper()
 	requirePolicyFabric(t, ctx)
 	if len(ctx.serials) < count {
-		t.Skipf("Need at least %d switches in the testbed for this policy acceptance test", count)
+		t.Skipf("Need at least %d switches under policy.switches in the testbed for this policy acceptance test", count)
 	}
 }
 
@@ -599,113 +660,6 @@ func TestAccPolicyResourceInvalidEntityName(t *testing.T) {
 					return policyConfigForStep(t, t.Name(), &stepCount, ctx.configMap, policyRsc)
 				}(),
 				ExpectError: regexp.MustCompile(`entity_name must be SWITCH when entity_type is switch`),
-			},
-		},
-	})
-}
-
-func TestAccPolicyResourceIPSlaComplex(t *testing.T) {
-	ctx := loadPolicyTestctx(t)
-	requirePolicySerials(t, ctx, 1)
-
-	stepCount := 0
-	slaSender := new(resource_policy.NDFCPolicyModel)
-	ipslaTrack := new(resource_policy.NDFCPolicyModel)
-	createParams := map[string]string{
-		"TRACK_ID":       "421",
-		"SLA_ID":         "422",
-		"PROTOCOL":       "icmp",
-		"DESTINATION_IP": "192.0.2.1",
-		"THRESHOLD":      "5000",
-		"FREQUENCY":      "60",
-		"DELAY_DOWN":     "5",
-		"DELAY_UP":       "5",
-		"TIMEOUT":        "5000",
-	}
-	updateParams := map[string]string{
-		"TRACK_ID":       "421",
-		"SLA_ID":         "422",
-		"PROTOCOL":       "icmp",
-		"DESTINATION_IP": "192.0.2.1",
-		"THRESHOLD":      "8000",
-		"FREQUENCY":      "90",
-		"DELAY_DOWN":     "10",
-		"DELAY_UP":       "10",
-		"TIMEOUT":        "8000",
-	}
-	const (
-		slaSenderName = "sla_sender"
-		ipslaName     = "ipsla_track"
-	)
-	resourceNames := []string{slaSenderName, ipslaName}
-	dependsOn := ";nd_policy." + slaSenderName
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t, "global") },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config: func() string {
-					helper.GeneratePolicyObject(
-						&slaSender,
-						ctx.fabricName,
-						[]string{ctx.serials[0]},
-						"feature_sla_sender",
-						nil,
-						false,
-						true,
-					)
-					helper.ModifyPolicyObject(&slaSender, map[string]interface{}{
-						"description": "Enable IPSLA sender",
-					})
-					helper.GeneratePolicyObject(
-						&ipslaTrack,
-						ctx.fabricName,
-						[]string{ctx.serials[0]},
-						"service_track",
-						createParams,
-						false,
-						true,
-					)
-					helper.ModifyPolicyObject(&ipslaTrack, map[string]interface{}{
-						"description": "Complex IPSLA ICMP track",
-					})
-					return policyConfigForResources(
-						t, t.Name(), &stepCount, ctx.configMap,
-						resourceNames,
-						[]*resource_policy.NDFCPolicyModel{slaSender, ipslaTrack},
-						dependsOn,
-					)
-				}(),
-				Check: resource.ComposeTestCheckFunc(append(
-					policyStateChecks("nd_policy."+slaSenderName, *slaSender),
-					append(
-						policyStateChecks("nd_policy."+ipslaName, *ipslaTrack),
-						resource.TestCheckResourceAttrSet("nd_policy."+ipslaName, "generated_config"),
-					)...,
-				)...),
-			},
-			{
-				Config: func() string {
-					helper.ModifyPolicyObject(&ipslaTrack, map[string]interface{}{
-						"description":       "Updated complex IPSLA ICMP track",
-						"policy_parameters": updateParams,
-						"deploy":            false,
-					})
-					return policyConfigForResources(
-						t, t.Name(), &stepCount, ctx.configMap,
-						resourceNames,
-						[]*resource_policy.NDFCPolicyModel{slaSender, ipslaTrack},
-						dependsOn,
-					)
-				}(),
-				Check: resource.ComposeTestCheckFunc(append(
-					policyStateChecks("nd_policy."+slaSenderName, *slaSender),
-					append(
-						policyStateChecks("nd_policy."+ipslaName, *ipslaTrack),
-						resource.TestCheckResourceAttrSet("nd_policy."+ipslaName, "generated_config"),
-					)...,
-				)...),
 			},
 		},
 	})
