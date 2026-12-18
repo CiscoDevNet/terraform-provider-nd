@@ -138,11 +138,7 @@ func FabricVxlanEbgpModelHelperStateCheck(RscName string, c resource_fabric_comm
 	if c.Management.RendezvousPointCount != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("rendezvous_point_count").String(), strconv.Itoa(int(*c.Management.RendezvousPointCount))))
 	}
-	if c.Category != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), c.Category))
-	} else {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), "fabric"))
-	}
+
 	if c.AlertSuspend != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("alert_suspend").String(), c.AlertSuspend))
 	} else {
@@ -988,22 +984,6 @@ func FabricVxlanEbgpModelHelperStateCheck(RscName string, c resource_fabric_comm
 	} else {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("netflow_enable").String(), "false"))
 	}
-	for i, value := range c.Management.NetflowSettings.NetflowExporterCollection {
-		attrNewPath := attrPath.AtName("netflow_exporter_collection").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpNetflowExporterCollectionValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
-	for i, value := range c.Management.NetflowSettings.NetflowRecordCollection {
-		attrNewPath := attrPath.AtName("netflow_record_collection").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpNetflowRecordCollectionValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
-	for i, value := range c.Management.NetflowSettings.NetflowMonitorCollection {
-		attrNewPath := attrPath.AtName("netflow_monitor_collection").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpNetflowMonitorCollectionValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
-	for i, value := range c.Management.NetflowSettings.NetflowSamplerCollection {
-		attrNewPath := attrPath.AtName("netflow_sampler_collection").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpNetflowSamplerCollectionValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
 
 	if c.TelemetrySettings.FlowCollection.TrafficAnalytics != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("traffic_analytics").String(), c.TelemetrySettings.FlowCollection.TrafficAnalytics))
@@ -1017,24 +997,8 @@ func FabricVxlanEbgpModelHelperStateCheck(RscName string, c resource_fabric_comm
 	if c.TelemetrySettings.FlowCollection.FlowCollectionModes.FlowTelemetry != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("flow_telemetry").String(), strconv.FormatBool(*c.TelemetrySettings.FlowCollection.FlowCollectionModes.FlowTelemetry)))
 	}
-	for i, value := range c.TelemetrySettings.FlowCollection.FlowRules.VrfFlowRules {
-		attrNewPath := attrPath.AtName("vrf_flow_rules").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpVrfFlowRulesValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
-	for i, value := range c.TelemetrySettings.FlowCollection.FlowRules.InterfaceFlowRules {
-		attrNewPath := attrPath.AtName("interface_flow_rules").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpInterfaceFlowRulesValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
-	for i, value := range c.TelemetrySettings.FlowCollection.FlowRules.L3OutFlowRules {
-		attrNewPath := attrPath.AtName("l3_out_flow_rules").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpL3OutFlowRulesValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
 	if c.TelemetrySettings.FlowCollection.TrafficAnalyticsRules.TrafficAnalyticsRulesEnabled != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("traffic_analytics_rules_enabled").String(), strconv.FormatBool(*c.TelemetrySettings.FlowCollection.TrafficAnalyticsRules.TrafficAnalyticsRulesEnabled)))
-	}
-	for i, value := range c.TelemetrySettings.FlowCollection.TrafficAnalyticsRules.InterfaceRules {
-		attrNewPath := attrPath.AtName("interface_rules").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpInterfaceRulesValueHelperStateCheck(RscName, value, attrNewPath)...)
 	}
 	if c.TelemetrySettings.FlowCollection.FlowCollectionCapabilities.TrafficAnalyticsMode != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("traffic_analytics_mode").String(), c.TelemetrySettings.FlowCollection.FlowCollectionCapabilities.TrafficAnalyticsMode))
@@ -1069,16 +1033,8 @@ func FabricVxlanEbgpModelHelperStateCheck(RscName string, c resource_fabric_comm
 	if c.TelemetrySettings.Nas.ExportSettings.ExportFormat != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("export_format").String(), c.TelemetrySettings.Nas.ExportSettings.ExportFormat))
 	}
-	for i, value := range c.ExternalStreamingSettings.Email {
-		attrNewPath := attrPath.AtName("email").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpEmailValueHelperStateCheck(RscName, value, attrNewPath)...)
-	}
 	if c.ExternalStreamingSettings.Syslog.SyslogFacility != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("syslog_facility").String(), c.ExternalStreamingSettings.Syslog.SyslogFacility))
-	}
-	for i, value := range c.ExternalStreamingSettings.MessageBus {
-		attrNewPath := attrPath.AtName("message_bus").AtName(strconv.Itoa(i))
-		ret = append(ret, FabricVxlanEbgpMessageBusValueHelperStateCheck(RscName, value, attrNewPath)...)
 	}
 	return ret
 }

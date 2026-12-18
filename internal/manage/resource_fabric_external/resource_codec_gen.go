@@ -125,12 +125,6 @@ func (v *FabricExternalModel) SetModelData(jsonData *resource_fabric_common.NDFC
 		v.BgpAsn = types.StringNull()
 	}
 
-	if jsonData.Category != "" {
-		v.Category = types.StringValue(jsonData.Category)
-	} else {
-		v.Category = types.StringNull()
-	}
-
 	v.Location.SetValue(&jsonData.Location)
 
 	if jsonData.AlertSuspend != "" {
@@ -1809,12 +1803,6 @@ func (v FabricExternalModel) GetModelData() *resource_fabric_common.NDFCFabricCo
 		data.Management.BgpAsn = v.BgpAsn.ValueString()
 	} else {
 		data.Management.BgpAsn = ""
-	}
-
-	if !v.Category.IsNull() && !v.Category.IsUnknown() {
-		data.Category = v.Category.ValueString()
-	} else {
-		data.Category = ""
 	}
 
 	if !v.AlertSuspend.IsNull() && !v.AlertSuspend.IsUnknown() {

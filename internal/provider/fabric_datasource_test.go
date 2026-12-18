@@ -61,7 +61,7 @@ func TestAccFabricDataSource(t *testing.T) {
 	matchingChecks := []resource.TestCheckFunc{
 		resource.TestCheckResourceAttrPair(dataSourceName, "fabric_name", resourceName, "fabric_name"),
 		resource.TestCheckResourceAttrPair(dataSourceName, "license_tier", resourceName, "license_tier"),
-		resource.TestCheckResourceAttrPair(dataSourceName, "category", resourceName, "category"),
+		resource.TestCheckResourceAttr(dataSourceName, "category", "fabric"),
 		resource.TestCheckResourceAttrPair(dataSourceName, "security_domain", resourceName, "security_domain"),
 		resource.TestCheckResourceAttrPair(dataSourceName, "bgp_asn", resourceName, "bgp_asn"),
 	}
@@ -174,7 +174,7 @@ func TestAccFabricDataSource(t *testing.T) {
 						Check: resource.ComposeTestCheckFunc(
 							resource.TestCheckResourceAttrPair(caseDataSourceName, "fabric_name", caseResourceName, "fabric_name"),
 							resource.TestCheckResourceAttrPair(caseDataSourceName, "license_tier", caseResourceName, "license_tier"),
-							resource.TestCheckResourceAttrPair(caseDataSourceName, "category", caseResourceName, "category"),
+							resource.TestCheckResourceAttr(caseDataSourceName, "category", "fabric"),
 							resource.TestCheckResourceAttrPair(caseDataSourceName, "security_domain", caseResourceName, "security_domain"),
 							resource.TestCheckResourceAttrPair(caseDataSourceName, "bgp_asn", caseResourceName, "bgp_asn"),
 							resource.TestCheckResourceAttr(caseDataSourceName, "fabric_type", fabricCase.fabricType),

@@ -296,11 +296,6 @@ func FabricVxlanIbgpResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Skip Overlay Network Interface Attachments for Brownfield and Host Port Resync cases",
 				MarkdownDescription: "Skip Overlay Network Interface Attachments for Brownfield and Host Port Resync cases",
 			},
-			"category": schema.StringAttribute{
-				Optional:            true,
-				Description:         "Category name",
-				MarkdownDescription: "Category name",
-			},
 			"cdp": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -2408,7 +2403,6 @@ type FabricVxlanIbgpModel struct {
 	BootstrapSubnetCollection                  types.List    `tfsdk:"bootstrap_subnet_collection"`
 	BrownfieldNetworkNameFormat                types.String  `tfsdk:"brownfield_network_name_format"`
 	BrownfieldSkipOverlayNetworkAttachments    types.Bool    `tfsdk:"brownfield_skip_overlay_network_attachments"`
-	Category                                   types.String  `tfsdk:"category"`
 	Cdp                                        types.Bool    `tfsdk:"cdp"`
 	Cnp                                        types.String  `tfsdk:"cnp"`
 	ConnectivityDomainName                     types.String  `tfsdk:"connectivity_domain_name"`

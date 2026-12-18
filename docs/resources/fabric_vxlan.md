@@ -39,7 +39,6 @@ resource "nd_fabric_vxlan" "test_resource_fabric_vxlan_1" {
   multicast_group_subnet       = "239.1.1.0/25"
   tenant_routed_multicast      = false
   rendezvous_point_count       = 2
-  category                     = "fabric"
   location = {
     latitude  = 42.0
     longitude = 42.0
@@ -423,7 +422,6 @@ resource "nd_fabric_vxlan" "test_resource_fabric_vxlan_1" {
 - `border_bgp_as` (String) BGP AS number for border switches 1-4294967295 | 1-65535[.0-65535]
 - `brownfield_network_name_format` (String) Generated network name should be less than 64 characters
 - `brownfield_skip_overlay_network_attachments` (Boolean) Skip Overlay Network Interface Attachments for Brownfield and Host Port Resync cases
-- `category` (String) Category name
 - `cdp` (Boolean) Flag to enable CDP on the interface
 - `controller_status` (String) The controller status of the fabric_vxlan resource
 - `copp_policy` (String) Fabric Wide CoPP Policy. Customized CoPP policy should be provided when 'manual' is selected
@@ -886,5 +884,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 ```shell
 # Format of ID used for import:
 # fabric_name
-terraform import nd_fabric_vxlan.test_resource_fabric_vxlan_1 my_fabric
+terraform import nd_fabric_vxlan.test_resource_fabric_vxlan my_fabric
 ```

@@ -241,12 +241,6 @@ func (v *FabricVxlanEbgpModel) SetModelData(jsonData *resource_fabric_common.NDF
 		v.RendezvousPointCount = types.Int64Null()
 	}
 
-	if jsonData.Category != "" {
-		v.Category = types.StringValue(jsonData.Category)
-	} else {
-		v.Category = types.StringNull()
-	}
-
 	v.Location.SetValue(&jsonData.Location)
 
 	if jsonData.AlertSuspend != "" {
@@ -3168,12 +3162,6 @@ func (v FabricVxlanEbgpModel) GetModelData() *resource_fabric_common.NDFCFabricC
 
 	} else {
 		data.Management.RendezvousPointCount = nil
-	}
-
-	if !v.Category.IsNull() && !v.Category.IsUnknown() {
-		data.Category = v.Category.ValueString()
-	} else {
-		data.Category = ""
 	}
 
 	if !v.AlertSuspend.IsNull() && !v.AlertSuspend.IsUnknown() {

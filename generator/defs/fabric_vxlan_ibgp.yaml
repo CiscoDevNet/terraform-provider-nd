@@ -190,6 +190,7 @@ resource:
     type: String
     example: fabric
     description: Category name
+    tf_hide: true
   - model_name: location
     tf_name: location
     type: Struct
