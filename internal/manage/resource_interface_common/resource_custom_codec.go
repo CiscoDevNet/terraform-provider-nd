@@ -96,6 +96,14 @@ var collisionFieldJSONType = map[string]map[string]string{
 	"iosXeTrunkHost":   {"mtu": "number"},
 	// IPFM L3: routingTag is a string in IPFM templates.
 	"ipfmL3Port": {"mtu": "number", "prefix": "number", "routingTag": "string"},
+	// nx-os port-channel L2 templates: mtu is a string enum (default|jumbo).
+	"trunkPoHost":       {"mtu": "string"},
+	"accessPoHost":      {"mtu": "string"},
+	"dot1qTunnelPoHost": {"mtu": "string"},
+	"pvlanPoHost":       {"mtu": "string"},
+	// nx-os L3 port-channel (int_l3_port_channel): mtu (576-9216) and prefix
+	// (1-31) are integers; routingTag is a string.
+	"l3Po": {"mtu": "number", "prefix": "number", "routingTag": "string"},
 }
 
 type policyRaw struct {

@@ -1054,6 +1054,74 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 		}
 	}
 
+	if len(v.ConfigData.NetworkOS.Policy.MemberInterfaces) > 0 {
+		if len(v.ConfigData.NetworkOS.Policy.MemberInterfaces) != len(c.ConfigData.NetworkOS.Policy.MemberInterfaces) {
+			log.Printf("len(v.ConfigData.NetworkOS.Policy.MemberInterfaces)=%d, len(c.ConfigData.NetworkOS.Policy.MemberInterfaces)=%d", len(v.ConfigData.NetworkOS.Policy.MemberInterfaces), len(c.ConfigData.NetworkOS.Policy.MemberInterfaces))
+			return RequiresUpdate
+		}
+		seen := make(map[string]int, len(c.ConfigData.NetworkOS.Policy.MemberInterfaces))
+		for _, s := range c.ConfigData.NetworkOS.Policy.MemberInterfaces {
+			seen[s]++
+		}
+		for _, s := range v.ConfigData.NetworkOS.Policy.MemberInterfaces {
+			if seen[s] == 0 {
+				log.Printf("v.ConfigData.NetworkOS.Policy.MemberInterfaces has %s, not present in c.ConfigData.NetworkOS.Policy.MemberInterfaces", s)
+				return RequiresUpdate
+			}
+			seen[s]--
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.CopyDescription != nil && c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		if *v.ConfigData.NetworkOS.Policy.CopyDescription != *c.ConfigData.NetworkOS.Policy.CopyDescription {
+			log.Printf("v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription, *c.ConfigData.NetworkOS.Policy.CopyDescription)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription)
+		} else if c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *c.ConfigData.NetworkOS.Policy.CopyDescription)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil && c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpSuspend != *c.ConfigData.NetworkOS.Policy.LacpSuspend {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend, *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend)
+		} else if c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil && c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpPortPriority != *c.ConfigData.NetworkOS.Policy.LacpPortPriority {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority, *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpRate != "" {
+		if v.ConfigData.NetworkOS.Policy.LacpRate != c.ConfigData.NetworkOS.Policy.LacpRate {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+	}
+
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {
 		log.Printf("len(v.ConfigData.NetworkOS.Policy.AssociationList)=%d, len(c.ConfigData.NetworkOS.Policy.AssociationList)=%d", len(v.ConfigData.NetworkOS.Policy.AssociationList), len(c.ConfigData.NetworkOS.Policy.AssociationList))
 		return RequiresUpdate
@@ -2317,6 +2385,89 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.WanLink=%v", *c.ConfigData.NetworkOS.Policy.WanLink)
 		v.ConfigData.NetworkOS.Policy.WanLink = new(bool)
 		*v.ConfigData.NetworkOS.Policy.WanLink = *c.ConfigData.NetworkOS.Policy.WanLink
+	}
+
+	if len(v.ConfigData.NetworkOS.Policy.MemberInterfaces) == 0 {
+		if len(c.ConfigData.NetworkOS.Policy.MemberInterfaces) > 0 {
+			log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.MemberInterfaces empty, c has %d entries", len(c.ConfigData.NetworkOS.Policy.MemberInterfaces))
+			v.ConfigData.NetworkOS.Policy.MemberInterfaces = c.ConfigData.NetworkOS.Policy.MemberInterfaces
+		}
+	} else {
+		changed := len(v.ConfigData.NetworkOS.Policy.MemberInterfaces) != len(c.ConfigData.NetworkOS.Policy.MemberInterfaces)
+		if !changed {
+			seen := make(map[string]int, len(c.ConfigData.NetworkOS.Policy.MemberInterfaces))
+			for _, s := range c.ConfigData.NetworkOS.Policy.MemberInterfaces {
+				seen[s]++
+			}
+			for _, s := range v.ConfigData.NetworkOS.Policy.MemberInterfaces {
+				if seen[s] == 0 {
+					changed = true
+					break
+				}
+				seen[s]--
+			}
+		}
+		if changed {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.MemberInterfaces=%v, c.ConfigData.NetworkOS.Policy.MemberInterfaces=%v", v.ConfigData.NetworkOS.Policy.MemberInterfaces, c.ConfigData.NetworkOS.Policy.MemberInterfaces)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.CopyDescription != nil && c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		if *v.ConfigData.NetworkOS.Policy.CopyDescription != *c.ConfigData.NetworkOS.Policy.CopyDescription {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription, *c.ConfigData.NetworkOS.Policy.CopyDescription)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.nil", *v.ConfigData.NetworkOS.Policy.CopyDescription)
+	} else if c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *c.ConfigData.NetworkOS.Policy.CopyDescription)
+		v.ConfigData.NetworkOS.Policy.CopyDescription = new(bool)
+		*v.ConfigData.NetworkOS.Policy.CopyDescription = *c.ConfigData.NetworkOS.Policy.CopyDescription
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil && c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpSuspend != *c.ConfigData.NetworkOS.Policy.LacpSuspend {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend, *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.nil", *v.ConfigData.NetworkOS.Policy.LacpSuspend)
+	} else if c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+		v.ConfigData.NetworkOS.Policy.LacpSuspend = new(bool)
+		*v.ConfigData.NetworkOS.Policy.LacpSuspend = *c.ConfigData.NetworkOS.Policy.LacpSuspend
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil && c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpPortPriority != *c.ConfigData.NetworkOS.Policy.LacpPortPriority {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority, *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=nil", *v.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		v.ConfigData.NetworkOS.Policy.LacpPortPriority = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.LacpPortPriority=nil, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		*v.ConfigData.NetworkOS.Policy.LacpPortPriority = *c.ConfigData.NetworkOS.Policy.LacpPortPriority
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpRate != c.ConfigData.NetworkOS.Policy.LacpRate {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
 	}
 
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {

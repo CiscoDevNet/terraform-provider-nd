@@ -978,6 +978,73 @@ resource:
       - policy
       example: false
 
+    - model_name: ports
+      tf_name: member_interfaces
+      description: Member interfaces of the port-channel, one entry per port
+        (for example `["eth1/29", "eth1/30"]`).
+      type: List:String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '["eth1/29"]'
+    - model_name: copyDescription
+      tf_name: copy_description
+      description: Copy the port-channel description to all member interfaces.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: lacpSuspend
+      tf_name: lacp_suspend
+      description: Disable LACP suspend-individual. When set, LACP puts the port
+        in the individual state instead of suspending it if no LACP BPDU is
+        received from the peer.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: lacpPortPriority
+      tf_name: lacp_port_priority
+      description: LACP port priority on member interfaces (1-65535). ND default is 32768.
+      type: Int64
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 32768
+    - model_name: lacpRate
+      tf_name: lacp_rate
+      description: 'Rate at which LACP control packets are sent: `normal` (30 seconds)
+        or `fast` (1 second). Set on member interfaces.'
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: normal
+
     # --- Array-of-object attributes ---
 
     - model_name: associationList
