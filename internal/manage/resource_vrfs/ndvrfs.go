@@ -23,14 +23,11 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"sync"
-	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"terraform-provider-nd/internal/common/ndapi"
 	commontypes "terraform-provider-nd/internal/common/types"
-	"terraform-provider-nd/internal/common/utils"
 	"terraform-provider-nd/internal/manage/api"
 	"terraform-provider-nd/internal/manage/deployment"
 
@@ -150,6 +147,7 @@ type vrfOperationSummary struct {
 	Accepted       []string
 	Failed         []string
 	FailedMessages map[string]string
+	ResyncRejected map[string]bool
 	Missing        []string
 	Duplicate      []string
 	Unexpected     []string
@@ -189,6 +187,8 @@ type remoteAttachment struct {
 	Base         map[string]any
 	Attached     bool
 	PeerSwitchID string
+	SwitchFabric string
+	VRFID        *int64
 	ErrorMessage string
 }
 
@@ -201,12 +201,6 @@ type attachmentOperationResult struct {
 	SwitchID string `json:"switchId"`
 	Status   string `json:"status"`
 	Message  string `json:"message"`
-}
-
-type attachmentDeploymentEvidence struct {
-	acceptedSubmission    bool
-	observedAfterAccepted bool
-	unresolved            map[attachmentID]struct{}
 }
 
 type attachmentCounts struct {
@@ -480,9 +474,8 @@ func (r *vrfsResource) createVRFs(ctx context.Context, plan, config VrfsModel, a
 		progress.failUnaccepted(definitionLabels)
 	}
 	rollbackNeeded := definitionCreateFailed && len(acceptedCreates) != 0
-	reconcileEvidence := make(map[attachmentID]vrfAttachmentReconcileEvidence)
 	if mutationErr == nil && len(desiredAttachments) != 0 {
-		accepted, attempted, converged, writeAttempted, reconcileErr := r.reconcileDesiredAttachments(ctx, fabricName, vrfType, desiredAttachments, nil, nil, nil, nil, reconcileEvidence)
+		accepted, attempted, converged, writeAttempted, reconcileErr := r.reconcileDesiredAttachments(ctx, fabricName, vrfType, desiredAttachments, nil, nil, nil, nil)
 		progress.accept(attachmentProgressLabels("reconcile", accepted)...)
 		progress.accept(attachmentProgressLabels("reconcile", converged)...)
 		if reconcileErr != nil {
@@ -497,19 +490,15 @@ func (r *vrfsResource) createVRFs(ctx context.Context, plan, config VrfsModel, a
 	deployFailed := false
 	failedDeploy := make(map[attachmentID]struct{})
 	retryDeploy := make(map[attachmentID]struct{})
-	var retrySwitchSync map[attachmentID]struct{}
 	if mutationErr == nil {
-		deployed := r.runVRFAttachmentDeployment(ctx, fabricName, deployTargets, nil, false)
+		deployed := r.runVRFAttachmentDeployment(ctx, fabricName, deployTargets, false, nil)
 		failedDeploy = deployed.failed
 		retryDeploy = deployed.retryDeploy
-		retrySwitchSync = deployed.retrySync
 		progress.accept(attachmentProgressLabels("deploy", deployed.accepted)...)
 		progress.fail(attachmentProgressLabels("deploy", failedDeploy)...)
 		if deployed.deployErr != nil {
 			mutationErr = deployed.deployErr
 			deployFailed = true
-		} else {
-			mutationErr = deployed.syncErr
 		}
 	}
 
@@ -555,9 +544,6 @@ func (r *vrfsResource) createVRFs(ctx context.Context, plan, config VrfsModel, a
 	if refreshed != nil && deployRetryOut != nil {
 		for id := range retryDeploy {
 			(*deployRetryOut)[id] = deployRetryIntent{}
-		}
-		for id := range retrySwitchSync {
-			(*deployRetryOut)[id] = reconcileEvidence[id].switchSyncRetry(nil)
 		}
 	}
 	if deployFailed && refreshErr == nil {
@@ -661,6 +647,19 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 			return nil, fmt.Errorf("VRF %q `vrf_id` is immutable after creation", name)
 		}
 	}
+	removeNames := make([]string, 0, len(deletes))
+	for _, name := range deletes {
+		_, found, err := r.readVRFDefinition(ctx, fabricName, name, vrfType)
+		if err != nil {
+			return nil, err
+		}
+		if found {
+			removeNames = append(removeNames, name)
+		}
+	}
+	if err := r.checkVRFNetworkDependencies(ctx, fabricName, removeNames); err != nil {
+		return nil, err
+	}
 	// Resolve prior identities first. Existing serial-keyed state can seed the
 	// private map without inventory, and every previously recorded selector uses
 	// its original canonical switch even if current inventory has drifted.
@@ -690,12 +689,6 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 			}()
 		}
 	}
-	for _, id := range sortedAttachmentIDs(retainedDeployRetry) {
-		intent := retainedDeployRetry[id]
-		if intent.switchSyncOnly && intent.vni == nil {
-			return nil, fmt.Errorf("VRF attachment %s switch sync retry has no previously verified VNI", attachmentLabel(id))
-		}
-	}
 	knownExplicitAttachments := make(map[attachmentID]struct{}, len(priorAttachments)+len(desiredAttachments))
 	for id := range priorAttachments {
 		knownExplicitAttachments[id] = struct{}{}
@@ -719,7 +712,6 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 	}
 	potentialDeployLabels := attachmentProgressLabels("deploy", potentialDeployTargets)
 	var createDefinitions []map[string]any
-	var removeNames []string
 	removedAttachments := make(map[attachmentID]struct{})
 	detachedAttachments := make(map[attachmentID]struct{})
 	observedDetachedAttachments := make(map[attachmentID]struct{})
@@ -733,7 +725,6 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 	rollbackEligible := make(map[string]struct{})
 	acceptedUpdates := make(map[string]*int64)
 	attachmentPreflight := make(map[string]vrfAttachmentPreflight)
-	reconcileEvidence := make(map[attachmentID]vrfAttachmentReconcileEvidence)
 	guardedRetryVNIs := make(map[string]*int64)
 	var beforeMutationAttachments map[attachmentID]remoteAttachment
 	rollbackResult := vrfCreateRollbackResult{}
@@ -848,18 +839,6 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 		}
 		updates = existingUpdates
 
-		removeNames = make([]string, 0, len(deletes))
-		for _, name := range deletes {
-			_, found, err := r.readVRFDefinition(ctx, fabricName, name, vrfType)
-			if err != nil {
-				return err
-			}
-			if !found {
-				continue
-			}
-			removeNames = append(removeNames, name)
-		}
-
 		adds = sortedUniqueStrings(adds)
 		for _, name := range adds {
 			_, found, err := r.readVRFDefinition(ctx, fabricName, name, vrfType)
@@ -927,15 +906,12 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 				continue
 			}
 			actual, found := attachmentPreflight[id.VRFName]
-			if !found && intent.switchSyncOnly {
-				return fmt.Errorf("VRF attachment %s switch sync retry could not verify the current VNI", attachmentLabel(id))
-			}
 			if found {
 				if err := verifyDeployRetryVNI(id.VRFName, expected, actual.vni); err != nil {
 					return err
 				}
 			}
-			if intent.switchSyncOnly || managedAttachments[id].Attached {
+			if managedAttachments[id].Attached {
 				guardedRetryVNIs[id.VRFName] = expected
 			} else {
 				delete(retainedDeployRetry, id)
@@ -1090,7 +1066,7 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 		createRecoveryNames = slices.Clone(adds)
 		var convergedAttachments map[attachmentID]struct{}
 		touchedAttachments, attemptedAttachmentWrites, convergedAttachments, attachmentWriteAttempted, err = r.reconcileDesiredAttachments(
-			ctx, fabricName, vrfType, desiredAttachments, knownExplicitAttachments, detachedAttachments, confirmedCreates, guardedRetryVNIs, reconcileEvidence,
+			ctx, fabricName, vrfType, desiredAttachments, knownExplicitAttachments, detachedAttachments, confirmedCreates, guardedRetryVNIs,
 		)
 		for id := range touchedAttachments {
 			if _, tracked := confirmedCreates[id.VRFName]; tracked {
@@ -1164,42 +1140,31 @@ func (r *vrfsResource) updateVRFs(ctx context.Context, plan, config, state VrfsM
 			}
 		}
 		deployTargets = updateDeployTargets(config, state, configured, prior, desiredAttachments, actualDefinitionChanges, touchedAttachments)
-		verifyTargets := make(map[attachmentID]struct{})
-		for id, intent := range retainedDeployRetry {
-			current := reconcileEvidence[id]
-			if _, needsDeploy := deployTargets[id]; !needsDeploy && intent.switchSyncOnly && current.stillDeployed &&
-				current.vni != nil && intent.vni != nil && *current.vni == *intent.vni {
-				verifyTargets[id] = struct{}{}
-				continue
+		retryOnly := make(map[attachmentID]int64)
+		for id := range retainedDeployRetry {
+			if _, selected := deployTargets[id]; !selected {
+				// Readback of a previously active retry can settle without a
+				// duplicate write only for the same observed definition.
+				if observed := attachmentPreflight[id.VRFName]; observed.vni != nil && beforeMutationAttachments[id].Attached {
+					retryOnly[id] = *observed.vni
+				}
 			}
 			deployTargets[id] = struct{}{}
 		}
 		deployLabels := attachmentProgressLabels("deploy", deployTargets)
 		progress.unrequest(potentialDeployLabels...)
 		progress.request(deployLabels...)
-		deployed := r.runVRFAttachmentDeployment(ctx, fabricName, deployTargets, verifyTargets, false)
+		deployed := r.runVRFAttachmentDeployment(ctx, fabricName, deployTargets, false, retryOnly)
 		failedDeploy = deployed.failed
 		retryDeploy = deployed.retryDeploy
 		progress.accept(attachmentProgressLabels("deploy", deployed.accepted)...)
 		progress.fail(attachmentProgressLabels("deploy", failedDeploy)...)
-		verifyTargets = deployed.retrySync
-		err := errors.Join(deployed.deployErr, deployed.syncErr)
+		err := deployed.deployErr
 		if err != nil {
 			mutationErr = err
 			deployFailed = true
 			if deployRetryOut != nil {
-				*deployRetryOut = make(deployRetryPairs, len(retryDeploy)+len(verifyTargets))
-				added := stringSet(adds...)
-				for id := range verifyTargets {
-					var priorVNI *int64
-					if _, addedDefinition := added[id.VRFName]; !addedDefinition {
-						priorVNI = retainedDeployRetry[id].vni
-						if priorVNI == nil {
-							priorVNI = attachmentPreflight[id.VRFName].vni
-						}
-					}
-					(*deployRetryOut)[id] = reconcileEvidence[id].switchSyncRetry(priorVNI)
-				}
+				*deployRetryOut = make(deployRetryPairs, len(retryDeploy))
 				for id := range retryDeploy {
 					(*deployRetryOut)[id] = deployRetryIntent{vni: retainedDeployRetry[id].vni}
 				}
@@ -1264,6 +1229,9 @@ func (r *vrfsResource) deleteVRFs(ctx context.Context, state VrfsModel, attachme
 	}
 	if len(existing) == 0 {
 		return nil, caseVariants, nil
+	}
+	if err := r.checkVRFNetworkDependencies(ctx, fabricName, existing); err != nil {
+		return nil, caseVariants, err
 	}
 	priorAttachments, err := r.resolveAttachmentSelectors(ctx, fabricName, existingValues, attachmentIDs, true)
 	if err != nil {
@@ -1611,21 +1579,63 @@ func (r *vrfsResource) removeVRFDefinitions(ctx context.Context, fabricName stri
 		"fabric_name": fabricName,
 		"count":       len(names),
 	})
-	payload, err := json.Marshal(map[string]any{"vrfNames": names})
-	if err != nil {
-		return summary, nil, fmt.Errorf("VRF remove payload could not be encoded")
-	}
 	client := api.NewVrfAPI(r.manageClient.ApiClient, fabricName).Remove()
 	opts := ndapi.APIOptions{DisablePayloadLog: true, Context: ctx}
-	result, err := client.Post(payload, &opts)
-	response := []byte(result.Raw)
-	err = ndapi.ClassifyRequestError(http.MethodPost, client.PostUrl(), response, err)
-	if err != nil {
-		return summary, nil, fmt.Errorf("VRF remove request failed: %w", err)
+	var operationErr error
+	var retryMessages map[string]string
+	summary.FailedMessages = make(map[string]string)
+	for attempt := 0; ; attempt++ {
+		payload, err := json.Marshal(map[string][]string{"vrfNames": names})
+		if err != nil {
+			operationErr = fmt.Errorf("VRF remove payload could not be encoded")
+			break
+		}
+		result, requestErr := client.Post(payload, &opts)
+		response := []byte(result.Raw)
+		requestErr = ndapi.ClassifyRequestError(http.MethodPost, client.PostUrl(), response, requestErr)
+		if requestErr != nil {
+			operationErr = fmt.Errorf("VRF remove request failed: %w", requestErr)
+			break
+		}
+		batch, err := validateVRFOperationResults(names, response)
+		if err != nil {
+			operationErr = fmt.Errorf("VRF remove response was malformed")
+			break
+		}
+		summary.Accepted = append(summary.Accepted, batch.Accepted...)
+		summary.Missing = append(summary.Missing, batch.Missing...)
+		summary.Duplicate = append(summary.Duplicate, batch.Duplicate...)
+		summary.Unexpected = append(summary.Unexpected, batch.Unexpected...)
+		retryMessages = nil
+		canRetry := attempt < api.DefinitionRemoveMaxRetries &&
+			len(batch.Missing) == 0 && len(batch.Duplicate) == 0 && len(batch.Unexpected) == 0
+		var retryNames []string
+		for _, name := range batch.Failed {
+			message := batch.FailedMessages[name]
+			if canRetry && batch.ResyncRejected[name] {
+				if retryMessages == nil {
+					retryMessages = make(map[string]string)
+				}
+				retryNames = append(retryNames, name)
+				retryMessages[name] = message
+				continue
+			}
+			summary.Failed = append(summary.Failed, name)
+			if message != "" {
+				summary.FailedMessages[name] = message
+			}
+		}
+		if len(retryNames) == 0 {
+			break
+		}
+		names = retryNames
+		if operationErr = api.WaitForDefinitionRemoveRetry(ctx); operationErr != nil {
+			break
+		}
 	}
-	summary, err = validateVRFOperationResults(names, response)
-	if err != nil {
-		return summary, nil, fmt.Errorf("VRF remove response was malformed")
+	if len(retryMessages) != 0 {
+		summary.Failed = append(summary.Failed, names...)
+		maps.Copy(summary.FailedMessages, retryMessages)
 	}
 	acceptedResults := slices.Clone(summary.Accepted)
 	var verificationErrors []error
@@ -1694,7 +1704,7 @@ func (r *vrfsResource) removeVRFDefinitions(ctx context.Context, fabricName stri
 		}
 		verificationErrors = append(verificationErrors, fmt.Errorf("VRF %q still exists after remove", name))
 	}
-	return summary, confirmedAbsent, errors.Join(resultErr, errors.Join(verificationErrors...))
+	return summary, confirmedAbsent, errors.Join(operationErr, resultErr, errors.Join(verificationErrors...))
 }
 
 // rollbackCreatedVRFs removes only definitions whose create result explicitly
@@ -1924,6 +1934,12 @@ func validateVRFOperationResults(requested []string, body []byte) (vrfOperationS
 						summary.FailedMessages = make(map[string]string)
 					}
 					summary.FailedMessages[name] = message
+					if api.IsFabricResyncRemovalRejection(matches[0].Status, message) {
+						if summary.ResyncRejected == nil {
+							summary.ResyncRejected = make(map[string]bool)
+						}
+						summary.ResyncRejected[name] = true
+					}
 				}
 			}
 		default:
@@ -2074,9 +2090,26 @@ func retainAttachmentSwitchIDs(ctx context.Context, identities attachmentSwitchI
 }
 
 func (r *vrfsResource) queryVRFAttachments(ctx context.Context, fabricName, vrfName string, guard *ndapi.LockGuard) (map[attachmentID]remoteAttachment, error) {
-	payload, err := json.Marshal(map[string]any{"vrfNames": []string{vrfName}})
+	return r.queryVRFAttachmentRows(ctx, fabricName, []string{vrfName}, nil, guard)
+}
+
+func (r *vrfsResource) queryVRFAttachmentRows(ctx context.Context, fabricName string, names, switches []string, guard *ndapi.LockGuard) (map[attachmentID]remoteAttachment, error) {
+	label := "VRF"
+	if len(names) == 1 {
+		label = fmt.Sprintf("VRF %q", names[0])
+	}
+	if len(names) == 0 {
+		return nil, fmt.Errorf("%s attachment query requires an exact name scope", label)
+	}
+	scope := map[string][]string{"vrfNames": names}
+	if len(switches) != 0 {
+		scope["switchIds"] = switches
+	}
+	expectedNames := stringSet(names...)
+	expectedSwitches := stringSet(switches...)
+	payload, err := json.Marshal(scope)
 	if err != nil {
-		return nil, fmt.Errorf("VRF %q attachment query payload could not be encoded", vrfName)
+		return nil, fmt.Errorf("%s attachment query payload could not be encoded", label)
 	}
 	result := make(map[attachmentID]remoteAttachment)
 	offset := 0
@@ -2095,43 +2128,58 @@ func (r *vrfsResource) queryVRFAttachments(ctx context.Context, fabricName, vrfN
 		}
 		err = ndapi.ClassifyRequestError(http.MethodPost, request.PostUrl(), response, err)
 		if err != nil {
-			return nil, fmt.Errorf("VRF %q attachment query failed: %w", vrfName, err)
+			if guard != nil {
+				return nil, deployment.AttachmentRequestError(label+" attachment query failed", err)
+			}
+			return nil, fmt.Errorf("%s attachment query failed: %w", label, err)
 		}
 		var envelope attachmentQueryEnvelope
 		if err := json.Unmarshal(response, &envelope); err != nil {
-			return nil, fmt.Errorf("VRF %q attachment query response was malformed", vrfName)
+			return nil, fmt.Errorf("%s attachment query response was malformed", label)
 		}
 		if envelope.Attachments == nil {
-			return nil, fmt.Errorf("VRF %q attachment query response omitted attachments", vrfName)
+			return nil, fmt.Errorf("%s attachment query response omitted attachments", label)
 		}
 		counts, err := normalizedAttachmentCounts(envelope.Meta, envelope.Metadata)
 		if err != nil {
-			return nil, fmt.Errorf("VRF %q attachment query pagination was invalid: %w", vrfName, err)
+			return nil, fmt.Errorf("%s attachment query pagination was invalid: %w", label, err)
 		}
 		if total == -1 {
 			total = counts.Total
 		} else if total != counts.Total {
-			return nil, fmt.Errorf("VRF %q attachment query total changed during pagination", vrfName)
+			return nil, fmt.Errorf("%s attachment query total changed during pagination", label)
 		}
 		for _, raw := range *envelope.Attachments {
-			attachment, err := filterAttachmentRow(raw, vrfName)
+			attachment, err := filterAttachmentQueryRow(raw, expectedNames, label, guard != nil)
 			if err != nil {
 				return nil, err
 			}
+			if attachment.SwitchFabric != "" && attachment.SwitchFabric != fabricName {
+				return nil, fmt.Errorf("VRF %q attachment on switch %q returned switch fabric %q, expected %q", attachment.ID.VRFName, attachment.ID.SwitchID, attachment.SwitchFabric, fabricName)
+			}
+			if len(expectedSwitches) != 0 {
+				_, expected := expectedSwitches[attachment.ID.SwitchID]
+				if !expected {
+					return nil, fmt.Errorf("%s attachment query returned an unexpected switch", label)
+				}
+			}
 			if _, duplicate := result[attachment.ID]; duplicate {
-				return nil, fmt.Errorf("VRF %q attachment query returned duplicate switch %q", vrfName, attachment.ID.SwitchID)
+				if len(names) == 1 {
+					return nil, fmt.Errorf("%s attachment query returned duplicate switch %q", label, attachment.ID.SwitchID)
+				}
+				return nil, fmt.Errorf("%s attachment query returned duplicate pair %s", label, attachmentLabel(attachment.ID))
 			}
 			result[attachment.ID] = attachment
 		}
 		offset += len(*envelope.Attachments)
 		if offset > total || counts.Remaining != total-offset {
-			return nil, fmt.Errorf("VRF %q attachment query counts did not match returned rows", vrfName)
+			return nil, fmt.Errorf("%s attachment query counts did not match returned rows", label)
 		}
 		if counts.Remaining == 0 {
 			return result, nil
 		}
 		if len(*envelope.Attachments) == 0 || offset >= total {
-			return nil, fmt.Errorf("VRF %q attachment query did not make pagination progress", vrfName)
+			return nil, fmt.Errorf("%s attachment query did not make pagination progress", label)
 		}
 	}
 }
@@ -2165,24 +2213,33 @@ func equalAttachmentCounts(left, right *attachmentCounts) bool {
 	return *left.Total == *right.Total && *left.Remaining == *right.Remaining
 }
 
-func filterAttachmentRow(raw json.RawMessage, expectedVRF string) (remoteAttachment, error) {
+func filterAttachmentQueryRow(raw json.RawMessage, expectedNames map[string]struct{}, label string, guarded bool) (remoteAttachment, error) {
 	var attachment remoteAttachment
 	var source map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &source); err != nil {
-		return attachment, fmt.Errorf("VRF %q attachment response row was malformed", expectedVRF)
+		return attachment, fmt.Errorf("%s attachment response row was malformed", label)
 	}
 	var identity struct {
 		VRFName      string `json:"vrfName"`
 		SwitchID     string `json:"switchId"`
 		PeerSwitchID string `json:"peerSwitchId"`
+		SwitchFabric string `json:"switchFabricName"`
+		VRFID        *int64 `json:"vrfId"`
 		Attach       *bool  `json:"attach"`
 		Status       string `json:"status"`
 		ErrorMessage string `json:"errorMessage"`
 	}
-	if err := json.Unmarshal(raw, &identity); err != nil || identity.VRFName != expectedVRF || identity.SwitchID == "" || identity.Attach == nil {
-		return attachment, fmt.Errorf("VRF %q attachment response identity was invalid", expectedVRF)
+	if err := json.Unmarshal(raw, &identity); err != nil {
+		return attachment, fmt.Errorf("%s attachment response identity was invalid", label)
+	}
+	expectedVRF := identity.VRFName
+	if _, expected := expectedNames[expectedVRF]; !expected || identity.SwitchID == "" || identity.Attach == nil {
+		return attachment, fmt.Errorf("%s attachment response identity was invalid", label)
 	}
 	if !knownVRFStatus(identity.Status) {
+		if guarded {
+			return attachment, fmt.Errorf("VRF %q attachment %q returned an unknown status", expectedVRF, identity.SwitchID)
+		}
 		return attachment, fmt.Errorf("VRF %q attachment %q returned unknown status %q", expectedVRF, identity.SwitchID, identity.Status)
 	}
 	attachment.ID = attachmentID{VRFName: identity.VRFName, SwitchID: identity.SwitchID}
@@ -2190,6 +2247,8 @@ func filterAttachmentRow(raw json.RawMessage, expectedVRF string) (remoteAttachm
 	attachment.Value.AttachState = identity.Status
 	attachment.Value.Attached = identity.Attach
 	attachment.PeerSwitchID = identity.PeerSwitchID
+	attachment.SwitchFabric = identity.SwitchFabric
+	attachment.VRFID = identity.VRFID
 	attachment.ErrorMessage = identity.ErrorMessage
 
 	allowedTop := stringSet(
@@ -2565,29 +2624,10 @@ func plannedAttachmentWriteTargets(ctx context.Context, desired, prior map[attac
 	return targets, nil
 }
 
-// Keep evidence from reconciliation's last exact lookup. Preflight can see a
-// deployed row that has become pending by the time we decide what to write.
-type vrfAttachmentReconcileEvidence struct {
-	vni           *int64
-	stillDeployed bool
-}
-
-func (e vrfAttachmentReconcileEvidence) switchSyncRetry(priorVNI *int64) deployRetryIntent {
-	for _, vni := range []*int64{e.vni, priorVNI} {
-		if vni != nil && *vni >= 1 && *vni <= 16777214 {
-			return deployRetryIntent{vni: vni, switchSyncOnly: true}
-		}
-	}
-	// A deployed attachment without verified identity still needs switch
-	// verification, but neither verification nor redeploy is safe on retry.
-	return deployRetryIntent{switchSyncOnly: true}
-}
-
 func (r *vrfsResource) reconcileDesiredAttachments(
 	ctx context.Context, fabricName, vrfType string,
 	desired map[attachmentID]resolvedAttachment, knownExplicit, pendingCleanup map[attachmentID]struct{},
 	confirmedCreates confirmedVRFCreates, guardedRetryVNIs map[string]*int64,
-	evidence map[attachmentID]vrfAttachmentReconcileEvidence,
 ) (accepted, attempted, converged map[attachmentID]struct{}, writeAttempted bool, err error) {
 	if len(desired) == 0 {
 		return nil, nil, nil, false, nil
@@ -2631,9 +2671,6 @@ func (r *vrfsResource) reconcileDesiredAttachments(
 			changed, err := attachmentNeedsWrite(ctx, desired[id], current, definition)
 			if err != nil {
 				return nil, nil, converged, false, fmt.Errorf("VRF attachment %s: %w", attachmentLabel(id), err)
-			}
-			evidence[id] = vrfAttachmentReconcileEvidence{
-				vni: definition.VrfId, stillDeployed: !changed && current.Attached && current.Value.AttachState == "deployed",
 			}
 			if !changed {
 				converged[id] = struct{}{}
@@ -2778,351 +2815,130 @@ type vrfAttachmentDeploymentResult struct {
 	accepted    map[attachmentID]struct{}
 	failed      map[attachmentID]struct{}
 	retryDeploy map[attachmentID]struct{}
-	retrySync   map[attachmentID]struct{}
 	deployErr   error
-	syncErr     error
 }
 
 func (r *vrfsResource) deployVRFCleanup(ctx context.Context, fabricName string, ids map[attachmentID]struct{}) (accepted, failed map[attachmentID]struct{}, err error) {
-	result := r.runVRFAttachmentDeployment(ctx, fabricName, ids, nil, true)
+	result := r.runVRFAttachmentDeployment(ctx, fabricName, ids, true, nil)
 	return result.accepted, result.failed, result.deployErr
 }
 
-func (r *vrfsResource) runVRFAttachmentDeployment(ctx context.Context, fabricName string, ids, verifyOnly map[attachmentID]struct{}, cleanup bool) (result vrfAttachmentDeploymentResult) {
-	if len(ids) == 0 && len(verifyOnly) == 0 {
+func (r *vrfsResource) runVRFAttachmentDeployment(ctx context.Context, fabricName string, ids map[attachmentID]struct{}, cleanup bool, retryOnly map[attachmentID]int64) (result vrfAttachmentDeploymentResult) {
+	if len(ids) == 0 {
 		return result
 	}
-	result.retrySync = verifyOnly
-	// Keep the fabric lock through attachment convergence and the final switch
-	// sync check so other writes to this fabric wait until verification finishes.
-	// Detach cleanup releases the lock after attachment convergence.
-	err := deployment.WithAttachmentDeployLock(ctx, fabricName, func(guard *ndapi.LockGuard, converge func([]deployment.AttachmentConvergenceRequest) []error) {
-		result.accepted, result.failed, result.retryDeploy, result.deployErr = r.convergeVRFAttachments(fabricName, ids, cleanup, guard, converge)
-		if !cleanup {
-			result.retrySync = mergeAttachmentIDSets(verifyOnly, result.accepted)
-			if result.deployErr == nil {
-				result.retrySync, result.syncErr = r.waitForVRFSwitchSync(ctx, fabricName, result.retrySync, guard)
-			}
-		}
-	})
-	if err != nil {
-		if len(ids) != 0 {
-			result.retryDeploy = ids
-			result.deployErr = fmt.Errorf("%w: attachment deployment cancelled before admission: %w", deployment.ErrNotAdmitted, err)
-		} else {
-			result.syncErr = fmt.Errorf("switch sync could not be verified: %w", err)
-		}
-	}
-	return result
-}
-
-func (r *vrfsResource) convergeVRFAttachments(fabricName string, ids map[attachmentID]struct{}, cleanup bool, guard *ndapi.LockGuard, converge func([]deployment.AttachmentConvergenceRequest) []error) (accepted, failed, retry map[attachmentID]struct{}, err error) {
-	accepted = make(map[attachmentID]struct{})
-	failed = make(map[attachmentID]struct{})
-	retry = make(map[attachmentID]struct{})
-	if len(ids) == 0 {
-		return accepted, failed, retry, nil
-	}
-	byVRF := make(map[string][]string)
-	for _, id := range sortedAttachmentIDs(ids) {
-		byVRF[id.VRFName] = append(byVRF[id.VRFName], id.SwitchID)
-	}
-	vrfNames := slices.Sorted(maps.Keys(byVRF))
-
-	groups := make([]map[attachmentID]struct{}, 0, len(vrfNames))
-	evidence := make([]*attachmentDeploymentEvidence, 0, len(vrfNames))
-	requests := make([]deployment.AttachmentConvergenceRequest, 0, len(vrfNames))
-	groupErrors := make([]error, 0)
-	// Admitted groups schedule independently. Serialize their requests so
-	// observations cannot interrupt a preview/deploy pair, including retries.
-	var requestMu sync.Mutex
-	for _, vrfName := range vrfNames {
-		switchIDs := byVRF[vrfName]
-		scope := map[string]any{"vrfNames": []string{vrfName}, "switchIds": switchIDs}
-		payload, err := json.Marshal(scope)
-		if err != nil {
-			groupErrors = append(groupErrors, fmt.Errorf("VRF %q deploy scope could not be encoded", vrfName))
-			for _, switchID := range switchIDs {
-				id := attachmentID{VRFName: vrfName, SwitchID: switchID}
-				failed[id] = struct{}{}
-				retry[id] = struct{}{}
-			}
-			continue
-		}
-		group := make(map[attachmentID]struct{}, len(switchIDs))
-		for _, switchID := range switchIDs {
-			group[attachmentID{VRFName: vrfName, SwitchID: switchID}] = struct{}{}
-		}
-		groupEvidence := &attachmentDeploymentEvidence{unresolved: maps.Clone(group)}
-		groups = append(groups, group)
-		evidence = append(evidence, groupEvidence)
-		requests = append(requests, r.vrfAttachmentConvergenceRequest(fabricName, vrfName, group, payload, cleanup, groupEvidence, guard, &requestMu))
-	}
-	convergenceErrors := converge(requests)
-	for index, convergenceErr := range convergenceErrors {
-		if convergenceErr != nil {
-			groupErrors = append(groupErrors, convergenceErr)
-			// A cancelled group was never admitted, so mutation progress remains
-			// not attempted. Private retry state still retains its exact pairs.
-			if deployment.AttachmentConvergenceNeedsRetry(convergenceErr) {
-				retryGroup := groups[index]
-				// After an accepted submit, observation can prove which individual
-				// pairs converged. A pre-submit deployed row is not submit evidence.
-				if !cleanup && evidence[index].acceptedSubmission && evidence[index].observedAfterAccepted {
-					retryGroup = evidence[index].unresolved
-					for id := range groups[index] {
-						if _, unresolved := retryGroup[id]; !unresolved {
-							accepted[id] = struct{}{}
-						}
-					}
-				}
-				maps.Copy(retry, retryGroup)
-			}
-			if deployment.AttachmentConvergenceFailed(convergenceErr) {
-				maps.Copy(failed, groups[index])
-			}
-			continue
-		}
-		maps.Copy(accepted, groups[index])
-	}
-	return accepted, failed, retry, errors.Join(groupErrors...)
-}
-
-func (r *vrfsResource) vrfAttachmentConvergenceRequest(fabricName, vrfName string, ids map[attachmentID]struct{}, payload []byte, cleanup bool, evidence *attachmentDeploymentEvidence, guard *ndapi.LockGuard, requestMu *sync.Mutex) deployment.AttachmentConvergenceRequest {
 	mode := deployment.AttachmentDeploy
 	if cleanup {
 		mode = deployment.AttachmentCleanup
 	}
-	return deployment.AttachmentConvergenceRequest{
-		GroupLabel:        fmt.Sprintf("VRF %q", vrfName),
-		SwitchIDs:         slices.Clone(byAttachmentSwitchIDs(ids)),
-		InitialUnresolved: attachmentLabels(ids),
-		Mode:              mode,
-		Observe: func(operationCtx context.Context) (deployment.AttachmentObservation, error) {
-			requestMu.Lock()
-			if err := operationCtx.Err(); err != nil {
-				requestMu.Unlock()
-				return deployment.AttachmentObservation{}, err
-			}
-			attachments, err := r.queryVRFAttachments(operationCtx, fabricName, vrfName, guard)
-			requestMu.Unlock()
+	keys := sortedAttachmentIDs(ids)
+	selected := make([]deployment.AttachmentPair, 0, len(keys))
+	resume := make(map[deployment.AttachmentPair]bool)
+	expectedAllocations := make(map[string]int64)
+	for _, id := range keys {
+		pair := deployment.AttachmentPair{Name: id.VRFName, SwitchID: id.SwitchID}
+		selected = append(selected, pair)
+		if vni, ok := retryOnly[id]; ok {
+			resume[pair] = true
+			expectedAllocations[id.VRFName] = vni
+		}
+	}
+	var guard *ndapi.LockGuard
+	allocations := make(map[string]int64)
+	request := deployment.AttachmentConvergenceRequest{
+		Kind: "VRF", Mode: mode, Pairs: selected, Resume: resume,
+		Observe: func(ctx context.Context, names, switches []string) (map[deployment.AttachmentPair]deployment.AttachmentObservation, error) {
+			rows, err := r.queryVRFAttachmentRows(ctx, fabricName, names, switches, guard)
 			if err != nil {
-				return deployment.AttachmentObservation{}, err
+				return nil, err
 			}
-			terminal, signature, unresolved, unresolvedIDs, detail := attachmentDeploymentObservation(ids, attachments, cleanup)
-			if evidence != nil {
-				evidence.unresolved = unresolvedIDs
-				evidence.observedAfterAccepted = evidence.observedAfterAccepted || evidence.acceptedSubmission
-			}
-			return deployment.AttachmentObservation{
-				Terminal:   terminal,
-				Signature:  signature,
-				Unresolved: unresolved,
-				Detail:     detail,
-			}, nil
-		},
-		Submit: func(operationCtx context.Context) (deployment.AttachmentSubmitOutcome, error) {
-			requestMu.Lock()
-			defer requestMu.Unlock()
-			if err := operationCtx.Err(); err != nil {
-				return deployment.AttachmentSubmitNotSent, err
-			}
-			outcome, err := r.submitVRFAttachmentDeployment(operationCtx, fabricName, vrfName, payload)
-			if evidence != nil && outcome == deployment.AttachmentSubmitAccepted {
-				evidence.acceptedSubmission = true
-			}
-			return outcome, err
-		},
-	}
-}
-
-// Inventory can retain an out-of-sync status until ND reads the pending
-// configuration. Refresh the exact affected switches before looking for
-// inSync while retaining the workflow's deploy lock.
-func (r *vrfsResource) waitForVRFSwitchSync(ctx context.Context, fabricName string, ids map[attachmentID]struct{}, guard *ndapi.LockGuard) (map[attachmentID]struct{}, error) {
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	switches := make(map[string]struct{})
-	for id := range ids {
-		switches[id.SwitchID] = struct{}{}
-	}
-	serials := slices.Sorted(maps.Keys(switches))
-	unresolved := maps.Clone(switches)
-	statuses := make(map[string]string, len(switches))
-	pendingCounts := make(map[string]int, len(switches))
-	fabricPath := url.PathEscape(fabricName)
-	err := utils.PollUntil(ctx, 7*time.Second, 2*time.Minute, func(pollCtx context.Context) (bool, error) {
-		opts := ndapi.APIOptions{DisablePayloadLog: true, Context: pollCtx}
-		for _, serial := range serials {
-			if _, pending := unresolved[serial]; !pending {
-				continue
-			}
-			pending := api.NewInventoryAPI(r.manageClient.ApiClient, fabricName).
-				SetOperation(api.OpGetSwitchPendingConfig).WithFabric(fabricPath).WithSerial(url.PathEscape(serial))
-			var configuration struct {
-				PendingConfigs []string `json:"pendingConfigs"`
-			}
-			body, err := pending.GetWithDeployLock(guard, opts.Mods(nil)...)
-			if err != nil {
-				if deployment.RetryableAttachmentError(pollCtx, ndapi.ClassifyRequestError(http.MethodGet, pending.GetUrl(), body, err)) {
-					return false, nil
+			observations := make(map[deployment.AttachmentPair]deployment.AttachmentObservation, len(rows))
+			for id, row := range rows {
+				pair := deployment.AttachmentPair{Name: id.VRFName, SwitchID: id.SwitchID}
+				verified := false
+				if row.VRFID != nil {
+					vni := *row.VRFID
+					known, found := allocations[pair.Name]
+					expected, checkExpected := expectedAllocations[pair.Name]
+					if vni <= 0 || found && known != vni || checkExpected && expected != vni {
+						return nil, fmt.Errorf("VRF attachment %s changed its allocation identity", pair)
+					}
+					allocations[pair.Name] = vni
+					verified = checkExpected
 				}
-				return false, fmt.Errorf("pending configuration could not be read for switch %q", serial)
+				observations[pair] = deployment.AttachmentObservation{
+					Attached: row.Attached, Status: row.Value.AttachState, HasError: row.ErrorMessage != "",
+					IdentityVerified: verified,
+				}
 			}
-			if err := json.Unmarshal(body, &configuration); err != nil || configuration.PendingConfigs == nil {
-				return false, fmt.Errorf("pending configuration response was malformed for switch %q", serial)
+			return observations, nil
+		},
+		Submit: func(ctx context.Context, names, switches []string) (deployment.AttachmentSubmitOutcome, error) {
+			return r.submitVRFAttachmentDeployment(ctx, fabricName, names, switches)
+		},
+		Preview: func(ctx context.Context, names, switches []string) error {
+			payload, err := json.Marshal(map[string][]string{"vrfNames": names, "switchIds": switches})
+			if err != nil {
+				return fmt.Errorf("VRF attachment preview scope could not be encoded")
 			}
-			pendingCounts[serial] = len(configuration.PendingConfigs)
-		}
-
-		inventory := api.NewInventoryAPI(r.manageClient.ApiClient, fabricName).
-			SetOperation(api.OpGetAllSwitches).WithFabric(fabricPath)
-		body, err := inventory.GetWithDeployLock(guard, opts.Mods(nil)...)
-		if err != nil {
-			if deployment.RetryableAttachmentError(pollCtx, ndapi.ClassifyRequestError(http.MethodGet, inventory.GetUrl(), body, err)) {
-				return false, nil
+			request := api.NewVrfAPI(r.manageClient.ApiClient, fabricName).Preview()
+			opts := ndapi.APIOptions{DisablePayloadLog: true, Context: ctx}
+			result, err := request.PostWithDeployLock(guard, payload, &opts)
+			err = ndapi.ClassifyRequestError(http.MethodPost, request.PostUrl(), []byte(result.Raw), err)
+			if err != nil {
+				return deployment.AttachmentRequestError("VRF attachment preview failed", err)
 			}
-			return false, fmt.Errorf("switch inventory could not be read")
-		}
-		var response struct {
-			Switches []struct {
-				SerialNumber   string `json:"serialNumber"`
-				SwitchID       string `json:"switchId"`
-				AdditionalData struct {
-					ConfigSyncStatus string `json:"configSyncStatus"`
-				} `json:"additionalData"`
-			} `json:"switches"`
-		}
-		if err := json.Unmarshal(body, &response); err != nil || response.Switches == nil {
-			return false, fmt.Errorf("switch inventory response was malformed")
-		}
-		observed := make(map[string]struct{}, len(switches))
-		next := maps.Clone(switches)
-		clear(statuses)
-		for _, row := range response.Switches {
-			serial := row.SerialNumber
-			if serial == "" {
-				serial = row.SwitchID
-			}
-			if _, selected := switches[serial]; !selected {
-				continue
-			}
-			if _, duplicate := observed[serial]; duplicate {
-				return false, fmt.Errorf("switch inventory contained duplicate rows for switch %q", serial)
-			}
-			observed[serial] = struct{}{}
-			switch row.AdditionalData.ConfigSyncStatus {
-			case "inSync":
-				delete(next, serial)
-			case "outOfSync", "pending", "inProgress", "failed", "notApplicable":
-				statuses[serial] = row.AdditionalData.ConfigSyncStatus
-			default:
-				statuses[serial] = "unrecognized"
-			}
-		}
-		unresolved = next
-		return len(unresolved) == 0, nil
+			return nil
+		},
+	}
+	var outcomes map[deployment.AttachmentPair]deployment.AttachmentConvergenceResult
+	// Keep the fabric lock through exact attachment convergence, including
+	// detach cleanup.
+	lockErr := deployment.WithAttachmentDeployLock(ctx, fabricName, func(locked *ndapi.LockGuard, converge func(deployment.AttachmentConvergenceRequest) map[deployment.AttachmentPair]deployment.AttachmentConvergenceResult) {
+		guard = locked
+		outcomes = converge(request)
 	})
-	if err == nil {
-		return nil, nil
-	}
-	retry := make(map[attachmentID]struct{})
-	for id := range ids {
-		if _, pending := unresolved[id.SwitchID]; pending {
-			retry[id] = struct{}{}
+	result.accepted = make(map[attachmentID]struct{})
+	result.failed = make(map[attachmentID]struct{})
+	result.retryDeploy = make(map[attachmentID]struct{})
+	var failures []error
+	for _, id := range keys {
+		pair := deployment.AttachmentPair{Name: id.VRFName, SwitchID: id.SwitchID}
+		outcome := outcomes[pair]
+		if lockErr != nil {
+			outcome.Err = fmt.Errorf("%w: VRF attachment %s: %w", deployment.ErrNotAdmitted, pair, lockErr)
+		}
+		if outcome.Err == nil {
+			result.accepted[id] = struct{}{}
+			continue
+		}
+		failures = append(failures, outcome.Err)
+		result.retryDeploy[id] = struct{}{}
+		if !errors.Is(outcome.Err, deployment.ErrNotAdmitted) {
+			result.failed[id] = struct{}{}
 		}
 	}
-	details := make(vrfDiagnosticList, 0, len(unresolved))
-	for _, serial := range slices.Sorted(maps.Keys(unresolved)) {
-		status, checked := statuses[serial]
-		if !checked {
-			status = "unobserved"
-		}
-		detail := fmt.Sprintf("%q status=%s", serial, status)
-		if count, found := pendingCounts[serial]; found {
-			detail += fmt.Sprintf(" pending_entries=%d", count)
-		}
-		details = append(details, detail)
-	}
-	return retry, fmt.Errorf("switch sync could not be verified for affected switches %v: %w", details, err)
+	result.deployErr = errors.Join(failures...)
+	return result
 }
 
-func (r *vrfsResource) submitVRFAttachmentDeployment(ctx context.Context, fabricName, vrfName string, payload []byte) (deployment.AttachmentSubmitOutcome, error) {
+func (r *vrfsResource) submitVRFAttachmentDeployment(ctx context.Context, fabricName string, names, switches []string) (deployment.AttachmentSubmitOutcome, error) {
+	payload, err := json.Marshal(map[string][]string{"vrfNames": names, "switchIds": switches})
+	if err != nil {
+		return deployment.AttachmentSubmitRejected, fmt.Errorf("VRF deployment scope could not be encoded")
+	}
 	opts := ndapi.APIOptions{DisablePayloadLog: true, Context: ctx}
-	client := api.NewVrfAPI(r.manageClient.ApiClient, fabricName).Preview()
+	client := api.NewVrfAPI(r.manageClient.ApiClient, fabricName).Deploy()
 	result, err := client.DeployPost(payload, &opts)
 	err = ndapi.ClassifyRequestError(http.MethodPost, client.PostUrl(), []byte(result.Raw), err)
 	if err != nil {
-		wrapped := fmt.Errorf("VRF %q attachment preview failed: %w", vrfName, err)
-		if deployment.RetryableAttachmentError(ctx, err) {
-			return deployment.AttachmentSubmitNotSent, wrapped
-		}
-		return deployment.AttachmentSubmitRejected, wrapped
-	}
-
-	client = api.NewVrfAPI(r.manageClient.ApiClient, fabricName).Deploy()
-	result, err = client.DeployPost(payload, &opts)
-	err = ndapi.ClassifyRequestError(http.MethodPost, client.PostUrl(), []byte(result.Raw), err)
-	if err != nil {
-		wrapped := fmt.Errorf("VRF %q attachment deploy failed: %w", vrfName, err)
-		if deployment.RetryableAttachmentError(ctx, err) {
+		wrapped := deployment.AttachmentRequestError("VRF attachment deploy failed", err)
+		if deployment.RetryableAttachmentError(ctx, err) || ctx.Err() != nil {
 			return deployment.AttachmentSubmitAmbiguous, wrapped
 		}
 		return deployment.AttachmentSubmitRejected, wrapped
 	}
 	return deployment.AttachmentSubmitAccepted, nil
-}
-
-func attachmentDeploymentObservation(ids map[attachmentID]struct{}, attachments map[attachmentID]remoteAttachment, cleanup bool) (bool, string, []string, map[attachmentID]struct{}, string) {
-	converged := true
-	states := make([]string, 0, len(ids))
-	unresolved := make([]string, 0)
-	unresolvedIDs := make(map[attachmentID]struct{})
-	detail := ""
-	for _, id := range sortedAttachmentIDs(ids) {
-		attachment, found := attachments[id]
-		if !found {
-			states = append(states, attachmentLabel(id)+"=absent")
-			if !cleanup {
-				converged = false
-				unresolved = append(unresolved, attachmentLabel(id)+"(absent)")
-				unresolvedIDs[id] = struct{}{}
-			}
-			continue
-		}
-		state := fmt.Sprintf("%s=attach:%t,status:%s", attachmentLabel(id), attachment.Attached, attachment.Value.AttachState)
-		states = append(states, state)
-		resolved := cleanup && !attachment.Attached && attachment.Value.AttachState == "notApplicable" ||
-			!cleanup && attachment.Attached && attachment.Value.AttachState == "deployed"
-		if !resolved {
-			converged = false
-			unresolved = append(unresolved, state)
-			unresolvedIDs[id] = struct{}{}
-			if attachment.ErrorMessage != "" {
-				// ND error text can include device configuration. Report the
-				// controller error without carrying its text into diagnostics.
-				detail = "Nexus Dashboard reported an attachment error"
-			}
-		}
-	}
-	return converged, strings.Join(states, ";"), unresolved, unresolvedIDs, detail
-}
-
-func byAttachmentSwitchIDs(ids map[attachmentID]struct{}) []string {
-	switchIDs := make([]string, 0, len(ids))
-	for _, id := range sortedAttachmentIDs(ids) {
-		switchIDs = append(switchIDs, id.SwitchID)
-	}
-	return switchIDs
-}
-
-func attachmentLabels(ids map[attachmentID]struct{}) []string {
-	labels := make([]string, 0, len(ids))
-	for _, id := range sortedAttachmentIDs(ids) {
-		labels = append(labels, attachmentLabel(id))
-	}
-	return labels
 }
 
 func sortedUniqueStrings(values []string) []string {
@@ -4837,14 +4653,7 @@ func caseInsensitiveVRFDuplicate(names []string) (string, string, bool) {
 	firstByFold := make(map[string]int, len(names))
 	first, second := len(names), 0
 	for index, name := range names {
-		key := strings.Map(func(r rune) rune {
-			// SimpleFold advances around EqualFold's orbit, wrapping to its minimum.
-			next := unicode.SimpleFold(r)
-			for next > r {
-				r, next = next, unicode.SimpleFold(next)
-			}
-			return next
-		}, name)
+		key := foldDefinitionName(name)
 		previous, exists := firstByFold[key]
 		if !exists {
 			firstByFold[key] = index
@@ -4857,6 +4666,17 @@ func caseInsensitiveVRFDuplicate(names []string) (string, string, bool) {
 		return names[first], names[second], true
 	}
 	return "", "", false
+}
+
+func foldDefinitionName(name string) string {
+	return strings.Map(func(r rune) rune {
+		// SimpleFold advances around EqualFold's orbit, wrapping to its minimum.
+		next := unicode.SimpleFold(r)
+		for next > r {
+			r, next = next, unicode.SimpleFold(next)
+		}
+		return next
+	}, name)
 }
 
 func parseVRFsImportID(id string) (string, []string, error) {
