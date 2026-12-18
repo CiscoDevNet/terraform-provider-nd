@@ -24,6 +24,12 @@ func (v *FabricVxlanModel) GetFabricType() string {
 	return "vxlan"
 }
 
+// PreMarshal injects the category before the payload is sent to the API.
+// Category is tf_hide in the schema, so it must be set here.
+func (v *FabricVxlanModel) PreMarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
+	data.Category = "fabric"
+}
+
 // PostUnmarshal preserves flow-collection settings that ND requires on create
 // but omits from some fabric GET responses. Without this normalization the
 // provider changes configured values to null immediately after apply.

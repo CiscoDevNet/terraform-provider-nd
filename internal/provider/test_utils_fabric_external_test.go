@@ -67,11 +67,7 @@ func FabricExternalModelHelperStateCheck(RscName string, c resource_fabric_commo
 	if c.Management.BgpAsn != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("bgp_asn").String(), c.Management.BgpAsn))
 	}
-	if c.Category != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), c.Category))
-	} else {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), "fabric"))
-	}
+
 	if c.AlertSuspend != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("alert_suspend").String(), c.AlertSuspend))
 	} else {

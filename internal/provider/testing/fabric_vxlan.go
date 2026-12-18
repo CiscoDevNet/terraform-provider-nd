@@ -17,7 +17,6 @@ import (
 func defaultFabricValues() map[string]interface{} {
 	return map[string]interface{}{
 		"license_tier":                  "premier",
-		"category":                      "fabric",
 		"security_domain":               "all",
 		"anycast_gateway_mac":           "2020.0000.00aa",
 		"replication_mode":              "multicast",

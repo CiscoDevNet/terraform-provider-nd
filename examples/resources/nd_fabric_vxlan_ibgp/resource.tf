@@ -13,7 +13,6 @@ resource "nd_fabric_vxlan_ibgp" "test_resource_fabric_vxlan_ibgp_1" {
   underlay_multicast_group_address_limit = 128
   tenant_routed_multicast                = false
   rendezvous_point_count                 = 2
-  category                               = "fabric"
   location = {
     latitude  = 42.0
     longitude = 42.0

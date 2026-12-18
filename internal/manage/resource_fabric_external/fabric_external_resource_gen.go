@@ -106,13 +106,6 @@ func FabricExternalResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of IPv4 or IPv6 subnets to be used for bootstrap",
 				MarkdownDescription: "List of IPv4 or IPv6 subnets to be used for bootstrap",
 			},
-			"category": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Category name",
-				MarkdownDescription: "Category name",
-				Default:             stringdefault.StaticString("fabric"),
-			},
 			"cdp": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -1296,7 +1289,6 @@ type FabricExternalModel struct {
 	AnalysisSettingsIsEnabled              types.Bool    `tfsdk:"analysis_settings_is_enabled"`
 	BgpAsn                                 types.String  `tfsdk:"bgp_asn"`
 	BootstrapSubnetCollection              types.List    `tfsdk:"bootstrap_subnet_collection"`
-	Category                               types.String  `tfsdk:"category"`
 	Cdp                                    types.Bool    `tfsdk:"cdp"`
 	ConnectivityDomainName                 types.String  `tfsdk:"connectivity_domain_name"`
 	ControllerStatus                       types.String  `tfsdk:"controller_status"`
