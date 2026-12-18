@@ -1,0 +1,118 @@
+{{define "ND_NETWORKS_RSC"}}
+{{if .NetworkVrfFromExpression}}
+resource "terraform_data" "network_vrf_prerequisite" {
+  input = {{printf "%q" (index .Networks.Networks .NetworkVrfFromExpression).VrfName}}
+}
+{{end}}
+{{if .NetworkAttachmentSelectorFromExpression}}
+resource "terraform_data" "network_attachment_selector" {
+  input = {{printf "%q" .NetworkAttachmentSelectorExpressionValue}}
+}
+{{end}}
+resource "nd_networks" {{printf "%q" .RscName}} {
+{{with .Networks}}
+  fabric_name = {{printf "%q" .FabricName}}
+  deploy      = {{.Deploy}}
+  networks = {
+  {{- range $name, $network := .Networks}}
+    {{printf "%q" $name}} = {
+      {{- if eq $name $.NetworkVrfFromExpression}}
+      vrf_name = tostring(terraform_data.network_vrf_prerequisite.output)
+      {{- else if $network.VrfName}}
+      vrf_name = {{printf "%q" $network.VrfName}}
+      {{- end}}
+      {{- if $network.NetworkMode}}
+      network_mode = {{printf "%q" $network.NetworkMode}}
+      {{- end}}
+      {{- if $network.DisplayName}}
+      display_name = {{printf "%q" $network.DisplayName}}
+      {{- end}}
+      {{- if $network.NetworkId}}
+      network_id = {{deref_int64 $network.NetworkId}}
+      {{- end}}
+      {{- if $network.VlanId}}
+      vlan_id = {{deref_int64 $network.VlanId}}
+      {{- end}}
+      {{- if $network.L2Data.VlanName}}
+      vlan_name = {{printf "%q" $network.L2Data.VlanName}}
+      {{- end}}
+      {{- if and (eq $name $.NetworkExplicitEmptyName) (eq $.NetworkExplicitEmptyField "gateway_ipv4_address")}}
+      gateway_ipv4_address = ""
+      {{- else if $network.L3Data.GatewayIpv4Address}}
+      gateway_ipv4_address = {{printf "%q" $network.L3Data.GatewayIpv4Address}}
+      {{- end}}
+      {{- if $network.L3Data.GatewayIpv6Address}}
+      gateway_ipv6_address = {{printf "%q" $network.L3Data.GatewayIpv6Address}}
+      {{- end}}
+      {{- if ne $network.L3Data.SecondaryGatewayIpv4Addresses nil}}
+      secondary_gateway_ipv4_addresses = {{quote_list $network.L3Data.SecondaryGatewayIpv4Addresses}}
+      {{- end}}
+      {{- if ne $network.L3Data.SecondaryGatewayIpv6Addresses nil}}
+      secondary_gateway_ipv6_addresses = {{quote_list $network.L3Data.SecondaryGatewayIpv6Addresses}}
+      {{- end}}
+      {{- if $network.L3Data.InterfaceDescription}}
+      interface_description = {{printf "%q" $network.L3Data.InterfaceDescription}}
+      {{- end}}
+      {{- if $network.L3Data.Mtu}}
+      mtu = {{deref_int64 $network.L3Data.Mtu}}
+      {{- end}}
+      {{- with $network.L3Data.FabricData}}
+      {{- if .DhcpRelayLoopbackId}}
+      dhcp_relay_loopback_id = {{deref_int64 .DhcpRelayLoopbackId}}
+      {{- end}}
+      {{- if .GatewayOnBorder}}
+      gateway_on_border = {{deref_bool .GatewayOnBorder}}
+      {{- end}}
+      {{- if ne .DhcpServers nil}}
+      dhcp_servers = [
+        {{- range .DhcpServers}}
+        { server_address = {{printf "%q" .ServerAddress}}, server_vrf = {{printf "%q" .ServerVrf}} },
+        {{- end}}
+      ]
+      {{- end}}
+      {{- end}}
+      deploy = {{$network.Deploy}}
+      {{- if eq $name $.NetworkAttachmentSelectorFromExpression}}
+      attachments = { (tostring(terraform_data.network_attachment_selector.output)) = {} }
+      {{- else if ne $network.Attachments nil}}
+      attachments = {
+        {{- range $selector, $attachment := $network.Attachments}}
+        {{printf "%q" $selector}} = {
+          {{- if and (eq $name $.NetworkExplicitEmptyName) (eq $.NetworkExplicitEmptyField "freeform_config")}}
+          freeform_config = ""
+          {{- else if $attachment.FreeformConfig}}
+          freeform_config = {{printf "%q" $attachment.FreeformConfig}}
+          {{- end}}
+          {{- if ne $attachment.SwitchPorts nil}}
+          switch_ports = {{quote_list $attachment.SwitchPorts}}
+          {{- end}}
+          {{- if ne $attachment.AccessPorts nil}}
+          access_ports = {{quote_list $attachment.AccessPorts}}
+          {{- end}}
+          {{- if ne $attachment.NativeVlanPorts nil}}
+          native_vlan_ports = {{quote_list $attachment.NativeVlanPorts}}
+          {{- end}}
+          {{- with $attachment.InstanceValues}}
+          {{- if ne .SviEnabled nil}}
+          svi_enabled = {{deref_bool .SviEnabled}}
+          {{- end}}
+          {{- if ne .RouteTargetImport nil}}
+          route_target_import = {{quote_list .RouteTargetImport}}
+          {{- end}}
+          {{- if ne .RouteTargetExport nil}}
+          route_target_export = {{quote_list .RouteTargetExport}}
+          {{- end}}
+          {{- end}}
+        }
+        {{- end}}
+      }
+      {{- end}}
+    }
+  {{- end}}
+  }
+{{end}}
+{{if .DependsOn}}
+  depends_on = [{{.DependsOn}}]
+{{end}}
+}
+{{end}}

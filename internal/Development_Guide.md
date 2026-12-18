@@ -1156,3 +1156,81 @@ The `inventory_switch` resource continues to use its own direct `getAllSwitchesB
 - [ ] Calling `ClearFabric(fabricName)` after any operation that changes the fabric inventory
 - [ ] Not using SwitchDB from `inventory_switch` (it's the exception)
 - [ ] Relevant resource acceptance cases cover the required lookup behavior
+
+# Vrf/Network Attachment Deployment
+
+`nd_vrfs` and `nd_networks` share a runner for ordinary deployment and
+mandatory detach cleanup. Each resource selects the exact object and switch
+pairs and supplies its Nexus Dashboard requests and readback validation.
+The runner batches eligible pairs and decides when each pair has completed
+or can be retried.
+
+## How deployment runs
+
+1. **Reserve the fabric and read attachment status.** The provider acquires
+   the fabric reservation, then the deploy lock, and holds both through
+   convergence or failure. An initial batched attachment query reads the
+   selected pairs. Cleanup already confirmed by that read needs no deploy.
+   Other operations using the same fabric lock wait within the provider
+   process. Other fabrics can proceed independently.
+2. **Submit ready pairs in exact batches.** The runner builds a ready object
+   list for each switch and groups only switches with identical lists. Each
+   deploy covers exactly those object and switch pairs. Eligible work on
+   disjoint switches can proceed while other batches are active. Later work
+   on a switch waits while earlier work on that switch is active.
+3. **Preview accepted deploys and query their attachments.** If the workflow
+   is still running, each accepted deploy gets one action preview with the
+   same names and switches. After dispatch, the runner immediately queries
+   the accepted pairs together and evaluates only those pairs, even if the
+   response contains other valid combinations of the requested names and
+   switches. A preview error is recorded and the runner still queries
+   attachment status. Ambiguous and rejected submissions skip preview.
+4. **Poll unfinished pairs.** The runner waits between subsequent batched
+   status checks for unresolved pairs. Attachments that report `inProgress`,
+   `deploymentInProgress`, or `previewInProgress` are polled without another
+   deploy while active. A retry can submit only exact eligible pairs that
+   remain unresolved and idle through the no-progress window. A transient
+   read failure permits another status check within the budget and cannot
+   authorize a deploy. A permanent status-query failure or invalid readback
+   stops the workflow.
+
+## Completion and retries
+
+An ordinary deployment completes when the selected pair reports
+`attach=true` and `status=deployed` with evidence of the intended work. If a
+pair already reported `deployed` before an accepted submission, the runner
+waits until a later poll to use that same status as evidence. After an
+ambiguous submission, a pre-existing deployed row alone cannot confirm new
+work. When a later apply retries an unfinished pair and finds it active with
+the saved allocation, it can continue polling that work through completion.
+
+Mandatory detach cleanup runs independently of the deploy policy. It
+completes when a validated attachment query confirms the exact pair is absent
+or reports `attach=false` and `status=notApplicable`. The resource verifies
+cleanup of its selected pairs before removing the definition.
+
+One status-check budget covers the workflow, including immediate readback,
+ordinary polls, and checks after retries. A permanent deploy rejection fails
+the affected pairs. An exhausted budget reports the unresolved pairs. A
+later apply checks the exact unfinished scope before considering another
+submission.
+
+## What each resource checks
+
+| Resource | Deploy and preview | Attachment status query |
+| --- | --- | --- |
+| `nd_vrfs` | `vrfActions/deploy`, then `vrfActions/preview` | `vrfAttachments/query` |
+| `nd_networks` | `networkActions/deploy`, then `networkActions/preview` | `networkAttachments/query` |
+
+Whole-switch inventory sync and pending configuration cover other components
+on a switch; they do not determine provider completion, failure, timeout, or
+retry. They may be checked separately for Nexus Dashboard troubleshooting.
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| A batch is waiting to start | Look for another workflow holding the fabric lock or unfinished work on a shared switch. |
+| An accepted deploy is still polling | Check the exact attachment status, submission history, and any preview warning. |
+| A batch is being retried | Check the unresolved names and switches in the provider logs and their deployment history in Nexus Dashboard. |
+| Terraform reports a rejection or timeout | Check the resource and switch named in the diagnostic. Review the next plan before applying again. |

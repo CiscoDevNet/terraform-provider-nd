@@ -118,8 +118,8 @@ func (c NexusDashboardAPICommon) Post(payload []byte, opts *APIOptions) (gjson.R
 	return c.post(payload, opts)
 }
 
-// PostWithDeployLock runs a status query that uses POST while the caller holds
-// the fabric write lock. Deployment submissions still use DeployPost.
+// PostWithDeployLock runs a POST, such as a status query or preview, while
+// the caller holds the fabric write lock. Deployment submissions use DeployPost.
 func (c NexusDashboardAPICommon) PostWithDeployLock(guard *LockGuard, payload []byte, opts *APIOptions) (gjson.Result, error) {
 	if !guard.holdsDeployLock(c.FabricScope()) {
 		return gjson.Result{}, fmt.Errorf("active deploy lock required for fabric %q", c.FabricScope())
