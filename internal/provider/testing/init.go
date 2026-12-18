@@ -38,7 +38,9 @@ type NDConfig struct {
 	FabricPrefix             string                         `yaml:"fabric_prefix"`
 	IntegrationTest          IntegratedConfig               `yaml:"integration_test"`
 	Inventory                InventoryConfig                `yaml:"inventory"`
+	SwitchDataSourceLegacy   SwitchDataSourceConfig         `yaml:"switch_data_source"`
 	VpcPair                  *VpcPairConfig                 `yaml:"vpc_pair"`
+	Policy                   *PolicyConfig                  `yaml:"policy"`
 	MultiClusterConnectivity MultiClusterConnectivityConfig `yaml:"multi_cluster_connectivity"`
 	RemoteStorage            RemoteStorageConfig            `yaml:"remote_storage"`
 	FabricAci                FabricAciConfig                `yaml:"fabric_aci"`
@@ -125,6 +127,14 @@ type VpcPairTargetConfig struct {
 	PeerSwitchID string   `yaml:"peer_switch_id"`
 	SwitchID     string   `yaml:"switch_id"`
 	Switches     []string `yaml:"switches"`
+}
+
+// PolicyConfig represents the fabric and switch selection for policy acceptance tests.
+type PolicyConfig struct {
+	Fabric   string   `yaml:"fabric"`
+	Switches []string `yaml:"switches"`
+	// NextGenerationOam, when set, is applied to the fabric before the tests deploy.
+	NextGenerationOam *bool `yaml:"next_generation_oam"`
 }
 
 // IntegratedConfig represents the integration test configuration
