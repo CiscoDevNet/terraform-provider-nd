@@ -64,5 +64,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 ```shell
 # Format of ID used for import:
 # id
-terraform import nd_policy.test_resource_policy POLICY-26910
+terraform import nd_policy.test_resource_policy_1 POLICY-26910
 ```
