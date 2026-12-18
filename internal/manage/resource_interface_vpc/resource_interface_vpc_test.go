@@ -7,9 +7,9 @@ import (
 	"os"
 	"testing"
 
-	"terraform-provider-nd/internal/manage/resource_interface_common"
-
 	"github.com/stretchr/testify/require"
+
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 )
 
 func TestResourceInterfaceVpc(t *testing.T) {
