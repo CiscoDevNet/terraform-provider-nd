@@ -11,11 +11,13 @@
 package resource_interface_common
 
 type NDFCInterfaceCommonModel struct {
-	Id         string                         `json:"-"`
-	FabricName string                         `json:"-"`
-	SwitchId   string                         `json:"-"`
-	Deploy     bool                           `json:"-"`
-	Interfaces map[string]NDFCInterfacesValue `json:"interfaces,omitempty"`
+	Id             string                         `json:"-"`
+	FabricName     string                         `json:"-"`
+	SwitchId       string                         `json:"-"`
+	Deploy         bool                           `json:"-"`
+	InterfaceType  string                         `json:"-"`
+	InterfaceNames []string                       `json:"-"`
+	Interfaces     map[string]NDFCInterfacesValue `json:"interfaces,omitempty"`
 }
 
 type NDFCInterfacesValue struct {
@@ -112,6 +114,27 @@ type NDFCNetworkOSPolicyValue struct {
 	MstPathCostList               NDFCMstPathCostListValues    `json:"mstPathCostList,omitempty"`
 	MstPortPrioList               NDFCMstPortPrioListValues    `json:"mstPortPrioList,omitempty"`
 	VlanMappingEntries            NDFCVlanMappingEntriesValues `json:"vlanMappingEntries,omitempty"`
+	CopyDescription               *bool                        `json:"copyDescription,omitempty"`
+	FexId                         *int64                       `json:"fexId,omitempty"`
+	LacpPortPriority              *int64                       `json:"lacpPortPriority,omitempty"`
+	LacpRate                      string                       `json:"lacpRate,omitempty"`
+	LacpSuspend                   *bool                        `json:"lacpSuspend,omitempty"`
+	LacpVpcConvergence            *bool                        `json:"lacpVpcConvergence,omitempty"`
+	MirrorConfig                  *bool                        `json:"mirrorConfig,omitempty"`
+	NbrInterfaceName              string                       `json:"nbrInterfaceName,omitempty"`
+	NbrSwitchId                   string                       `json:"nbrSwitchId,omitempty"`
+	Peer1PortChannelConfiguration string                       `json:"peer1PortChannelConfiguration,omitempty"`
+	Peer1PortChannelDescription   string                       `json:"peer1PortChannelDescription,omitempty"`
+	Peer1PortChannelId            *int64                       `json:"peer1PortChannelId,omitempty"`
+	Peer2PortChannelConfiguration string                       `json:"peer2PortChannelConfiguration,omitempty"`
+	Peer2PortChannelDescription   string                       `json:"peer2PortChannelDescription,omitempty"`
+	Peer2PortChannelId            *int64                       `json:"peer2PortChannelId,omitempty"`
+	PeerSwitchId                  string                       `json:"peerSwitchId,omitempty"`
+	Peer1MemberPorts              []string                     `json:"peer1MemberPorts,omitempty"`
+	Peer2MemberPorts              []string                     `json:"peer2MemberPorts,omitempty"`
+	PortChannelConfiguration      string                       `json:"portChannelConfiguration,omitempty"`
+	PortChannelDescription        string                       `json:"portChannelDescription,omitempty"`
+	SwitchRole                    string                       `json:"switchRole,omitempty"`
 }
 
 type NDFCAssociationListValues []NDFCAssociationListValue

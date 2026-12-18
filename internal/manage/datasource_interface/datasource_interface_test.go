@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 )
 
 func TestDatasourceInterface(t *testing.T) {
@@ -37,7 +39,7 @@ func TestDatasourceInterface(t *testing.T) {
 				t.Errorf("File read failure %v", err)
 				return
 			}
-			modelData := NDFCInterfaceModel{}
+			modelData := resource_interface_common.NDFCInterfaceCommonModel{}
 			v := InterfaceModel{}
 
 			err = json.Unmarshal(dataFromFile, &modelData)

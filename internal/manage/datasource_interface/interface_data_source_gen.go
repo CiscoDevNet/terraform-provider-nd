@@ -31,1355 +31,651 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"interface_type": schema.StringAttribute{
 				Required:            true,
-				Description:         "Required interface type to return. Supported values: ethernet, portChannel, vpc, loopback, svi, management, nve, subInterface, and tunnel.",
-				MarkdownDescription: "Required interface type to return. Supported values: ethernet, portChannel, vpc, loopback, svi, management, nve, subInterface, and tunnel.",
+				Description:         "Required interface type to return. Supported values are ethernet and vpc.",
+				MarkdownDescription: "Required interface type to return. Supported values are ethernet and vpc.",
 			},
 			"interfaces": schema.MapNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
-						"config_mode": schema.StringAttribute{
+						"access_vlan": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Interface operational mode. Allowed values depend on the interface type (e.g. access/trunk/routed/pvlan/dot1qTunnel/managed/ unmanaged for ethernet). Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Interface operational mode. Allowed values depend on the interface type (e.g. access/trunk/routed/pvlan/dot1qTunnel/managed/ unmanaged for ethernet). Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
+							Description:         "VLAN for this access port. Computed Terraform output.",
+							MarkdownDescription: "VLAN for this access port. Computed Terraform output.",
 						},
-						"config_network_os_type": schema.StringAttribute{
+						"admin_state": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Network operating system of the switch (nx-os, ios-xe, ios-xr). Allowed values depend on the interface type and mode. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Network operating system of the switch (nx-os, ios-xe, ios-xr). Allowed values depend on the interface type and mode. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
+							Description:         "Administrative state. Uncheck to disable the interface. Computed Terraform output.",
+							MarkdownDescription: "Administrative state. Uncheck to disable the interface. Computed Terraform output.",
 						},
-						"interface_name": schema.StringAttribute{
+						"allowed_vlans": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Interface name (populated from the map key) Applies to interface types: all supported interface types. Not marked required by the API schema, but required by the datasource at runtime to construct the map key. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Interface name (populated from the map key) Applies to interface types: all supported interface types. Not marked required by the API schema, but required by the datasource at runtime to construct the map key. This is computed Terraform output, not an input.",
+							Description:         "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000. Computed Terraform output.",
+							MarkdownDescription: "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000. Computed Terraform output.",
 						},
-						"interface_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Interface type (fixed per resource; populated by the backend) Applies to interface types: all supported interface types. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, tunnel, vpc. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Interface type (fixed per resource; populated by the backend) Applies to interface types: all supported interface types. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, tunnel, vpc. This is computed Terraform output, not an input.",
-						},
-						"meta": schema.MapAttribute{
-							ElementType:         types.StringType,
-							Computed:            true,
-							Description:         "Interface response metadata returned by Nexus Dashboard. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Interface response metadata returned by Nexus Dashboard. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_admin_status": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational administrative status reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational administrative status reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_ip_address": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational IP address reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational IP address reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational interface mode reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational interface mode reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_mtu": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Operational MTU reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational MTU reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_neighbors": schema.ListNestedAttribute{
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"discovered": schema.BoolAttribute{
-										Computed:            true,
-										Description:         "Whether the neighbor was discovered. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Whether the neighbor was discovered. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"fabric_name": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Neighbor fabric name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Neighbor fabric name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"interface_name": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Neighbor interface name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Neighbor interface name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"switch_id": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Neighbor switch identifier. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Neighbor switch identifier. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"switch_name": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Neighbor switch name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Neighbor switch name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-								},
-								CustomType: OperDataNeighborsType{
-									ObjectType: types.ObjectType{
-										AttrTypes: OperDataNeighborsValue{}.AttributeTypes(ctx),
-									},
-								},
-							},
-							Computed:            true,
-							Description:         "Neighbor interfaces discovered by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Neighbor interfaces discovered by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_operational_description": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational description reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational description reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_operational_status": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational link status reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational link status reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_peer_switch_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational peer switch name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational peer switch name. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_port_channel_id": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Operational port-channel identifier. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational port-channel identifier. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_speed": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational interface speed reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational interface speed reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_switch_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational switch name reported by the interface endpoint. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational switch name reported by the interface endpoint. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_vlan_range": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational VLAN range reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational VLAN range reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"oper_data_vrf_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Operational VRF name reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Operational VRF name reported by the switch. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_access_vlan": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "VLAN for this access port. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VLAN for this access port. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_action": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Policy action configured for the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Policy action configured for the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_admin_state": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Administrative state. Uncheck to disable the interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Administrative state. Uncheck to disable the interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_advertise_loopback": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Advertise the loopback interface in the underlay. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Advertise the loopback interface in the underlay. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_advertise_subnet_in_underlay": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Advertise the interface subnet in the underlay. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Advertise the interface subnet in the underlay. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_allowed_vlans": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_anycast_interface_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Anycast interface name associated with the interface policy. Applies to interface types: nve. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Anycast interface name associated with the interface policy. Applies to interface types: nve. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_association_list": schema.ListNestedAttribute{
+						"association_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"p_vlan": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Primary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Primary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Primary VLAN ID for private VLAN isolation (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Primary VLAN ID for private VLAN isolation (1-4094). Computed Terraform output.",
 									},
 									"s_vlan": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Secondary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Secondary VLAN ID for private VLAN isolation (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Secondary VLAN ID for private VLAN isolation (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Secondary VLAN ID for private VLAN isolation (1-4094). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyAssociationListType{
+								CustomType: AssociationListType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyAssociationListValue{}.AttributeTypes(ctx),
+										AttrTypes: AssociationListValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN (sVlan). Computed Terraform output.",
+							MarkdownDescription: "Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN (sVlan). Computed Terraform output.",
 						},
-						"policy_auto_negotiate": schema.BoolAttribute{
+						"bandwidth": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Enable automatic link negotiation. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable automatic link negotiation. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Configure the bandwidth value for this interface. Computed Terraform output.",
+							MarkdownDescription: "Configure the bandwidth value for this interface. Computed Terraform output.",
 						},
-						"policy_bandwidth": schema.Int64Attribute{
+						"bandwidth_capacity_percent": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Configure the bandwidth value for this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Configure the bandwidth value for this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Percentage of bandwidth capacity for this interface. Computed Terraform output.",
+							MarkdownDescription: "Percentage of bandwidth capacity for this interface. Computed Terraform output.",
 						},
-						"policy_bandwidth_capacity_percent": schema.Int64Attribute{
+						"border_router": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Percentage of bandwidth capacity for this interface. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Percentage of bandwidth capacity for this interface. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Indicates if the interface is a boundary of a PIM-SM domain. Computed Terraform output.",
+							MarkdownDescription: "Indicates if the interface is a boundary of a PIM-SM domain. Computed Terraform output.",
 						},
-						"policy_bfd": schema.BoolAttribute{
+						"bpdu_filter": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable BFD on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable BFD on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Configure spanning-tree bpdu filter (enable/disable/default). Computed Terraform output.",
+							MarkdownDescription: "Configure spanning-tree bpdu filter (enable/disable/default). Computed Terraform output.",
 						},
-						"policy_bfd_auth": schema.BoolAttribute{
+						"bpdu_guard": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable BFD authentication. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable BFD authentication. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable or disable spanning-tree bpdu guard (enable/disable/default). Computed Terraform output.",
+							MarkdownDescription: "Enable or disable spanning-tree bpdu guard (enable/disable/default). Computed Terraform output.",
 						},
-						"policy_bfd_auth_key": schema.StringAttribute{
+						"cdp": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "BFD authentication key. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "BFD authentication key. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable Cisco Discovery Protocol (CDP) on the interface. Computed Terraform output.",
+							MarkdownDescription: "Enable Cisco Discovery Protocol (CDP) on the interface. Computed Terraform output.",
 						},
-						"policy_bfd_auth_key_id": schema.Int64Attribute{
+						"copy_description": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "BFD authentication key identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "BFD authentication key identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Copy the interface description to associated interfaces. Computed Terraform output.",
+							MarkdownDescription: "Copy the interface description to associated interfaces. Computed Terraform output.",
 						},
-						"policy_bfd_echo_disable": schema.BoolAttribute{
+						"debounce_linkup_timer": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Disable BFD echo mode. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Disable BFD echo mode. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Debounce timer for link-up transitions (1000..10000). Computed Terraform output.",
+							MarkdownDescription: "Debounce timer for link-up transitions (1000..10000). Computed Terraform output.",
 						},
-						"policy_border_router": schema.BoolAttribute{
+						"debounce_timer": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Indicates if the interface is a boundary of a PIM-SM domain. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Indicates if the interface is a boundary of a PIM-SM domain. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Debounce timer (0..20000). Computed Terraform output.",
+							MarkdownDescription: "Debounce timer (0..20000). Computed Terraform output.",
 						},
-						"policy_bpdu_filter": schema.StringAttribute{
+						"description": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Configure spanning-tree bpdu filter (enable/disable/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Configure spanning-tree bpdu filter (enable/disable/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Free-form description applied to the interface config. Computed Terraform output.",
+							MarkdownDescription: "Free-form description applied to the interface config. Computed Terraform output.",
 						},
-						"policy_bpdu_guard": schema.StringAttribute{
+						"duplex_mode": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable or disable spanning-tree bpdu guard (enable/disable/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable or disable spanning-tree bpdu guard (enable/disable/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Port duplex mode (auto/full/half). Computed Terraform output.",
+							MarkdownDescription: "Port duplex mode (auto/full/half). Computed Terraform output.",
 						},
-						"policy_cdp": schema.BoolAttribute{
+						"error_detection_acl": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Enable Cisco Discovery Protocol (CDP) on the interface. Applies to interface types: ethernet, management, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable Cisco Discovery Protocol (CDP) on the interface. Applies to interface types: ethernet, management, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable error detection for access-list installation failures. Computed Terraform output.",
+							MarkdownDescription: "Enable error detection for access-list installation failures. Computed Terraform output.",
 						},
-						"policy_copy_description": schema.BoolAttribute{
+						"extra_config": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Copy the interface description to associated interfaces. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Copy the interface description to associated interfaces. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Additional raw configuration appended to the interface. Computed Terraform output.",
+							MarkdownDescription: "Additional raw configuration appended to the interface. Computed Terraform output.",
 						},
-						"policy_dci_routing_protocol": schema.StringAttribute{
+						"fec": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Routing protocol used for DCI connectivity. Applies to interface types: ethernet, loopback, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Routing protocol used for DCI connectivity. Applies to interface types: ethernet, loopback, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Computed Terraform output.",
+							MarkdownDescription: "Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Computed Terraform output.",
 						},
-						"policy_dci_routing_tag": schema.StringAttribute{
+						"fex_id": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Routing tag used for DCI connectivity. Applies to interface types: ethernet, loopback, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Routing tag used for DCI connectivity. Applies to interface types: ethernet, loopback, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "FEX identifier associated with the interface. Computed Terraform output.",
+							MarkdownDescription: "FEX identifier associated with the interface. Computed Terraform output.",
 						},
-						"policy_debounce_linkup_timer": schema.Int64Attribute{
+						"guard_mode": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Debounce timer for link-up transitions (1000..10000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Debounce timer for link-up transitions (1000..10000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Spanning-tree guard mode (root/none/loop/delete). Computed Terraform output.",
+							MarkdownDescription: "Spanning-tree guard mode (root/none/loop/delete). Computed Terraform output.",
 						},
-						"policy_debounce_timer": schema.Int64Attribute{
+						"if_name": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Debounce timer (0..20000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Debounce timer (0..20000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Internal interface name selector used by csr_multisite_ifc_underlay. Computed Terraform output.",
+							MarkdownDescription: "Internal interface name selector used by csr_multisite_ifc_underlay. Computed Terraform output.",
 						},
-						"policy_deploy_dci_tracking": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable DCI tracking deployment. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable DCI tracking deployment. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_deploy_fabric_tracking": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable fabric tracking deployment. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable fabric tracking deployment. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_description": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Free-form description applied to the interface config. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Free-form description applied to the interface config. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_destination_prefix": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Destination prefix configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Destination prefix configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_device_tracking_policy": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Device tracking policy applied to the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Device tracking policy applied to the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_dhcp_server_address_1": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Primary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Primary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_dhcp_server_address_2": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Secondary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Secondary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_dhcp_server_address_3": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Tertiary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tertiary DHCP server address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_dhcp_servers": schema.ListNestedAttribute{
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"server_ip_address": schema.StringAttribute{
-										Computed:            true,
-										Description:         "DHCP server IP address. Applies to interface types: svi. The API schema requires it in at least one response branch for: svi. This is computed Terraform output, not an input.",
-										MarkdownDescription: "DHCP server IP address. Applies to interface types: svi. The API schema requires it in at least one response branch for: svi. This is computed Terraform output, not an input.",
-									},
-									"server_vrf": schema.StringAttribute{
-										Computed:            true,
-										Description:         "VRF used to reach the DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "VRF used to reach the DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-								},
-								CustomType: PolicyDhcpServersType{
-									ObjectType: types.ObjectType{
-										AttrTypes: PolicyDhcpServersValue{}.AttributeTypes(ctx),
-									},
-								},
-							},
-							Computed:            true,
-							Description:         "DHCP relay server addresses and associated VRFs. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "DHCP relay server addresses and associated VRFs. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_disable_ip_redirects": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_duplex_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Port duplex mode (auto/full/half). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port duplex mode (auto/full/half). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_enable_pim": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable PIM on the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable PIM on the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_error_detection_acl": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable error detection for access-list installation failures. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable error detection for access-list installation failures. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_extra_config": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Additional raw configuration appended to the interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Additional raw configuration appended to the interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_fabric_sub_interface": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Mark the interface as a fabric subinterface. Applies to interface types: subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Mark the interface as a fabric subinterface. Applies to interface types: subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_fabric_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Fabric type associated with the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Fabric type associated with the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_fec": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_fex_id": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "FEX identifier associated with the interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "FEX identifier associated with the interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_fhrp_priority": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "First-hop redundancy protocol priority. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "First-hop redundancy protocol priority. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_flow_filter_inward": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Inbound flow filter applied to the interface. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Inbound flow filter applied to the interface. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_flow_filter_outward": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Outbound flow filter applied to the interface. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Outbound flow filter applied to the interface. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_flow_monitors": schema.ListNestedAttribute{
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"direction": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Monitor direction. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Monitor direction. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"ip_version": schema.StringAttribute{
-										Computed:            true,
-										Description:         "IP version monitored. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "IP version monitored. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"monitor_name": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Flow monitor name. Applies to interface types: ethernet, portChannel. The API schema requires it in at least one response branch for: ethernet, portChannel. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Flow monitor name. Applies to interface types: ethernet, portChannel. The API schema requires it in at least one response branch for: ethernet, portChannel. This is computed Terraform output, not an input.",
-									},
-								},
-								CustomType: PolicyFlowMonitorsType{
-									ObjectType: types.ObjectType{
-										AttrTypes: PolicyFlowMonitorsValue{}.AttributeTypes(ctx),
-									},
-								},
-							},
-							Computed:            true,
-							Description:         "NetFlow monitors associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "NetFlow monitors associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_guard_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Spanning-tree guard mode (root/none/loop/delete). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Spanning-tree guard mode (root/none/loop/delete). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable HSRP on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable HSRP on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_group": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "HSRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "HSRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_group_v6": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "IPv6 HSRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 HSRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_priority": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "HSRP priority. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "HSRP priority. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_version": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "HSRP version. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "HSRP version. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_vip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "HSRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "HSRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_hsrp_vip_v6": schema.StringAttribute{
-							Computed:            true,
-							Description:         "HSRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "HSRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_if_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Internal interface name selector used by csr_multisite_ifc_underlay. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Internal interface name selector used by csr_multisite_ifc_underlay. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_igmp_group_ranges": schema.ListNestedAttribute{
+						"igmp_group_ranges": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"group_address": schema.StringAttribute{
 										Computed:            true,
-										Description:         "Source host group proxy subnet (IPv4 address). Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Source host group proxy subnet (IPv4 address). Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Source host group proxy subnet (IPv4 address). Computed Terraform output.",
+										MarkdownDescription: "Source host group proxy subnet (IPv4 address). Computed Terraform output.",
 									},
 									"prefix": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Subnet mask length (4-32). Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Subnet mask length (4-32). Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Subnet mask length (4-32). Computed Terraform output.",
+										MarkdownDescription: "Subnet mask length (4-32). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyIgmpGroupRangesType{
+								CustomType: IgmpGroupRangesType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyIgmpGroupRangesValue{}.AttributeTypes(ctx),
+										AttrTypes: IgmpGroupRangesValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table to control which source groups are forwarded upstream. Maximum 20 entries. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table to control which source groups are forwarded upstream. Maximum 20 entries. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table to control which source groups are forwarded upstream. Maximum 20 entries. Computed Terraform output.",
+							MarkdownDescription: "Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table to control which source groups are forwarded upstream. Maximum 20 entries. Computed Terraform output.",
 						},
-						"policy_inherit_bandwidth": schema.Int64Attribute{
+						"inherit_bandwidth": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Sub-interfaces inherit this bandwidth value. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Sub-interfaces inherit this bandwidth value. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Sub-interfaces inherit this bandwidth value. Computed Terraform output.",
+							MarkdownDescription: "Sub-interfaces inherit this bandwidth value. Computed Terraform output.",
 						},
-						"policy_inherit_ttag": schema.BoolAttribute{
+						"interface_name": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Inherit the tag from the parent interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Inherit the tag from the parent interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Interface name (populated from the map key) Computed Terraform output.",
+							MarkdownDescription: "Interface name (populated from the map key) Computed Terraform output.",
 						},
-						"policy_ip": schema.StringAttribute{
+						"interface_type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "IP address of the interface. Applies to interface types: ethernet, loopback, management, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IP address of the interface. Applies to interface types: ethernet, loopback, management, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Interface type (fixed per resource; populated by the backend) Computed Terraform output.",
+							MarkdownDescription: "Interface type (fixed per resource; populated by the backend) Computed Terraform output.",
 						},
-						"policy_ip_mask": schema.StringAttribute{
+						"ip": schema.StringAttribute{
 							Computed:            true,
-							Description:         "IPv4 subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv4 subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "IP address of the interface. Computed Terraform output.",
+							MarkdownDescription: "IP address of the interface. Computed Terraform output.",
 						},
-						"policy_ip_redirects": schema.BoolAttribute{
+						"ip_redirects": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Disable IPv4 and IPv6 redirects on the interface. Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Disable IPv4 and IPv6 redirects on the interface. Computed Terraform output.",
+							MarkdownDescription: "Disable IPv4 and IPv6 redirects on the interface. Computed Terraform output.",
 						},
-						"policy_ipv4_pim": schema.BoolAttribute{
+						"ipv6": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable IPv4 PIM on the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable IPv4 PIM on the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "IPv6 address of the interface. Computed Terraform output.",
+							MarkdownDescription: "IPv6 address of the interface. Computed Terraform output.",
 						},
-						"policy_ipv6": schema.StringAttribute{
+						"ipv6_prefix": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "IPv6 address of the interface. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 address of the interface. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Prefix length associated with the IPv6 address (64..127). Computed Terraform output.",
+							MarkdownDescription: "Prefix length associated with the IPv6 address (64..127). Computed Terraform output.",
 						},
-						"policy_ipv6_mask": schema.StringAttribute{
+						"lacp_port_priority": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "IPv6 subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "LACP port priority. Computed Terraform output.",
+							MarkdownDescription: "LACP port priority. Computed Terraform output.",
 						},
-						"policy_ipv6_pim": schema.BoolAttribute{
+						"lacp_rate": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable IPv6 PIM on the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable IPv6 PIM on the interface. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "LACP rate configured for the port channel. Computed Terraform output.",
+							MarkdownDescription: "LACP rate configured for the port channel. Computed Terraform output.",
 						},
-						"policy_ipv6_prefix": schema.Int64Attribute{
+						"lacp_suspend": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Prefix length associated with the IPv6 address (64..127). Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Prefix length associated with the IPv6 address (64..127). Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable LACP suspend-individual behavior. Computed Terraform output.",
+							MarkdownDescription: "Enable LACP suspend-individual behavior. Computed Terraform output.",
 						},
-						"policy_ipv6_virtual_link_local_ip": schema.StringAttribute{
+						"lacp_vpc_convergence": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "IPv6 virtual link-local address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 virtual link-local address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable LACP VPC convergence behavior. Computed Terraform output.",
+							MarkdownDescription: "Enable LACP VPC convergence behavior. Computed Terraform output.",
 						},
-						"policy_is_port_channel": schema.StringAttribute{
+						"link_type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Port-channel association indicator. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port-channel association indicator. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Link type for spanning tree (auto/pointToPoint/shared). Computed Terraform output.",
+							MarkdownDescription: "Link type for spanning tree (auto/pointToPoint/shared). Computed Terraform output.",
 						},
-						"policy_is_service_reflect": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable service reflection for the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable service reflection for the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_is_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Interface type selector used by the policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Interface type selector used by the policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_isis_auth_keychain_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "IS-IS authentication keychain name. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IS-IS authentication keychain name. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_isis_p2p": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable point-to-point IS-IS on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable point-to-point IS-IS on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_lacp_port_priority": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "LACP port priority. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "LACP port priority. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_lacp_rate": schema.StringAttribute{
-							Computed:            true,
-							Description:         "LACP rate configured for the port channel. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "LACP rate configured for the port channel. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_lacp_suspend": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable LACP suspend-individual behavior. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable LACP suspend-individual behavior. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_lacp_vpc_convergence": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable LACP VPC convergence behavior. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable LACP VPC convergence behavior. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_link_state_routing": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Link-state routing protocol configured for the interface. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Link-state routing protocol configured for the interface. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_link_state_routing_tag": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Link-state routing tag configured for the interface. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Link-state routing tag configured for the interface. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_link_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Link type for spanning tree (auto/pointToPoint/shared). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Link type for spanning tree (auto/pointToPoint/shared). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_mac": schema.StringAttribute{
-							Computed:            true,
-							Description:         "MAC address configured by the interface policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MAC address configured by the interface policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_mapping_list": schema.ListNestedAttribute{
+						"mapping_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"p_vlan": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Primary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Primary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Primary VLAN ID for private VLAN mapping (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Primary VLAN ID for private VLAN mapping (1-4094). Computed Terraform output.",
 									},
 									"s_vlan": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Secondary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Secondary VLAN ID for private VLAN mapping (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Secondary VLAN ID for private VLAN mapping (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Secondary VLAN ID for private VLAN mapping (1-4094). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyMappingListType{
+								CustomType: MappingListType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyMappingListValue{}.AttributeTypes(ctx),
+										AttrTypes: MappingListValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "Private VLAN promiscuous mapping. Each entry maps a primary VLAN (pVlan) to a secondary VLAN (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Private VLAN promiscuous mapping. Each entry maps a primary VLAN (pVlan) to a secondary VLAN (sVlan). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Private VLAN promiscuous mapping. Each entry maps a primary VLAN (pVlan) to a secondary VLAN (sVlan). Computed Terraform output.",
+							MarkdownDescription: "Private VLAN promiscuous mapping. Each entry maps a primary VLAN (pVlan) to a secondary VLAN (sVlan). Computed Terraform output.",
 						},
-						"policy_mask": schema.StringAttribute{
+						"mask": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Subnet mask for the IP address (csr_multisite_ifc_underlay). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Subnet mask for the IP address (csr_multisite_ifc_underlay). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Subnet mask for the IP address (csr_multisite_ifc_underlay). Computed Terraform output.",
+							MarkdownDescription: "Subnet mask for the IP address (csr_multisite_ifc_underlay). Computed Terraform output.",
 						},
-						"policy_member_description": schema.StringAttribute{
+						"mirror_config": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Member interface description for a port channel. Applies to interface types: portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Member interface description for a port channel. Applies to interface types: portChannel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable mirror configuration for the interface. Computed Terraform output.",
+							MarkdownDescription: "Enable mirror configuration for the interface. Computed Terraform output.",
 						},
-						"policy_mirror_config": schema.BoolAttribute{
+						"mode": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable mirror configuration for the interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable mirror configuration for the interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Interface operational mode. Allowed values depend on the interface type (e.g. access/trunk/routed/pvlan/dot1qTunnel/managed/ unmanaged for ethernet). Computed Terraform output.",
+							MarkdownDescription: "Interface operational mode. Allowed values depend on the interface type (e.g. access/trunk/routed/pvlan/dot1qTunnel/managed/ unmanaged for ethernet). Computed Terraform output.",
 						},
-						"policy_monitor": schema.BoolAttribute{
+						"monitor": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Enable switchport monitoring for SPAN or ERSPAN. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable switchport monitoring for SPAN or ERSPAN. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable switchport monitoring for SPAN or ERSPAN. Computed Terraform output.",
+							MarkdownDescription: "Enable switchport monitoring for SPAN or ERSPAN. Computed Terraform output.",
 						},
-						"policy_mpls_fabric": schema.StringAttribute{
-							Computed:            true,
-							Description:         "MPLS fabric associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MPLS fabric associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_mst_path_cost_list": schema.ListNestedAttribute{
+						"mst_path_cost_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"mst_instance_list": schema.SetAttribute{
 										ElementType:         types.StringType,
 										Computed:            true,
-										Description:         "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Computed Terraform output.",
+										MarkdownDescription: "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Computed Terraform output.",
 									},
 									"path_cost": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Spanning tree port path cost (1-200000000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Spanning tree port path cost (1-200000000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Spanning tree port path cost (1-200000000). Computed Terraform output.",
+										MarkdownDescription: "Spanning tree port path cost (1-200000000). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyMstPathCostListType{
+								CustomType: MstPathCostListType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyMstPathCostListValue{}.AttributeTypes(ctx),
+										AttrTypes: MstPathCostListValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "MST instance lists (0-4094) with different port path costs. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MST instance lists (0-4094) with different port path costs. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "MST instance lists (0-4094) with different port path costs. Computed Terraform output.",
+							MarkdownDescription: "MST instance lists (0-4094) with different port path costs. Computed Terraform output.",
 						},
-						"policy_mst_port_prio_list": schema.ListNestedAttribute{
+						"mst_port_prio_list": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"mst_instance_list": schema.SetAttribute{
 										ElementType:         types.StringType,
 										Computed:            true,
-										Description:         "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Computed Terraform output.",
+										MarkdownDescription: "Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Computed Terraform output.",
 									},
 									"port_priority": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Port priority (0, 32, 64, 96, 128, 160, 192, 224). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Port priority (0, 32, 64, 96, 128, 160, 192, 224). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Port priority (0, 32, 64, 96, 128, 160, 192, 224). Computed Terraform output.",
+										MarkdownDescription: "Port priority (0, 32, 64, 96, 128, 160, 192, 224). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyMstPortPrioListType{
+								CustomType: MstPortPrioListType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyMstPortPrioListValue{}.AttributeTypes(ctx),
+										AttrTypes: MstPortPrioListValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "MST instance lists with different port priorities. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MST instance lists with different port priorities. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "MST instance lists with different port priorities. Computed Terraform output.",
+							MarkdownDescription: "MST instance lists with different port priorities. Computed Terraform output.",
 						},
-						"policy_mtu": schema.StringAttribute{
+						"mtu": schema.StringAttribute{
 							Computed:            true,
-							Description:         "MTU of the interface. The wire representation is template- dependent — a JSON integer for L3/ios-xe templates (e.g. 1500..9216) and a JSON string enum (`default`|`jumbo`) for nx-os L2 templates. Exposed as a String; the dual-form marshal lives in resource_custom_codec.go. Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MTU of the interface. The wire representation is template- dependent — a JSON integer for L3/ios-xe templates (e.g. 1500..9216) and a JSON string enum (`default`|`jumbo`) for nx-os L2 templates. Exposed as a String; the dual-form marshal lives in resource_custom_codec.go. Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "MTU of the interface. The wire representation is template- dependent — a JSON integer for L3/ios-xe templates (e.g. 1500..9216) and a JSON string enum (`default`|`jumbo`) for nx-os L2 templates. Exposed as a String; the dual-form marshal lives in resource_custom_codec.go. Computed Terraform output.",
+							MarkdownDescription: "MTU of the interface. The wire representation is template- dependent — a JSON integer for L3/ios-xe templates (e.g. 1500..9216) and a JSON string enum (`default`|`jumbo`) for nx-os L2 templates. Exposed as a String; the dual-form marshal lives in resource_custom_codec.go. Computed Terraform output.",
 						},
-						"policy_native_vlan": schema.Int64Attribute{
+						"native_vlan": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Native VLAN for the interface (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Native VLAN for the interface (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Native VLAN for the interface (1..4094). Computed Terraform output.",
+							MarkdownDescription: "Native VLAN for the interface (1..4094). Computed Terraform output.",
 						},
-						"policy_nbr_interface_name": schema.StringAttribute{
+						"nbr_interface_name": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Neighbor interface name configured for the interface. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Neighbor interface name configured for the interface. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Neighbor interface name configured for the interface. Computed Terraform output.",
+							MarkdownDescription: "Neighbor interface name configured for the interface. Computed Terraform output.",
 						},
-						"policy_nbr_switch_id": schema.StringAttribute{
+						"nbr_switch_id": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Neighbor switch identifier configured for the interface. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Neighbor switch identifier configured for the interface. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Neighbor switch identifier configured for the interface. Computed Terraform output.",
+							MarkdownDescription: "Neighbor switch identifier configured for the interface. Computed Terraform output.",
 						},
-						"policy_negotiate_auto": schema.BoolAttribute{
+						"negotiate_auto": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Enable link auto-negotiation. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable link auto-negotiation. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable link auto-negotiation. Computed Terraform output.",
+							MarkdownDescription: "Enable link auto-negotiation. Computed Terraform output.",
 						},
-						"policy_netflow": schema.BoolAttribute{
+						"netflow": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Enable netflow collection (requires fabric netflow enabled). Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable netflow collection (requires fabric netflow enabled). Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable netflow collection (requires fabric netflow enabled). Computed Terraform output.",
+							MarkdownDescription: "Enable netflow collection (requires fabric netflow enabled). Computed Terraform output.",
 						},
-						"policy_netflow_monitor": schema.StringAttribute{
+						"netflow_monitor": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Layer 2 monitor name for netflow. Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Layer 2 monitor name for netflow. Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Layer 2 monitor name for netflow. Computed Terraform output.",
+							MarkdownDescription: "Layer 2 monitor name for netflow. Computed Terraform output.",
 						},
-						"policy_netflow_sampler": schema.StringAttribute{
+						"netflow_sampler": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Netflow sampler name (N7K only). Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Netflow sampler name (N7K only). Applies to interface types: ethernet, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Netflow sampler name (N7K only). Computed Terraform output.",
+							MarkdownDescription: "Netflow sampler name (N7K only). Computed Terraform output.",
 						},
-						"policy_network_name": schema.StringAttribute{
+						"network_os_type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Network name associated with the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Network name associated with the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Network operating system of the switch (nx-os, ios-xe, ios-xr). Allowed values depend on the interface type and mode. Computed Terraform output.",
+							MarkdownDescription: "Network operating system of the switch (nx-os, ios-xe, ios-xr). Allowed values depend on the interface type and mode. Computed Terraform output.",
 						},
-						"policy_orphan_port": schema.BoolAttribute{
+						"orphan_port": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Configure the interface as a VPC orphan port. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Configure the interface as a VPC orphan port. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Configure the interface as a VPC orphan port. Computed Terraform output.",
+							MarkdownDescription: "Configure the interface as a VPC orphan port. Computed Terraform output.",
 						},
-						"policy_ospf_area_id": schema.StringAttribute{
+						"path_cost": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "OSPF area identifier. Applies to interface types: ethernet, loopback, portChannel, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "OSPF area identifier. Applies to interface types: ethernet, loopback, portChannel, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Spanning-tree port path cost (1..200000000). Computed Terraform output.",
+							MarkdownDescription: "Spanning-tree port path cost (1..200000000). Computed Terraform output.",
 						},
-						"policy_ospf_auth_key": schema.StringAttribute{
-							Computed:            true,
-							Description:         "OSPF authentication key. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "OSPF authentication key. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ospf_auth_key_id": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "OSPF authentication key identifier. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "OSPF authentication key identifier. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_outgoing_interface_list": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Outgoing interface list used by the routing policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Outgoing interface list used by the routing policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_path_cost": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Spanning-tree port path cost (1..200000000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Spanning-tree port path cost (1..200000000). Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_peer1_member_ports": schema.SetAttribute{
+						"peer1_member_ports": schema.SetAttribute{
 							ElementType:         types.StringType,
 							Computed:            true,
-							Description:         "Member ports on VPC peer 1. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Member ports on VPC peer 1. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Member ports on VPC peer 1. Computed Terraform output.",
+							MarkdownDescription: "Member ports on VPC peer 1. Computed Terraform output.",
 						},
-						"policy_peer1_port_channel_configuration": schema.StringAttribute{
+						"peer1_port_channel_configuration": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Peer 1 port-channel configuration for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 1 port-channel configuration for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 1 port-channel configuration for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 1 port-channel configuration for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer1_port_channel_description": schema.StringAttribute{
+						"peer1_port_channel_description": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Peer 1 port-channel description for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 1 port-channel description for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 1 port-channel description for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 1 port-channel description for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer1_port_channel_id": schema.Int64Attribute{
+						"peer1_port_channel_id": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Peer 1 port-channel identifier for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 1 port-channel identifier for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 1 port-channel identifier for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 1 port-channel identifier for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer2_member_ports": schema.SetAttribute{
+						"peer2_member_ports": schema.SetAttribute{
 							ElementType:         types.StringType,
 							Computed:            true,
-							Description:         "Member ports on VPC peer 2. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Member ports on VPC peer 2. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Member ports on VPC peer 2. Computed Terraform output.",
+							MarkdownDescription: "Member ports on VPC peer 2. Computed Terraform output.",
 						},
-						"policy_peer2_port_channel_configuration": schema.StringAttribute{
+						"peer2_port_channel_configuration": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Peer 2 port-channel configuration for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 2 port-channel configuration for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 2 port-channel configuration for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 2 port-channel configuration for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer2_port_channel_description": schema.StringAttribute{
+						"peer2_port_channel_description": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Peer 2 port-channel description for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 2 port-channel description for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 2 port-channel description for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 2 port-channel description for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer2_port_channel_id": schema.Int64Attribute{
+						"peer2_port_channel_id": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Peer 2 port-channel identifier for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer 2 port-channel identifier for a VPC interface. Applies to interface types: vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer 2 port-channel identifier for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer 2 port-channel identifier for a VPC interface. Computed Terraform output.",
 						},
-						"policy_peer_switch_id": schema.StringAttribute{
+						"peer_switch_id": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Peer switch identifier for a VPC interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer switch identifier for a VPC interface. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Peer switch identifier for a VPC interface. Computed Terraform output.",
+							MarkdownDescription: "Peer switch identifier for a VPC interface. Computed Terraform output.",
 						},
-						"policy_pfc": schema.BoolAttribute{
+						"pfc": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Enable priority flow control. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable priority flow control. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable priority flow control. Computed Terraform output.",
+							MarkdownDescription: "Enable priority flow control. Computed Terraform output.",
 						},
-						"policy_pfm_sd_boundary": schema.BoolAttribute{
+						"pim_dr_priority": schema.Int64Attribute{
 							Computed:            true,
-							Description:         "Mark the interface as an SD boundary. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Mark the interface as an SD boundary. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Priority for PIM DR election (1..4294967295). Computed Terraform output.",
+							MarkdownDescription: "Priority for PIM DR election (1..4294967295). Computed Terraform output.",
 						},
-						"policy_pim_dr_priority": schema.Int64Attribute{
+						"pim_sparse": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "Priority for PIM DR election (1..4294967295). Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Priority for PIM DR election (1..4294967295). Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_pim_sparse": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable PIM sparse mode on the interface. Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable PIM sparse mode on the interface. Applies to interface types: ethernet, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_channel_configuration": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Port-channel configuration string. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port-channel configuration string. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_channel_description": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Port-channel description. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port-channel description. Applies to interface types: portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_channel_id": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Port-channel identifier the member belongs to. Applies to interface types: ethernet, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port-channel identifier the member belongs to. Applies to interface types: ethernet, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_channel_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Port-channel mode (on/active/passive/auto/desirable). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Port-channel mode (on/active/passive/auto/desirable). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_type_edge": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable spanning-tree edge-port behavior. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable spanning-tree edge-port behavior. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_port_type_edge_trunk": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enables spanning-tree edge port (PortFast) behaviour. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enables spanning-tree edge port (PortFast) behaviour. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ports": schema.SetAttribute{
-							ElementType:         types.StringType,
-							Computed:            true,
-							Description:         "Member ports associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Member ports associated with the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_preempt": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable first-hop redundancy protocol preemption. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable first-hop redundancy protocol preemption. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_prefix": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Netmask length for the IP address. Represented as String — serialised as a JSON integer in L3/ios-xe templates and as a JSON string in a subset of templates. Dual-form marshaling in resource_custom_codec.go. Applies to interface types: ethernet, loopback, management, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Netmask length for the IP address. Represented as String — serialised as a JSON integer in L3/ios-xe templates and as a JSON string in a subset of templates. Dual-form marshaling in resource_custom_codec.go. Applies to interface types: ethernet, loopback, management, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_prefix_v6": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "IPv6 prefix length configured by the interface policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 prefix length configured by the interface policy. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_prefix_v6_lowercase": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Lowercase-v6 prefix variant used by some interface payloads. Applies to interface types: ethernet, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Lowercase-v6 prefix variant used by some interface payloads. Applies to interface types: ethernet, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_primary_interface": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Primary interface associated with this interface policy. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Primary interface associated with this interface policy. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_primary_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Primary IP address configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Primary IP address configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ptp": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable precision time protocol (PTP) on the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable precision time protocol (PTP) on the interface. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ptp_profile": schema.StringAttribute{
-							Computed:            true,
-							Description:         "PTP profile (ieee1588v2/smpte20592/aes672015). Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "PTP profile (ieee1588v2/smpte20592/aes672015). Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ptp_role": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Set PTP role to primary-only. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Set PTP role to primary-only. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_ptp_vlan": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "VLAN for PTP traffic (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VLAN for PTP traffic (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_pvlan_allowed_vlans": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Private-VLAN allowed VLANs (none or ranges). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Private-VLAN allowed VLANs (none or ranges). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_pvlan_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Private-VLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Private-VLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_pvlan_native_vlan": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Native VLAN on a promiscuous PVLAN port (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Native VLAN on a promiscuous PVLAN port (1..4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_qos": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable a QoS policy for this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable a QoS policy for this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_qos_policy": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Custom QoS policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Custom QoS policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_queuing_policy": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Queuing policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Queuing policy name. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_replication": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Replication value configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Replication value configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_replication_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Replication mode configured by the interface policy. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Replication mode configured by the interface policy. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_route_map_tag": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Route-map tag configured for the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Route-map tag configured for the interface. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_router_id": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Router identifier configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Router identifier configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_routing_tag": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_secondary_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Secondary IP address configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Secondary IP address configured by the interface policy. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_secondary_ip_list": schema.ListNestedAttribute{
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"ip": schema.StringAttribute{
-										Computed:            true,
-										Description:         "Secondary IP address. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Secondary IP address. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-									"prefix": schema.Int64Attribute{
-										Computed:            true,
-										Description:         "Secondary IP prefix length. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Secondary IP prefix length. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-									},
-								},
-								CustomType: PolicySecondaryIpListType{
-									ObjectType: types.ObjectType{
-										AttrTypes: PolicySecondaryIpListValue{}.AttributeTypes(ctx),
-									},
-								},
-							},
-							Computed:            true,
-							Description:         "Secondary IP addresses and prefix lengths. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Secondary IP addresses and prefix lengths. Applies to interface types: loopback. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_security_group_proxy": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable host group proxy functionality. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable host group proxy functionality. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_source_interface_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Source interface name used by the interface policy. Applies to interface types: nve. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Source interface name used by the interface policy. Applies to interface types: nve. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_speed": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Speed setting (auto, 10Mb..800Gb depending on template). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Speed setting (auto, 10Mb..800Gb depending on template). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Configure storm control on this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Configure storm control on this interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_action": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Storm-control action (shutdown/trap/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Storm-control action (shutdown/trap/default). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_broadcast_level": schema.Float64Attribute{
-							Computed:            true,
-							Description:         "Broadcast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Broadcast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_broadcast_level_pps": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Broadcast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Broadcast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_multicast_level": schema.Float64Attribute{
-							Computed:            true,
-							Description:         "Multicast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Multicast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_multicast_level_pps": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Multicast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Multicast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_unicast_level": schema.Float64Attribute{
-							Computed:            true,
-							Description:         "Unicast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Unicast storm-control level (percentage). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_storm_control_unicast_level_pps": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Unicast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Unicast storm-control level (packets per second). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_subnet_mask": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Subnet mask configured by the interface policy. Applies to interface types: ethernet. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_switch_port_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Switch-port mode configured by the interface policy. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Switch-port mode configured by the interface policy. Applies to interface types: ethernet, portChannel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_switch_role": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Switch role configured by the interface policy. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Switch role configured by the interface policy. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_tag": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Tag configured by the interface policy. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tag configured by the interface policy. Applies to interface types: loopback, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_template_config": schema.MapAttribute{
-							ElementType:         types.StringType,
-							Computed:            true,
-							Description:         "Name/value pairs defined by the selected user-defined template. Only valid when policy_type is `userDefined`. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Name/value pairs defined by the selected user-defined template. Only valid when policy_type is `userDefined`. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_template_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
-						},
-						"policy_trm_enabled": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable TRM for the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable TRM for the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_trm_v6_enabled": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable IPv6 TRM for the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable IPv6 TRM for the interface. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Enable PIM sparse mode on the interface. Computed Terraform output.",
+							MarkdownDescription: "Enable PIM sparse mode on the interface. Computed Terraform output.",
 						},
 						"policy_type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Built-in policy type for the (interface_type, mode, network_os_type) combination, or `userDefined` to select a custom template via template_name. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Built-in policy type for the (interface_type, mode, network_os_type) combination, or `userDefined` to select a custom template via template_name. Applies to interface types: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. The API schema requires it in at least one response branch for: ethernet, loopback, management, nve, portChannel, subInterface, svi, vpc. This is computed Terraform output, not an input.",
+							Description:         "Built-in policy type for the (interface_type, mode, network_os_type) combination, or `userDefined` to select a custom template via template_name. Computed Terraform output.",
+							MarkdownDescription: "Built-in policy type for the (interface_type, mode, network_os_type) combination, or `userDefined` to select a custom template via template_name. Computed Terraform output.",
 						},
-						"policy_unicast_bandwidth_percent": schema.Int64Attribute{
+						"port_channel_configuration": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Local override for percentage of bandwidth set aside for unicast. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Local override for percentage of bandwidth set aside for unicast. Applies to interface types: ethernet, subInterface. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Port-channel configuration string. Computed Terraform output.",
+							MarkdownDescription: "Port-channel configuration string. Computed Terraform output.",
 						},
-						"policy_v6prefix": schema.Int64Attribute{
+						"port_channel_description": schema.StringAttribute{
 							Computed:            true,
-							Description:         "IPv6 netmask length used with the IPv6 address (iosXeNumbered). Applies to interface types: ethernet, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPv6 netmask length used with the IPv6 address (iosXeNumbered). Applies to interface types: ethernet, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Port-channel description. Computed Terraform output.",
+							MarkdownDescription: "Port-channel description. Computed Terraform output.",
 						},
-						"policy_vlan_id": schema.Int64Attribute{
+						"port_channel_id": schema.StringAttribute{
 							Computed:            true,
-							Description:         "VLAN identifier configured by the interface policy. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VLAN identifier configured by the interface policy. Applies to interface types: subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Port-channel identifier the member belongs to. Computed Terraform output.",
+							MarkdownDescription: "Port-channel identifier the member belongs to. Computed Terraform output.",
 						},
-						"policy_vlan_mapping": schema.BoolAttribute{
+						"port_channel_mode": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Enable VLAN mapping. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable VLAN mapping. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Port-channel mode (on/active/passive/auto/desirable). Computed Terraform output.",
+							MarkdownDescription: "Port-channel mode (on/active/passive/auto/desirable). Computed Terraform output.",
 						},
-						"policy_vlan_mapping_entries": schema.ListNestedAttribute{
+						"port_type_edge_trunk": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enables spanning-tree edge port (PortFast) behaviour. Computed Terraform output.",
+							MarkdownDescription: "Enables spanning-tree edge port (PortFast) behaviour. Computed Terraform output.",
+						},
+						"prefix": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Netmask length for the IP address. Represented as String — serialised as a JSON integer in L3/ios-xe templates and as a JSON string in a subset of templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
+							MarkdownDescription: "Netmask length for the IP address. Represented as String — serialised as a JSON integer in L3/ios-xe templates and as a JSON string in a subset of templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
+						},
+						"ptp": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enable precision time protocol (PTP) on the interface. Computed Terraform output.",
+							MarkdownDescription: "Enable precision time protocol (PTP) on the interface. Computed Terraform output.",
+						},
+						"ptp_profile": schema.StringAttribute{
+							Computed:            true,
+							Description:         "PTP profile (ieee1588v2/smpte20592/aes672015). Computed Terraform output.",
+							MarkdownDescription: "PTP profile (ieee1588v2/smpte20592/aes672015). Computed Terraform output.",
+						},
+						"ptp_role": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Set PTP role to primary-only. Computed Terraform output.",
+							MarkdownDescription: "Set PTP role to primary-only. Computed Terraform output.",
+						},
+						"ptp_vlan": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "VLAN for PTP traffic (1..4094). Computed Terraform output.",
+							MarkdownDescription: "VLAN for PTP traffic (1..4094). Computed Terraform output.",
+						},
+						"pvlan_allowed_vlans": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Private-VLAN allowed VLANs (none or ranges). Computed Terraform output.",
+							MarkdownDescription: "Private-VLAN allowed VLANs (none or ranges). Computed Terraform output.",
+						},
+						"pvlan_mode": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Private-VLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary). Computed Terraform output.",
+							MarkdownDescription: "Private-VLAN mode (promiscuous/trunkPromiscuous/host/trunkSecondary). Computed Terraform output.",
+						},
+						"pvlan_native_vlan": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Native VLAN on a promiscuous PVLAN port (1..4094). Computed Terraform output.",
+							MarkdownDescription: "Native VLAN on a promiscuous PVLAN port (1..4094). Computed Terraform output.",
+						},
+						"qos": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enable a QoS policy for this interface. Computed Terraform output.",
+							MarkdownDescription: "Enable a QoS policy for this interface. Computed Terraform output.",
+						},
+						"qos_policy": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Custom QoS policy name. Computed Terraform output.",
+							MarkdownDescription: "Custom QoS policy name. Computed Terraform output.",
+						},
+						"queuing_policy": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Queuing policy name. Computed Terraform output.",
+							MarkdownDescription: "Queuing policy name. Computed Terraform output.",
+						},
+						"routing_tag": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
+							MarkdownDescription: "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
+						},
+						"security_group_proxy": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enable host group proxy functionality. Computed Terraform output.",
+							MarkdownDescription: "Enable host group proxy functionality. Computed Terraform output.",
+						},
+						"speed": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Speed setting (auto, 10Mb..800Gb depending on template). Computed Terraform output.",
+							MarkdownDescription: "Speed setting (auto, 10Mb..800Gb depending on template). Computed Terraform output.",
+						},
+						"storm_control": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Configure storm control on this interface. Computed Terraform output.",
+							MarkdownDescription: "Configure storm control on this interface. Computed Terraform output.",
+						},
+						"storm_control_action": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Storm-control action (shutdown/trap/default). Computed Terraform output.",
+							MarkdownDescription: "Storm-control action (shutdown/trap/default). Computed Terraform output.",
+						},
+						"storm_control_broadcast_level": schema.Float64Attribute{
+							Computed:            true,
+							Description:         "Broadcast storm-control level (percentage). Computed Terraform output.",
+							MarkdownDescription: "Broadcast storm-control level (percentage). Computed Terraform output.",
+						},
+						"storm_control_broadcast_level_pps": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Broadcast storm-control level (packets per second). Computed Terraform output.",
+							MarkdownDescription: "Broadcast storm-control level (packets per second). Computed Terraform output.",
+						},
+						"storm_control_multicast_level": schema.Float64Attribute{
+							Computed:            true,
+							Description:         "Multicast storm-control level (percentage). Computed Terraform output.",
+							MarkdownDescription: "Multicast storm-control level (percentage). Computed Terraform output.",
+						},
+						"storm_control_multicast_level_pps": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Multicast storm-control level (packets per second). Computed Terraform output.",
+							MarkdownDescription: "Multicast storm-control level (packets per second). Computed Terraform output.",
+						},
+						"storm_control_unicast_level": schema.Float64Attribute{
+							Computed:            true,
+							Description:         "Unicast storm-control level (percentage). Computed Terraform output.",
+							MarkdownDescription: "Unicast storm-control level (percentage). Computed Terraform output.",
+						},
+						"storm_control_unicast_level_pps": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Unicast storm-control level (packets per second). Computed Terraform output.",
+							MarkdownDescription: "Unicast storm-control level (packets per second). Computed Terraform output.",
+						},
+						"switch_id": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Switch serial number or management IP address owning this interface. Mutually exclusive with resource-level switch_id — set it on each interface entry or at the resource level, not both. Computed Terraform output.",
+							MarkdownDescription: "Switch serial number or management IP address owning this interface. Mutually exclusive with resource-level switch_id — set it on each interface entry or at the resource level, not both. Computed Terraform output.",
+						},
+						"switch_role": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Switch role configured by the interface policy. Computed Terraform output.",
+							MarkdownDescription: "Switch role configured by the interface policy. Computed Terraform output.",
+						},
+						"template_config": schema.MapAttribute{
+							ElementType:         types.StringType,
+							Computed:            true,
+							Description:         "Name/value pairs defined by the selected user-defined template. Only valid when policy_type is `userDefined`. Computed Terraform output.",
+							MarkdownDescription: "Name/value pairs defined by the selected user-defined template. Only valid when policy_type is `userDefined`. Computed Terraform output.",
+						},
+						"template_name": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise. Computed Terraform output.",
+							MarkdownDescription: "Name of the user-defined template. Required when policy_type is `userDefined`; must be null otherwise. Computed Terraform output.",
+						},
+						"unicast_bandwidth_percent": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Local override for percentage of bandwidth set aside for unicast. Computed Terraform output.",
+							MarkdownDescription: "Local override for percentage of bandwidth set aside for unicast. Computed Terraform output.",
+						},
+						"v6prefix": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "IPv6 netmask length used with the IPv6 address (iosXeNumbered). Computed Terraform output.",
+							MarkdownDescription: "IPv6 netmask length used with the IPv6 address (iosXeNumbered). Computed Terraform output.",
+						},
+						"vlan_mapping": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enable VLAN mapping. Computed Terraform output.",
+							MarkdownDescription: "Enable VLAN mapping. Computed Terraform output.",
+						},
+						"vlan_mapping_entries": schema.ListNestedAttribute{
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"customer_inner_vlan_id": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Customer inner VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Customer inner VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Customer inner VLAN ID (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Customer inner VLAN ID (1-4094). Computed Terraform output.",
 									},
 									"customer_vlan_id": schema.SetAttribute{
 										ElementType:         types.StringType,
 										Computed:            true,
-										Description:         "Customer VLAN ID ranges (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Customer VLAN ID ranges (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Customer VLAN ID ranges (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Customer VLAN ID ranges (1-4094). Computed Terraform output.",
 									},
 									"dot1q_tunnel": schema.BoolAttribute{
 										Computed:            true,
-										Description:         "Enable flexible S-VLAN tag configuration based on inner C-VLAN tag. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Enable flexible S-VLAN tag configuration based on inner C-VLAN tag. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Enable flexible S-VLAN tag configuration based on inner C-VLAN tag. Computed Terraform output.",
+										MarkdownDescription: "Enable flexible S-VLAN tag configuration based on inner C-VLAN tag. Computed Terraform output.",
 									},
 									"provider_vlan_id": schema.Int64Attribute{
 										Computed:            true,
-										Description:         "Service provider VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-										MarkdownDescription: "Service provider VLAN ID (1-4094). Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+										Description:         "Service provider VLAN ID (1-4094). Computed Terraform output.",
+										MarkdownDescription: "Service provider VLAN ID (1-4094). Computed Terraform output.",
 									},
 								},
-								CustomType: PolicyVlanMappingEntriesType{
+								CustomType: VlanMappingEntriesType{
 									ObjectType: types.ObjectType{
-										AttrTypes: PolicyVlanMappingEntriesValue{}.AttributeTypes(ctx),
+										AttrTypes: VlanMappingEntriesValue{}.AttributeTypes(ctx),
 									},
 								},
 							},
 							Computed:            true,
-							Description:         "Configured rules on a network device that allow the modification of VLAN tags in Ethernet frames as they traverse an interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Configured rules on a network device that allow the modification of VLAN tags in Ethernet frames as they traverse an interface. Applies to interface types: ethernet, portChannel, vpc. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Configured rules on a network device that allow the modification of VLAN tags in Ethernet frames as they traverse an interface. Computed Terraform output.",
+							MarkdownDescription: "Configured rules on a network device that allow the modification of VLAN tags in Ethernet frames as they traverse an interface. Computed Terraform output.",
 						},
-						"policy_vlan_name": schema.StringAttribute{
+						"vrf_interface": schema.StringAttribute{
 							Computed:            true,
-							Description:         "VLAN name associated with the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VLAN name associated with the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "VRF name for the interface. Uses default VRF if not specified. Computed Terraform output.",
+							MarkdownDescription: "VRF name for the interface. Uses default VRF if not specified. Computed Terraform output.",
 						},
-						"policy_vrf_dhcp_1": schema.StringAttribute{
+						"wan_link": schema.BoolAttribute{
 							Computed:            true,
-							Description:         "VRF for the primary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRF for the primary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrf_dhcp_2": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRF for the secondary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRF for the secondary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrf_dhcp_3": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRF for the tertiary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRF for the tertiary DHCP server. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrf_interface": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRF name for the interface. Uses default VRF if not specified. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRF name for the interface. Uses default VRF if not specified. Applies to interface types: ethernet, loopback, portChannel, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrrp": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Enable VRRP on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Enable VRRP on the interface. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrrp_group": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "VRRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRRP group identifier. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrrp_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRRP virtual IPv4 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_vrrp_ip_v6": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRRP virtual IPv6 address. Applies to interface types: svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"policy_wan_link": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Indicates if the interface is connected to an external network. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Indicates if the interface is connected to an external network. Applies to interface types: ethernet, subInterface, svi. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"switch_id": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Switch serial number or management IP address owning this interface. Mutually exclusive with resource-level switch_id — set it on each interface entry or at the resource level, not both. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Switch serial number or management IP address owning this interface. Mutually exclusive with resource-level switch_id — set it on each interface entry or at the resource level, not both. Applies to interface types: all supported interface types. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_mode": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Mode selected for a tunnel interface. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Mode selected for a tunnel interface. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-						},
-						"tunnel_network_os_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Network operating system reported for the tunnel policy. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Network operating system reported for the tunnel policy. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_admin_state": schema.BoolAttribute{
-							Computed:            true,
-							Description:         "Administrative state of the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Administrative state of the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_crypto_profile_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Crypto profile applied to the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Crypto profile applied to the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_dci_interface": schema.StringAttribute{
-							Computed:            true,
-							Description:         "DCI interface associated with the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "DCI interface associated with the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_description": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Tunnel interface description. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tunnel interface description. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_dest_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Tunnel destination IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tunnel destination IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_extra_config": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Additional raw configuration for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Additional raw configuration for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "IP address configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IP address configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_ipsec_profile": schema.StringAttribute{
-							Computed:            true,
-							Description:         "IPsec profile applied to the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "IPsec profile applied to the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_mss": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Maximum segment size configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Maximum segment size configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_mtu": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "MTU configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "MTU configured for the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_peer_switch_id": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Peer switch identifier associated with the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Peer switch identifier associated with the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_remote_tunnel_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Remote tunnel IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Remote tunnel IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_src_interface": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Source interface used by the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Source interface used by the tunnel. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_subnet_mask": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Tunnel subnet mask. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tunnel subnet mask. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_template_config": schema.MapAttribute{
-							ElementType:         types.StringType,
-							Computed:            true,
-							Description:         "User-defined tunnel template name/value configuration. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "User-defined tunnel template name/value configuration. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_template_name": schema.StringAttribute{
-							Computed:            true,
-							Description:         "User-defined template selected for the tunnel. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-							MarkdownDescription: "User-defined template selected for the tunnel. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_tunnel_ip": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Tunnel IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tunnel IP address. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_tunnel_prefix": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "Tunnel prefix length. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Tunnel prefix length. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_type": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Policy type selected for the tunnel. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-							MarkdownDescription: "Policy type selected for the tunnel. Applies to interface types: tunnel. The API schema requires it in at least one response branch for: tunnel. This is computed Terraform output, not an input.",
-						},
-						"tunnel_policy_vrf_interface": schema.StringAttribute{
-							Computed:            true,
-							Description:         "VRF associated with the tunnel interface. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
-							MarkdownDescription: "VRF associated with the tunnel interface. Applies to interface types: tunnel. Optional in the API response. This is computed Terraform output, not an input.",
+							Description:         "Indicates if the interface is connected to an external network. Computed Terraform output.",
+							MarkdownDescription: "Indicates if the interface is connected to an external network. Computed Terraform output.",
 						},
 					},
 					CustomType: InterfacesType{
@@ -1389,8 +685,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Interfaces keyed by interface name. The flat map contains the attribute union for all supported interface types; nested fields are prefixed by their response group and structured collections remain typed lists/maps.",
-				MarkdownDescription: "Interfaces keyed by interface name. The flat map contains the attribute union for all supported interface types; nested fields are prefixed by their response group and structured collections remain typed lists/maps.",
+				Description:         "Interfaces keyed by interface name. Each entry contains common Ethernet and VPC configuration attributes.",
+				MarkdownDescription: "Interfaces keyed by interface name. Each entry contains common Ethernet and VPC configuration attributes.",
 			},
 			"switch_id": schema.StringAttribute{
 				Required:            true,
@@ -1398,8 +694,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "Required switch serial number or management IP address.",
 			},
 		},
-		Description:         "Reads interfaces from Nexus Dashboard into a flat, typed union of interface attributes. Nested policy, tunnel, and operational fields are prefixed by their response group.",
-		MarkdownDescription: "Reads interfaces from Nexus Dashboard into a flat, typed union of interface attributes. Nested policy, tunnel, and operational fields are prefixed by their response group.",
+		Description:         "Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.",
+		MarkdownDescription: "Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.",
 	}
 }
 
@@ -1436,40 +732,418 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 
 	attributes := in.Attributes()
 
-	configModeAttribute, ok := attributes["config_mode"]
+	accessVlanAttribute, ok := attributes["access_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`config_mode is missing from object`)
+			`access_vlan is missing from object`)
 
 		return nil, diags
 	}
 
-	configModeVal, ok := configModeAttribute.(basetypes.StringValue)
+	accessVlanVal, ok := accessVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`config_mode expected to be basetypes.StringValue, was: %T`, configModeAttribute))
+			fmt.Sprintf(`access_vlan expected to be basetypes.Int64Value, was: %T`, accessVlanAttribute))
 	}
 
-	configNetworkOsTypeAttribute, ok := attributes["config_network_os_type"]
+	adminStateAttribute, ok := attributes["admin_state"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`config_network_os_type is missing from object`)
+			`admin_state is missing from object`)
 
 		return nil, diags
 	}
 
-	configNetworkOsTypeVal, ok := configNetworkOsTypeAttribute.(basetypes.StringValue)
+	adminStateVal, ok := adminStateAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`config_network_os_type expected to be basetypes.StringValue, was: %T`, configNetworkOsTypeAttribute))
+			fmt.Sprintf(`admin_state expected to be basetypes.BoolValue, was: %T`, adminStateAttribute))
+	}
+
+	allowedVlansAttribute, ok := attributes["allowed_vlans"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`allowed_vlans is missing from object`)
+
+		return nil, diags
+	}
+
+	allowedVlansVal, ok := allowedVlansAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`allowed_vlans expected to be basetypes.StringValue, was: %T`, allowedVlansAttribute))
+	}
+
+	associationListAttribute, ok := attributes["association_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`association_list is missing from object`)
+
+		return nil, diags
+	}
+
+	associationListVal, ok := associationListAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`association_list expected to be basetypes.ListValue, was: %T`, associationListAttribute))
+	}
+
+	bandwidthAttribute, ok := attributes["bandwidth"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bandwidth is missing from object`)
+
+		return nil, diags
+	}
+
+	bandwidthVal, ok := bandwidthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bandwidth expected to be basetypes.Int64Value, was: %T`, bandwidthAttribute))
+	}
+
+	bandwidthCapacityPercentAttribute, ok := attributes["bandwidth_capacity_percent"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bandwidth_capacity_percent is missing from object`)
+
+		return nil, diags
+	}
+
+	bandwidthCapacityPercentVal, ok := bandwidthCapacityPercentAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bandwidth_capacity_percent expected to be basetypes.Int64Value, was: %T`, bandwidthCapacityPercentAttribute))
+	}
+
+	borderRouterAttribute, ok := attributes["border_router"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`border_router is missing from object`)
+
+		return nil, diags
+	}
+
+	borderRouterVal, ok := borderRouterAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`border_router expected to be basetypes.BoolValue, was: %T`, borderRouterAttribute))
+	}
+
+	bpduFilterAttribute, ok := attributes["bpdu_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bpdu_filter is missing from object`)
+
+		return nil, diags
+	}
+
+	bpduFilterVal, ok := bpduFilterAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bpdu_filter expected to be basetypes.StringValue, was: %T`, bpduFilterAttribute))
+	}
+
+	bpduGuardAttribute, ok := attributes["bpdu_guard"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bpdu_guard is missing from object`)
+
+		return nil, diags
+	}
+
+	bpduGuardVal, ok := bpduGuardAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bpdu_guard expected to be basetypes.StringValue, was: %T`, bpduGuardAttribute))
+	}
+
+	cdpAttribute, ok := attributes["cdp"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cdp is missing from object`)
+
+		return nil, diags
+	}
+
+	cdpVal, ok := cdpAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cdp expected to be basetypes.BoolValue, was: %T`, cdpAttribute))
+	}
+
+	copyDescriptionAttribute, ok := attributes["copy_description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`copy_description is missing from object`)
+
+		return nil, diags
+	}
+
+	copyDescriptionVal, ok := copyDescriptionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`copy_description expected to be basetypes.BoolValue, was: %T`, copyDescriptionAttribute))
+	}
+
+	debounceLinkupTimerAttribute, ok := attributes["debounce_linkup_timer"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`debounce_linkup_timer is missing from object`)
+
+		return nil, diags
+	}
+
+	debounceLinkupTimerVal, ok := debounceLinkupTimerAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`debounce_linkup_timer expected to be basetypes.Int64Value, was: %T`, debounceLinkupTimerAttribute))
+	}
+
+	debounceTimerAttribute, ok := attributes["debounce_timer"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`debounce_timer is missing from object`)
+
+		return nil, diags
+	}
+
+	debounceTimerVal, ok := debounceTimerAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`debounce_timer expected to be basetypes.Int64Value, was: %T`, debounceTimerAttribute))
+	}
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return nil, diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	duplexModeAttribute, ok := attributes["duplex_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`duplex_mode is missing from object`)
+
+		return nil, diags
+	}
+
+	duplexModeVal, ok := duplexModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
+	}
+
+	errorDetectionAclAttribute, ok := attributes["error_detection_acl"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`error_detection_acl is missing from object`)
+
+		return nil, diags
+	}
+
+	errorDetectionAclVal, ok := errorDetectionAclAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
+	}
+
+	extraConfigAttribute, ok := attributes["extra_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`extra_config is missing from object`)
+
+		return nil, diags
+	}
+
+	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
+	}
+
+	fecAttribute, ok := attributes["fec"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fec is missing from object`)
+
+		return nil, diags
+	}
+
+	fecVal, ok := fecAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fec expected to be basetypes.StringValue, was: %T`, fecAttribute))
+	}
+
+	fexIdAttribute, ok := attributes["fex_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fex_id is missing from object`)
+
+		return nil, diags
+	}
+
+	fexIdVal, ok := fexIdAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	guardModeAttribute, ok := attributes["guard_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`guard_mode is missing from object`)
+
+		return nil, diags
+	}
+
+	guardModeVal, ok := guardModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`guard_mode expected to be basetypes.StringValue, was: %T`, guardModeAttribute))
+	}
+
+	ifNameAttribute, ok := attributes["if_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`if_name is missing from object`)
+
+		return nil, diags
+	}
+
+	ifNameVal, ok := ifNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`if_name expected to be basetypes.StringValue, was: %T`, ifNameAttribute))
+	}
+
+	igmpGroupRangesAttribute, ok := attributes["igmp_group_ranges"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`igmp_group_ranges is missing from object`)
+
+		return nil, diags
+	}
+
+	igmpGroupRangesVal, ok := igmpGroupRangesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`igmp_group_ranges expected to be basetypes.ListValue, was: %T`, igmpGroupRangesAttribute))
+	}
+
+	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inherit_bandwidth is missing from object`)
+
+		return nil, diags
+	}
+
+	inheritBandwidthVal, ok := inheritBandwidthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inherit_bandwidth expected to be basetypes.Int64Value, was: %T`, inheritBandwidthAttribute))
 	}
 
 	interfaceNameAttribute, ok := attributes["interface_name"]
@@ -1508,3244 +1182,706 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`interface_type expected to be basetypes.StringValue, was: %T`, interfaceTypeAttribute))
 	}
 
-	metaAttribute, ok := attributes["meta"]
+	ipAttribute, ok := attributes["ip"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`meta is missing from object`)
+			`ip is missing from object`)
 
 		return nil, diags
 	}
 
-	metaVal, ok := metaAttribute.(basetypes.MapValue)
+	ipVal, ok := ipAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`meta expected to be basetypes.MapValue, was: %T`, metaAttribute))
+			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
 	}
 
-	operDataAdminStatusAttribute, ok := attributes["oper_data_admin_status"]
+	ipRedirectsAttribute, ok := attributes["ip_redirects"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_admin_status is missing from object`)
+			`ip_redirects is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataAdminStatusVal, ok := operDataAdminStatusAttribute.(basetypes.StringValue)
+	ipRedirectsVal, ok := ipRedirectsAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_admin_status expected to be basetypes.StringValue, was: %T`, operDataAdminStatusAttribute))
+			fmt.Sprintf(`ip_redirects expected to be basetypes.BoolValue, was: %T`, ipRedirectsAttribute))
 	}
 
-	operDataIpAddressAttribute, ok := attributes["oper_data_ip_address"]
+	ipv6Attribute, ok := attributes["ipv6"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_ip_address is missing from object`)
+			`ipv6 is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataIpAddressVal, ok := operDataIpAddressAttribute.(basetypes.StringValue)
+	ipv6Val, ok := ipv6Attribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_ip_address expected to be basetypes.StringValue, was: %T`, operDataIpAddressAttribute))
+			fmt.Sprintf(`ipv6 expected to be basetypes.StringValue, was: %T`, ipv6Attribute))
 	}
 
-	operDataModeAttribute, ok := attributes["oper_data_mode"]
+	ipv6PrefixAttribute, ok := attributes["ipv6_prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_mode is missing from object`)
+			`ipv6_prefix is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataModeVal, ok := operDataModeAttribute.(basetypes.StringValue)
+	ipv6PrefixVal, ok := ipv6PrefixAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_mode expected to be basetypes.StringValue, was: %T`, operDataModeAttribute))
+			fmt.Sprintf(`ipv6_prefix expected to be basetypes.Int64Value, was: %T`, ipv6PrefixAttribute))
 	}
 
-	operDataMtuAttribute, ok := attributes["oper_data_mtu"]
+	lacpPortPriorityAttribute, ok := attributes["lacp_port_priority"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_mtu is missing from object`)
+			`lacp_port_priority is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataMtuVal, ok := operDataMtuAttribute.(basetypes.Int64Value)
+	lacpPortPriorityVal, ok := lacpPortPriorityAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_mtu expected to be basetypes.Int64Value, was: %T`, operDataMtuAttribute))
+			fmt.Sprintf(`lacp_port_priority expected to be basetypes.Int64Value, was: %T`, lacpPortPriorityAttribute))
 	}
 
-	operDataNeighborsAttribute, ok := attributes["oper_data_neighbors"]
+	lacpRateAttribute, ok := attributes["lacp_rate"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_neighbors is missing from object`)
+			`lacp_rate is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataNeighborsVal, ok := operDataNeighborsAttribute.(basetypes.ListValue)
+	lacpRateVal, ok := lacpRateAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_neighbors expected to be basetypes.ListValue, was: %T`, operDataNeighborsAttribute))
+			fmt.Sprintf(`lacp_rate expected to be basetypes.StringValue, was: %T`, lacpRateAttribute))
 	}
 
-	operDataOperationalDescriptionAttribute, ok := attributes["oper_data_operational_description"]
+	lacpSuspendAttribute, ok := attributes["lacp_suspend"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_operational_description is missing from object`)
+			`lacp_suspend is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataOperationalDescriptionVal, ok := operDataOperationalDescriptionAttribute.(basetypes.StringValue)
+	lacpSuspendVal, ok := lacpSuspendAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_operational_description expected to be basetypes.StringValue, was: %T`, operDataOperationalDescriptionAttribute))
+			fmt.Sprintf(`lacp_suspend expected to be basetypes.BoolValue, was: %T`, lacpSuspendAttribute))
 	}
 
-	operDataOperationalStatusAttribute, ok := attributes["oper_data_operational_status"]
+	lacpVpcConvergenceAttribute, ok := attributes["lacp_vpc_convergence"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_operational_status is missing from object`)
+			`lacp_vpc_convergence is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataOperationalStatusVal, ok := operDataOperationalStatusAttribute.(basetypes.StringValue)
+	lacpVpcConvergenceVal, ok := lacpVpcConvergenceAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_operational_status expected to be basetypes.StringValue, was: %T`, operDataOperationalStatusAttribute))
+			fmt.Sprintf(`lacp_vpc_convergence expected to be basetypes.BoolValue, was: %T`, lacpVpcConvergenceAttribute))
 	}
 
-	operDataPeerSwitchNameAttribute, ok := attributes["oper_data_peer_switch_name"]
+	linkTypeAttribute, ok := attributes["link_type"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_peer_switch_name is missing from object`)
+			`link_type is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataPeerSwitchNameVal, ok := operDataPeerSwitchNameAttribute.(basetypes.StringValue)
+	linkTypeVal, ok := linkTypeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_peer_switch_name expected to be basetypes.StringValue, was: %T`, operDataPeerSwitchNameAttribute))
+			fmt.Sprintf(`link_type expected to be basetypes.StringValue, was: %T`, linkTypeAttribute))
 	}
 
-	operDataPortChannelIdAttribute, ok := attributes["oper_data_port_channel_id"]
+	mappingListAttribute, ok := attributes["mapping_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_port_channel_id is missing from object`)
+			`mapping_list is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataPortChannelIdVal, ok := operDataPortChannelIdAttribute.(basetypes.Int64Value)
+	mappingListVal, ok := mappingListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_port_channel_id expected to be basetypes.Int64Value, was: %T`, operDataPortChannelIdAttribute))
+			fmt.Sprintf(`mapping_list expected to be basetypes.ListValue, was: %T`, mappingListAttribute))
 	}
 
-	operDataSpeedAttribute, ok := attributes["oper_data_speed"]
+	maskAttribute, ok := attributes["mask"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_speed is missing from object`)
+			`mask is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataSpeedVal, ok := operDataSpeedAttribute.(basetypes.StringValue)
+	maskVal, ok := maskAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_speed expected to be basetypes.StringValue, was: %T`, operDataSpeedAttribute))
+			fmt.Sprintf(`mask expected to be basetypes.StringValue, was: %T`, maskAttribute))
 	}
 
-	operDataSwitchNameAttribute, ok := attributes["oper_data_switch_name"]
+	mirrorConfigAttribute, ok := attributes["mirror_config"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_switch_name is missing from object`)
+			`mirror_config is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataSwitchNameVal, ok := operDataSwitchNameAttribute.(basetypes.StringValue)
+	mirrorConfigVal, ok := mirrorConfigAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_switch_name expected to be basetypes.StringValue, was: %T`, operDataSwitchNameAttribute))
+			fmt.Sprintf(`mirror_config expected to be basetypes.BoolValue, was: %T`, mirrorConfigAttribute))
 	}
 
-	operDataVlanRangeAttribute, ok := attributes["oper_data_vlan_range"]
+	modeAttribute, ok := attributes["mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_vlan_range is missing from object`)
+			`mode is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataVlanRangeVal, ok := operDataVlanRangeAttribute.(basetypes.StringValue)
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_vlan_range expected to be basetypes.StringValue, was: %T`, operDataVlanRangeAttribute))
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
 	}
 
-	operDataVrfNameAttribute, ok := attributes["oper_data_vrf_name"]
+	monitorAttribute, ok := attributes["monitor"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_vrf_name is missing from object`)
+			`monitor is missing from object`)
 
 		return nil, diags
 	}
 
-	operDataVrfNameVal, ok := operDataVrfNameAttribute.(basetypes.StringValue)
+	monitorVal, ok := monitorAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_vrf_name expected to be basetypes.StringValue, was: %T`, operDataVrfNameAttribute))
+			fmt.Sprintf(`monitor expected to be basetypes.BoolValue, was: %T`, monitorAttribute))
 	}
 
-	policyAccessVlanAttribute, ok := attributes["policy_access_vlan"]
+	mstPathCostListAttribute, ok := attributes["mst_path_cost_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_access_vlan is missing from object`)
+			`mst_path_cost_list is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAccessVlanVal, ok := policyAccessVlanAttribute.(basetypes.Int64Value)
+	mstPathCostListVal, ok := mstPathCostListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_access_vlan expected to be basetypes.Int64Value, was: %T`, policyAccessVlanAttribute))
+			fmt.Sprintf(`mst_path_cost_list expected to be basetypes.ListValue, was: %T`, mstPathCostListAttribute))
 	}
 
-	policyActionAttribute, ok := attributes["policy_action"]
+	mstPortPrioListAttribute, ok := attributes["mst_port_prio_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_action is missing from object`)
+			`mst_port_prio_list is missing from object`)
 
 		return nil, diags
 	}
 
-	policyActionVal, ok := policyActionAttribute.(basetypes.StringValue)
+	mstPortPrioListVal, ok := mstPortPrioListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_action expected to be basetypes.StringValue, was: %T`, policyActionAttribute))
+			fmt.Sprintf(`mst_port_prio_list expected to be basetypes.ListValue, was: %T`, mstPortPrioListAttribute))
 	}
 
-	policyAdminStateAttribute, ok := attributes["policy_admin_state"]
+	mtuAttribute, ok := attributes["mtu"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_admin_state is missing from object`)
+			`mtu is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAdminStateVal, ok := policyAdminStateAttribute.(basetypes.BoolValue)
+	mtuVal, ok := mtuAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_admin_state expected to be basetypes.BoolValue, was: %T`, policyAdminStateAttribute))
+			fmt.Sprintf(`mtu expected to be basetypes.StringValue, was: %T`, mtuAttribute))
 	}
 
-	policyAdvertiseLoopbackAttribute, ok := attributes["policy_advertise_loopback"]
+	nativeVlanAttribute, ok := attributes["native_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_advertise_loopback is missing from object`)
+			`native_vlan is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAdvertiseLoopbackVal, ok := policyAdvertiseLoopbackAttribute.(basetypes.BoolValue)
+	nativeVlanVal, ok := nativeVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_advertise_loopback expected to be basetypes.BoolValue, was: %T`, policyAdvertiseLoopbackAttribute))
+			fmt.Sprintf(`native_vlan expected to be basetypes.Int64Value, was: %T`, nativeVlanAttribute))
 	}
 
-	policyAdvertiseSubnetInUnderlayAttribute, ok := attributes["policy_advertise_subnet_in_underlay"]
+	nbrInterfaceNameAttribute, ok := attributes["nbr_interface_name"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_advertise_subnet_in_underlay is missing from object`)
+			`nbr_interface_name is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAdvertiseSubnetInUnderlayVal, ok := policyAdvertiseSubnetInUnderlayAttribute.(basetypes.BoolValue)
+	nbrInterfaceNameVal, ok := nbrInterfaceNameAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_advertise_subnet_in_underlay expected to be basetypes.BoolValue, was: %T`, policyAdvertiseSubnetInUnderlayAttribute))
+			fmt.Sprintf(`nbr_interface_name expected to be basetypes.StringValue, was: %T`, nbrInterfaceNameAttribute))
 	}
 
-	policyAllowedVlansAttribute, ok := attributes["policy_allowed_vlans"]
+	nbrSwitchIdAttribute, ok := attributes["nbr_switch_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_allowed_vlans is missing from object`)
+			`nbr_switch_id is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAllowedVlansVal, ok := policyAllowedVlansAttribute.(basetypes.StringValue)
+	nbrSwitchIdVal, ok := nbrSwitchIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_allowed_vlans expected to be basetypes.StringValue, was: %T`, policyAllowedVlansAttribute))
+			fmt.Sprintf(`nbr_switch_id expected to be basetypes.StringValue, was: %T`, nbrSwitchIdAttribute))
 	}
 
-	policyAnycastInterfaceNameAttribute, ok := attributes["policy_anycast_interface_name"]
+	negotiateAutoAttribute, ok := attributes["negotiate_auto"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_anycast_interface_name is missing from object`)
+			`negotiate_auto is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAnycastInterfaceNameVal, ok := policyAnycastInterfaceNameAttribute.(basetypes.StringValue)
+	negotiateAutoVal, ok := negotiateAutoAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_anycast_interface_name expected to be basetypes.StringValue, was: %T`, policyAnycastInterfaceNameAttribute))
+			fmt.Sprintf(`negotiate_auto expected to be basetypes.BoolValue, was: %T`, negotiateAutoAttribute))
 	}
 
-	policyAssociationListAttribute, ok := attributes["policy_association_list"]
+	netflowAttribute, ok := attributes["netflow"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_association_list is missing from object`)
+			`netflow is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAssociationListVal, ok := policyAssociationListAttribute.(basetypes.ListValue)
+	netflowVal, ok := netflowAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_association_list expected to be basetypes.ListValue, was: %T`, policyAssociationListAttribute))
+			fmt.Sprintf(`netflow expected to be basetypes.BoolValue, was: %T`, netflowAttribute))
 	}
 
-	policyAutoNegotiateAttribute, ok := attributes["policy_auto_negotiate"]
+	netflowMonitorAttribute, ok := attributes["netflow_monitor"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_auto_negotiate is missing from object`)
+			`netflow_monitor is missing from object`)
 
 		return nil, diags
 	}
 
-	policyAutoNegotiateVal, ok := policyAutoNegotiateAttribute.(basetypes.BoolValue)
+	netflowMonitorVal, ok := netflowMonitorAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_auto_negotiate expected to be basetypes.BoolValue, was: %T`, policyAutoNegotiateAttribute))
+			fmt.Sprintf(`netflow_monitor expected to be basetypes.StringValue, was: %T`, netflowMonitorAttribute))
 	}
 
-	policyBandwidthAttribute, ok := attributes["policy_bandwidth"]
+	netflowSamplerAttribute, ok := attributes["netflow_sampler"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bandwidth is missing from object`)
+			`netflow_sampler is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBandwidthVal, ok := policyBandwidthAttribute.(basetypes.Int64Value)
+	netflowSamplerVal, ok := netflowSamplerAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bandwidth expected to be basetypes.Int64Value, was: %T`, policyBandwidthAttribute))
+			fmt.Sprintf(`netflow_sampler expected to be basetypes.StringValue, was: %T`, netflowSamplerAttribute))
 	}
 
-	policyBandwidthCapacityPercentAttribute, ok := attributes["policy_bandwidth_capacity_percent"]
+	networkOsTypeAttribute, ok := attributes["network_os_type"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bandwidth_capacity_percent is missing from object`)
+			`network_os_type is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBandwidthCapacityPercentVal, ok := policyBandwidthCapacityPercentAttribute.(basetypes.Int64Value)
+	networkOsTypeVal, ok := networkOsTypeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bandwidth_capacity_percent expected to be basetypes.Int64Value, was: %T`, policyBandwidthCapacityPercentAttribute))
+			fmt.Sprintf(`network_os_type expected to be basetypes.StringValue, was: %T`, networkOsTypeAttribute))
 	}
 
-	policyBfdAttribute, ok := attributes["policy_bfd"]
+	orphanPortAttribute, ok := attributes["orphan_port"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd is missing from object`)
+			`orphan_port is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBfdVal, ok := policyBfdAttribute.(basetypes.BoolValue)
+	orphanPortVal, ok := orphanPortAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd expected to be basetypes.BoolValue, was: %T`, policyBfdAttribute))
+			fmt.Sprintf(`orphan_port expected to be basetypes.BoolValue, was: %T`, orphanPortAttribute))
 	}
 
-	policyBfdAuthAttribute, ok := attributes["policy_bfd_auth"]
+	pathCostAttribute, ok := attributes["path_cost"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth is missing from object`)
+			`path_cost is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBfdAuthVal, ok := policyBfdAuthAttribute.(basetypes.BoolValue)
+	pathCostVal, ok := pathCostAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth expected to be basetypes.BoolValue, was: %T`, policyBfdAuthAttribute))
+			fmt.Sprintf(`path_cost expected to be basetypes.Int64Value, was: %T`, pathCostAttribute))
 	}
 
-	policyBfdAuthKeyAttribute, ok := attributes["policy_bfd_auth_key"]
+	peer1MemberPortsAttribute, ok := attributes["peer1_member_ports"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth_key is missing from object`)
+			`peer1_member_ports is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBfdAuthKeyVal, ok := policyBfdAuthKeyAttribute.(basetypes.StringValue)
+	peer1MemberPortsVal, ok := peer1MemberPortsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth_key expected to be basetypes.StringValue, was: %T`, policyBfdAuthKeyAttribute))
+			fmt.Sprintf(`peer1_member_ports expected to be basetypes.SetValue, was: %T`, peer1MemberPortsAttribute))
 	}
 
-	policyBfdAuthKeyIdAttribute, ok := attributes["policy_bfd_auth_key_id"]
+	peer1PortChannelConfigurationAttribute, ok := attributes["peer1_port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth_key_id is missing from object`)
+			`peer1_port_channel_configuration is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBfdAuthKeyIdVal, ok := policyBfdAuthKeyIdAttribute.(basetypes.Int64Value)
+	peer1PortChannelConfigurationVal, ok := peer1PortChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth_key_id expected to be basetypes.Int64Value, was: %T`, policyBfdAuthKeyIdAttribute))
+			fmt.Sprintf(`peer1_port_channel_configuration expected to be basetypes.StringValue, was: %T`, peer1PortChannelConfigurationAttribute))
 	}
 
-	policyBfdEchoDisableAttribute, ok := attributes["policy_bfd_echo_disable"]
+	peer1PortChannelDescriptionAttribute, ok := attributes["peer1_port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_echo_disable is missing from object`)
+			`peer1_port_channel_description is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBfdEchoDisableVal, ok := policyBfdEchoDisableAttribute.(basetypes.BoolValue)
+	peer1PortChannelDescriptionVal, ok := peer1PortChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_echo_disable expected to be basetypes.BoolValue, was: %T`, policyBfdEchoDisableAttribute))
+			fmt.Sprintf(`peer1_port_channel_description expected to be basetypes.StringValue, was: %T`, peer1PortChannelDescriptionAttribute))
 	}
 
-	policyBorderRouterAttribute, ok := attributes["policy_border_router"]
+	peer1PortChannelIdAttribute, ok := attributes["peer1_port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_border_router is missing from object`)
+			`peer1_port_channel_id is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBorderRouterVal, ok := policyBorderRouterAttribute.(basetypes.BoolValue)
+	peer1PortChannelIdVal, ok := peer1PortChannelIdAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_border_router expected to be basetypes.BoolValue, was: %T`, policyBorderRouterAttribute))
+			fmt.Sprintf(`peer1_port_channel_id expected to be basetypes.Int64Value, was: %T`, peer1PortChannelIdAttribute))
 	}
 
-	policyBpduFilterAttribute, ok := attributes["policy_bpdu_filter"]
+	peer2MemberPortsAttribute, ok := attributes["peer2_member_ports"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bpdu_filter is missing from object`)
+			`peer2_member_ports is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBpduFilterVal, ok := policyBpduFilterAttribute.(basetypes.StringValue)
+	peer2MemberPortsVal, ok := peer2MemberPortsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bpdu_filter expected to be basetypes.StringValue, was: %T`, policyBpduFilterAttribute))
+			fmt.Sprintf(`peer2_member_ports expected to be basetypes.SetValue, was: %T`, peer2MemberPortsAttribute))
 	}
 
-	policyBpduGuardAttribute, ok := attributes["policy_bpdu_guard"]
+	peer2PortChannelConfigurationAttribute, ok := attributes["peer2_port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bpdu_guard is missing from object`)
+			`peer2_port_channel_configuration is missing from object`)
 
 		return nil, diags
 	}
 
-	policyBpduGuardVal, ok := policyBpduGuardAttribute.(basetypes.StringValue)
+	peer2PortChannelConfigurationVal, ok := peer2PortChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bpdu_guard expected to be basetypes.StringValue, was: %T`, policyBpduGuardAttribute))
+			fmt.Sprintf(`peer2_port_channel_configuration expected to be basetypes.StringValue, was: %T`, peer2PortChannelConfigurationAttribute))
 	}
 
-	policyCdpAttribute, ok := attributes["policy_cdp"]
+	peer2PortChannelDescriptionAttribute, ok := attributes["peer2_port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_cdp is missing from object`)
+			`peer2_port_channel_description is missing from object`)
 
 		return nil, diags
 	}
 
-	policyCdpVal, ok := policyCdpAttribute.(basetypes.BoolValue)
+	peer2PortChannelDescriptionVal, ok := peer2PortChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_cdp expected to be basetypes.BoolValue, was: %T`, policyCdpAttribute))
+			fmt.Sprintf(`peer2_port_channel_description expected to be basetypes.StringValue, was: %T`, peer2PortChannelDescriptionAttribute))
 	}
 
-	policyCopyDescriptionAttribute, ok := attributes["policy_copy_description"]
+	peer2PortChannelIdAttribute, ok := attributes["peer2_port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_copy_description is missing from object`)
+			`peer2_port_channel_id is missing from object`)
 
 		return nil, diags
 	}
 
-	policyCopyDescriptionVal, ok := policyCopyDescriptionAttribute.(basetypes.BoolValue)
+	peer2PortChannelIdVal, ok := peer2PortChannelIdAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_copy_description expected to be basetypes.BoolValue, was: %T`, policyCopyDescriptionAttribute))
+			fmt.Sprintf(`peer2_port_channel_id expected to be basetypes.Int64Value, was: %T`, peer2PortChannelIdAttribute))
 	}
 
-	policyDciRoutingProtocolAttribute, ok := attributes["policy_dci_routing_protocol"]
+	peerSwitchIdAttribute, ok := attributes["peer_switch_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_dci_routing_protocol is missing from object`)
+			`peer_switch_id is missing from object`)
 
 		return nil, diags
 	}
 
-	policyDciRoutingProtocolVal, ok := policyDciRoutingProtocolAttribute.(basetypes.StringValue)
+	peerSwitchIdVal, ok := peerSwitchIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dci_routing_protocol expected to be basetypes.StringValue, was: %T`, policyDciRoutingProtocolAttribute))
+			fmt.Sprintf(`peer_switch_id expected to be basetypes.StringValue, was: %T`, peerSwitchIdAttribute))
 	}
 
-	policyDciRoutingTagAttribute, ok := attributes["policy_dci_routing_tag"]
+	pfcAttribute, ok := attributes["pfc"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_dci_routing_tag is missing from object`)
+			`pfc is missing from object`)
 
 		return nil, diags
 	}
 
-	policyDciRoutingTagVal, ok := policyDciRoutingTagAttribute.(basetypes.StringValue)
+	pfcVal, ok := pfcAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dci_routing_tag expected to be basetypes.StringValue, was: %T`, policyDciRoutingTagAttribute))
+			fmt.Sprintf(`pfc expected to be basetypes.BoolValue, was: %T`, pfcAttribute))
 	}
 
-	policyDebounceLinkupTimerAttribute, ok := attributes["policy_debounce_linkup_timer"]
+	pimDrPriorityAttribute, ok := attributes["pim_dr_priority"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_debounce_linkup_timer is missing from object`)
+			`pim_dr_priority is missing from object`)
 
 		return nil, diags
 	}
 
-	policyDebounceLinkupTimerVal, ok := policyDebounceLinkupTimerAttribute.(basetypes.Int64Value)
+	pimDrPriorityVal, ok := pimDrPriorityAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_debounce_linkup_timer expected to be basetypes.Int64Value, was: %T`, policyDebounceLinkupTimerAttribute))
+			fmt.Sprintf(`pim_dr_priority expected to be basetypes.Int64Value, was: %T`, pimDrPriorityAttribute))
 	}
 
-	policyDebounceTimerAttribute, ok := attributes["policy_debounce_timer"]
+	pimSparseAttribute, ok := attributes["pim_sparse"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_debounce_timer is missing from object`)
+			`pim_sparse is missing from object`)
 
 		return nil, diags
 	}
 
-	policyDebounceTimerVal, ok := policyDebounceTimerAttribute.(basetypes.Int64Value)
+	pimSparseVal, ok := pimSparseAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_debounce_timer expected to be basetypes.Int64Value, was: %T`, policyDebounceTimerAttribute))
-	}
-
-	policyDeployDciTrackingAttribute, ok := attributes["policy_deploy_dci_tracking"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_deploy_dci_tracking is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDeployDciTrackingVal, ok := policyDeployDciTrackingAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_deploy_dci_tracking expected to be basetypes.BoolValue, was: %T`, policyDeployDciTrackingAttribute))
-	}
-
-	policyDeployFabricTrackingAttribute, ok := attributes["policy_deploy_fabric_tracking"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_deploy_fabric_tracking is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDeployFabricTrackingVal, ok := policyDeployFabricTrackingAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_deploy_fabric_tracking expected to be basetypes.BoolValue, was: %T`, policyDeployFabricTrackingAttribute))
-	}
-
-	policyDescriptionAttribute, ok := attributes["policy_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_description is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDescriptionVal, ok := policyDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_description expected to be basetypes.StringValue, was: %T`, policyDescriptionAttribute))
-	}
-
-	policyDestinationPrefixAttribute, ok := attributes["policy_destination_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_destination_prefix is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDestinationPrefixVal, ok := policyDestinationPrefixAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_destination_prefix expected to be basetypes.StringValue, was: %T`, policyDestinationPrefixAttribute))
-	}
-
-	policyDeviceTrackingPolicyAttribute, ok := attributes["policy_device_tracking_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_device_tracking_policy is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDeviceTrackingPolicyVal, ok := policyDeviceTrackingPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_device_tracking_policy expected to be basetypes.StringValue, was: %T`, policyDeviceTrackingPolicyAttribute))
-	}
-
-	policyDhcpServerAddress1Attribute, ok := attributes["policy_dhcp_server_address_1"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_1 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDhcpServerAddress1Val, ok := policyDhcpServerAddress1Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_1 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress1Attribute))
-	}
-
-	policyDhcpServerAddress2Attribute, ok := attributes["policy_dhcp_server_address_2"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_2 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDhcpServerAddress2Val, ok := policyDhcpServerAddress2Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_2 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress2Attribute))
-	}
-
-	policyDhcpServerAddress3Attribute, ok := attributes["policy_dhcp_server_address_3"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_3 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDhcpServerAddress3Val, ok := policyDhcpServerAddress3Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_3 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress3Attribute))
-	}
-
-	policyDhcpServersAttribute, ok := attributes["policy_dhcp_servers"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_servers is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDhcpServersVal, ok := policyDhcpServersAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_servers expected to be basetypes.ListValue, was: %T`, policyDhcpServersAttribute))
-	}
-
-	policyDisableIpRedirectsAttribute, ok := attributes["policy_disable_ip_redirects"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_disable_ip_redirects is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDisableIpRedirectsVal, ok := policyDisableIpRedirectsAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_disable_ip_redirects expected to be basetypes.BoolValue, was: %T`, policyDisableIpRedirectsAttribute))
-	}
-
-	policyDuplexModeAttribute, ok := attributes["policy_duplex_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_duplex_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policyDuplexModeVal, ok := policyDuplexModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_duplex_mode expected to be basetypes.StringValue, was: %T`, policyDuplexModeAttribute))
-	}
-
-	policyEnablePimAttribute, ok := attributes["policy_enable_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_enable_pim is missing from object`)
-
-		return nil, diags
-	}
-
-	policyEnablePimVal, ok := policyEnablePimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_enable_pim expected to be basetypes.BoolValue, was: %T`, policyEnablePimAttribute))
-	}
-
-	policyErrorDetectionAclAttribute, ok := attributes["policy_error_detection_acl"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_error_detection_acl is missing from object`)
-
-		return nil, diags
-	}
-
-	policyErrorDetectionAclVal, ok := policyErrorDetectionAclAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_error_detection_acl expected to be basetypes.BoolValue, was: %T`, policyErrorDetectionAclAttribute))
-	}
-
-	policyExtraConfigAttribute, ok := attributes["policy_extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_extra_config is missing from object`)
-
-		return nil, diags
-	}
-
-	policyExtraConfigVal, ok := policyExtraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_extra_config expected to be basetypes.StringValue, was: %T`, policyExtraConfigAttribute))
-	}
-
-	policyFabricSubInterfaceAttribute, ok := attributes["policy_fabric_sub_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fabric_sub_interface is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFabricSubInterfaceVal, ok := policyFabricSubInterfaceAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fabric_sub_interface expected to be basetypes.BoolValue, was: %T`, policyFabricSubInterfaceAttribute))
-	}
-
-	policyFabricTypeAttribute, ok := attributes["policy_fabric_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fabric_type is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFabricTypeVal, ok := policyFabricTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fabric_type expected to be basetypes.StringValue, was: %T`, policyFabricTypeAttribute))
-	}
-
-	policyFecAttribute, ok := attributes["policy_fec"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fec is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFecVal, ok := policyFecAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fec expected to be basetypes.StringValue, was: %T`, policyFecAttribute))
-	}
-
-	policyFexIdAttribute, ok := attributes["policy_fex_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fex_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFexIdVal, ok := policyFexIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fex_id expected to be basetypes.Int64Value, was: %T`, policyFexIdAttribute))
-	}
-
-	policyFhrpPriorityAttribute, ok := attributes["policy_fhrp_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fhrp_priority is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFhrpPriorityVal, ok := policyFhrpPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fhrp_priority expected to be basetypes.Int64Value, was: %T`, policyFhrpPriorityAttribute))
-	}
-
-	policyFlowFilterInwardAttribute, ok := attributes["policy_flow_filter_inward"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_filter_inward is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFlowFilterInwardVal, ok := policyFlowFilterInwardAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_filter_inward expected to be basetypes.StringValue, was: %T`, policyFlowFilterInwardAttribute))
-	}
-
-	policyFlowFilterOutwardAttribute, ok := attributes["policy_flow_filter_outward"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_filter_outward is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFlowFilterOutwardVal, ok := policyFlowFilterOutwardAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_filter_outward expected to be basetypes.StringValue, was: %T`, policyFlowFilterOutwardAttribute))
-	}
-
-	policyFlowMonitorsAttribute, ok := attributes["policy_flow_monitors"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_monitors is missing from object`)
-
-		return nil, diags
-	}
-
-	policyFlowMonitorsVal, ok := policyFlowMonitorsAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_monitors expected to be basetypes.ListValue, was: %T`, policyFlowMonitorsAttribute))
-	}
-
-	policyGuardModeAttribute, ok := attributes["policy_guard_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_guard_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policyGuardModeVal, ok := policyGuardModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_guard_mode expected to be basetypes.StringValue, was: %T`, policyGuardModeAttribute))
-	}
-
-	policyHsrpAttribute, ok := attributes["policy_hsrp"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpVal, ok := policyHsrpAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp expected to be basetypes.BoolValue, was: %T`, policyHsrpAttribute))
-	}
-
-	policyHsrpGroupAttribute, ok := attributes["policy_hsrp_group"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_group is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpGroupVal, ok := policyHsrpGroupAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_group expected to be basetypes.Int64Value, was: %T`, policyHsrpGroupAttribute))
-	}
-
-	policyHsrpGroupV6Attribute, ok := attributes["policy_hsrp_group_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_group_v6 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpGroupV6Val, ok := policyHsrpGroupV6Attribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_group_v6 expected to be basetypes.Int64Value, was: %T`, policyHsrpGroupV6Attribute))
-	}
-
-	policyHsrpPriorityAttribute, ok := attributes["policy_hsrp_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_priority is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpPriorityVal, ok := policyHsrpPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_priority expected to be basetypes.Int64Value, was: %T`, policyHsrpPriorityAttribute))
-	}
-
-	policyHsrpVersionAttribute, ok := attributes["policy_hsrp_version"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_version is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpVersionVal, ok := policyHsrpVersionAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_version expected to be basetypes.Int64Value, was: %T`, policyHsrpVersionAttribute))
-	}
-
-	policyHsrpVipAttribute, ok := attributes["policy_hsrp_vip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_vip is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpVipVal, ok := policyHsrpVipAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_vip expected to be basetypes.StringValue, was: %T`, policyHsrpVipAttribute))
-	}
-
-	policyHsrpVipV6Attribute, ok := attributes["policy_hsrp_vip_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_vip_v6 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyHsrpVipV6Val, ok := policyHsrpVipV6Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_vip_v6 expected to be basetypes.StringValue, was: %T`, policyHsrpVipV6Attribute))
-	}
-
-	policyIfNameAttribute, ok := attributes["policy_if_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_if_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIfNameVal, ok := policyIfNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_if_name expected to be basetypes.StringValue, was: %T`, policyIfNameAttribute))
-	}
-
-	policyIgmpGroupRangesAttribute, ok := attributes["policy_igmp_group_ranges"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_igmp_group_ranges is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIgmpGroupRangesVal, ok := policyIgmpGroupRangesAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_igmp_group_ranges expected to be basetypes.ListValue, was: %T`, policyIgmpGroupRangesAttribute))
-	}
-
-	policyInheritBandwidthAttribute, ok := attributes["policy_inherit_bandwidth"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_inherit_bandwidth is missing from object`)
-
-		return nil, diags
-	}
-
-	policyInheritBandwidthVal, ok := policyInheritBandwidthAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_inherit_bandwidth expected to be basetypes.Int64Value, was: %T`, policyInheritBandwidthAttribute))
-	}
-
-	policyInheritTtagAttribute, ok := attributes["policy_inherit_ttag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_inherit_ttag is missing from object`)
-
-		return nil, diags
-	}
-
-	policyInheritTtagVal, ok := policyInheritTtagAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_inherit_ttag expected to be basetypes.BoolValue, was: %T`, policyInheritTtagAttribute))
-	}
-
-	policyIpAttribute, ok := attributes["policy_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpVal, ok := policyIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip expected to be basetypes.StringValue, was: %T`, policyIpAttribute))
-	}
-
-	policyIpMaskAttribute, ok := attributes["policy_ip_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip_mask is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpMaskVal, ok := policyIpMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip_mask expected to be basetypes.StringValue, was: %T`, policyIpMaskAttribute))
-	}
-
-	policyIpRedirectsAttribute, ok := attributes["policy_ip_redirects"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip_redirects is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpRedirectsVal, ok := policyIpRedirectsAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip_redirects expected to be basetypes.BoolValue, was: %T`, policyIpRedirectsAttribute))
-	}
-
-	policyIpv4PimAttribute, ok := attributes["policy_ipv4_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv4_pim is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv4PimVal, ok := policyIpv4PimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv4_pim expected to be basetypes.BoolValue, was: %T`, policyIpv4PimAttribute))
-	}
-
-	policyIpv6Attribute, ok := attributes["policy_ipv6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv6Val, ok := policyIpv6Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6 expected to be basetypes.StringValue, was: %T`, policyIpv6Attribute))
-	}
-
-	policyIpv6MaskAttribute, ok := attributes["policy_ipv6_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_mask is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv6MaskVal, ok := policyIpv6MaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_mask expected to be basetypes.StringValue, was: %T`, policyIpv6MaskAttribute))
-	}
-
-	policyIpv6PimAttribute, ok := attributes["policy_ipv6_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_pim is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv6PimVal, ok := policyIpv6PimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_pim expected to be basetypes.BoolValue, was: %T`, policyIpv6PimAttribute))
-	}
-
-	policyIpv6PrefixAttribute, ok := attributes["policy_ipv6_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_prefix is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv6PrefixVal, ok := policyIpv6PrefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_prefix expected to be basetypes.Int64Value, was: %T`, policyIpv6PrefixAttribute))
-	}
-
-	policyIpv6VirtualLinkLocalIpAttribute, ok := attributes["policy_ipv6_virtual_link_local_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_virtual_link_local_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIpv6VirtualLinkLocalIpVal, ok := policyIpv6VirtualLinkLocalIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_virtual_link_local_ip expected to be basetypes.StringValue, was: %T`, policyIpv6VirtualLinkLocalIpAttribute))
-	}
-
-	policyIsPortChannelAttribute, ok := attributes["policy_is_port_channel"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_port_channel is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIsPortChannelVal, ok := policyIsPortChannelAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_port_channel expected to be basetypes.StringValue, was: %T`, policyIsPortChannelAttribute))
-	}
-
-	policyIsServiceReflectAttribute, ok := attributes["policy_is_service_reflect"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_service_reflect is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIsServiceReflectVal, ok := policyIsServiceReflectAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_service_reflect expected to be basetypes.BoolValue, was: %T`, policyIsServiceReflectAttribute))
-	}
-
-	policyIsTypeAttribute, ok := attributes["policy_is_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_type is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIsTypeVal, ok := policyIsTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_type expected to be basetypes.StringValue, was: %T`, policyIsTypeAttribute))
-	}
-
-	policyIsisAuthKeychainNameAttribute, ok := attributes["policy_isis_auth_keychain_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_isis_auth_keychain_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIsisAuthKeychainNameVal, ok := policyIsisAuthKeychainNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_isis_auth_keychain_name expected to be basetypes.StringValue, was: %T`, policyIsisAuthKeychainNameAttribute))
-	}
-
-	policyIsisP2pAttribute, ok := attributes["policy_isis_p2p"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_isis_p2p is missing from object`)
-
-		return nil, diags
-	}
-
-	policyIsisP2pVal, ok := policyIsisP2pAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_isis_p2p expected to be basetypes.BoolValue, was: %T`, policyIsisP2pAttribute))
-	}
-
-	policyLacpPortPriorityAttribute, ok := attributes["policy_lacp_port_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_port_priority is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLacpPortPriorityVal, ok := policyLacpPortPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_port_priority expected to be basetypes.Int64Value, was: %T`, policyLacpPortPriorityAttribute))
-	}
-
-	policyLacpRateAttribute, ok := attributes["policy_lacp_rate"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_rate is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLacpRateVal, ok := policyLacpRateAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_rate expected to be basetypes.StringValue, was: %T`, policyLacpRateAttribute))
-	}
-
-	policyLacpSuspendAttribute, ok := attributes["policy_lacp_suspend"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_suspend is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLacpSuspendVal, ok := policyLacpSuspendAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_suspend expected to be basetypes.BoolValue, was: %T`, policyLacpSuspendAttribute))
-	}
-
-	policyLacpVpcConvergenceAttribute, ok := attributes["policy_lacp_vpc_convergence"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_vpc_convergence is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLacpVpcConvergenceVal, ok := policyLacpVpcConvergenceAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_vpc_convergence expected to be basetypes.BoolValue, was: %T`, policyLacpVpcConvergenceAttribute))
-	}
-
-	policyLinkStateRoutingAttribute, ok := attributes["policy_link_state_routing"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_state_routing is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLinkStateRoutingVal, ok := policyLinkStateRoutingAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_state_routing expected to be basetypes.StringValue, was: %T`, policyLinkStateRoutingAttribute))
-	}
-
-	policyLinkStateRoutingTagAttribute, ok := attributes["policy_link_state_routing_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_state_routing_tag is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLinkStateRoutingTagVal, ok := policyLinkStateRoutingTagAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_state_routing_tag expected to be basetypes.StringValue, was: %T`, policyLinkStateRoutingTagAttribute))
-	}
-
-	policyLinkTypeAttribute, ok := attributes["policy_link_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_type is missing from object`)
-
-		return nil, diags
-	}
-
-	policyLinkTypeVal, ok := policyLinkTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_type expected to be basetypes.StringValue, was: %T`, policyLinkTypeAttribute))
-	}
-
-	policyMacAttribute, ok := attributes["policy_mac"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mac is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMacVal, ok := policyMacAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mac expected to be basetypes.StringValue, was: %T`, policyMacAttribute))
-	}
-
-	policyMappingListAttribute, ok := attributes["policy_mapping_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mapping_list is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMappingListVal, ok := policyMappingListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mapping_list expected to be basetypes.ListValue, was: %T`, policyMappingListAttribute))
-	}
-
-	policyMaskAttribute, ok := attributes["policy_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mask is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMaskVal, ok := policyMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mask expected to be basetypes.StringValue, was: %T`, policyMaskAttribute))
-	}
-
-	policyMemberDescriptionAttribute, ok := attributes["policy_member_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_member_description is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMemberDescriptionVal, ok := policyMemberDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_member_description expected to be basetypes.StringValue, was: %T`, policyMemberDescriptionAttribute))
-	}
-
-	policyMirrorConfigAttribute, ok := attributes["policy_mirror_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mirror_config is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMirrorConfigVal, ok := policyMirrorConfigAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mirror_config expected to be basetypes.BoolValue, was: %T`, policyMirrorConfigAttribute))
-	}
-
-	policyMonitorAttribute, ok := attributes["policy_monitor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_monitor is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMonitorVal, ok := policyMonitorAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_monitor expected to be basetypes.BoolValue, was: %T`, policyMonitorAttribute))
-	}
-
-	policyMplsFabricAttribute, ok := attributes["policy_mpls_fabric"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mpls_fabric is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMplsFabricVal, ok := policyMplsFabricAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mpls_fabric expected to be basetypes.StringValue, was: %T`, policyMplsFabricAttribute))
-	}
-
-	policyMstPathCostListAttribute, ok := attributes["policy_mst_path_cost_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mst_path_cost_list is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMstPathCostListVal, ok := policyMstPathCostListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mst_path_cost_list expected to be basetypes.ListValue, was: %T`, policyMstPathCostListAttribute))
-	}
-
-	policyMstPortPrioListAttribute, ok := attributes["policy_mst_port_prio_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mst_port_prio_list is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMstPortPrioListVal, ok := policyMstPortPrioListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mst_port_prio_list expected to be basetypes.ListValue, was: %T`, policyMstPortPrioListAttribute))
-	}
-
-	policyMtuAttribute, ok := attributes["policy_mtu"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mtu is missing from object`)
-
-		return nil, diags
-	}
-
-	policyMtuVal, ok := policyMtuAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mtu expected to be basetypes.StringValue, was: %T`, policyMtuAttribute))
-	}
-
-	policyNativeVlanAttribute, ok := attributes["policy_native_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_native_vlan is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNativeVlanVal, ok := policyNativeVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_native_vlan expected to be basetypes.Int64Value, was: %T`, policyNativeVlanAttribute))
-	}
-
-	policyNbrInterfaceNameAttribute, ok := attributes["policy_nbr_interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_nbr_interface_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNbrInterfaceNameVal, ok := policyNbrInterfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_nbr_interface_name expected to be basetypes.StringValue, was: %T`, policyNbrInterfaceNameAttribute))
-	}
-
-	policyNbrSwitchIdAttribute, ok := attributes["policy_nbr_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_nbr_switch_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNbrSwitchIdVal, ok := policyNbrSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_nbr_switch_id expected to be basetypes.StringValue, was: %T`, policyNbrSwitchIdAttribute))
-	}
-
-	policyNegotiateAutoAttribute, ok := attributes["policy_negotiate_auto"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_negotiate_auto is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNegotiateAutoVal, ok := policyNegotiateAutoAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_negotiate_auto expected to be basetypes.BoolValue, was: %T`, policyNegotiateAutoAttribute))
-	}
-
-	policyNetflowAttribute, ok := attributes["policy_netflow"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNetflowVal, ok := policyNetflowAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow expected to be basetypes.BoolValue, was: %T`, policyNetflowAttribute))
-	}
-
-	policyNetflowMonitorAttribute, ok := attributes["policy_netflow_monitor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow_monitor is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNetflowMonitorVal, ok := policyNetflowMonitorAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow_monitor expected to be basetypes.StringValue, was: %T`, policyNetflowMonitorAttribute))
-	}
-
-	policyNetflowSamplerAttribute, ok := attributes["policy_netflow_sampler"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow_sampler is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNetflowSamplerVal, ok := policyNetflowSamplerAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow_sampler expected to be basetypes.StringValue, was: %T`, policyNetflowSamplerAttribute))
-	}
-
-	policyNetworkNameAttribute, ok := attributes["policy_network_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_network_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policyNetworkNameVal, ok := policyNetworkNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_network_name expected to be basetypes.StringValue, was: %T`, policyNetworkNameAttribute))
-	}
-
-	policyOrphanPortAttribute, ok := attributes["policy_orphan_port"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_orphan_port is missing from object`)
-
-		return nil, diags
-	}
-
-	policyOrphanPortVal, ok := policyOrphanPortAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_orphan_port expected to be basetypes.BoolValue, was: %T`, policyOrphanPortAttribute))
-	}
-
-	policyOspfAreaIdAttribute, ok := attributes["policy_ospf_area_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_area_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyOspfAreaIdVal, ok := policyOspfAreaIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_area_id expected to be basetypes.StringValue, was: %T`, policyOspfAreaIdAttribute))
-	}
-
-	policyOspfAuthKeyAttribute, ok := attributes["policy_ospf_auth_key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_auth_key is missing from object`)
-
-		return nil, diags
-	}
-
-	policyOspfAuthKeyVal, ok := policyOspfAuthKeyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_auth_key expected to be basetypes.StringValue, was: %T`, policyOspfAuthKeyAttribute))
-	}
-
-	policyOspfAuthKeyIdAttribute, ok := attributes["policy_ospf_auth_key_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_auth_key_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyOspfAuthKeyIdVal, ok := policyOspfAuthKeyIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_auth_key_id expected to be basetypes.Int64Value, was: %T`, policyOspfAuthKeyIdAttribute))
-	}
-
-	policyOutgoingInterfaceListAttribute, ok := attributes["policy_outgoing_interface_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_outgoing_interface_list is missing from object`)
-
-		return nil, diags
-	}
-
-	policyOutgoingInterfaceListVal, ok := policyOutgoingInterfaceListAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_outgoing_interface_list expected to be basetypes.StringValue, was: %T`, policyOutgoingInterfaceListAttribute))
-	}
-
-	policyPathCostAttribute, ok := attributes["policy_path_cost"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_path_cost is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPathCostVal, ok := policyPathCostAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_path_cost expected to be basetypes.Int64Value, was: %T`, policyPathCostAttribute))
-	}
-
-	policyPeer1MemberPortsAttribute, ok := attributes["policy_peer1_member_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_member_ports is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer1MemberPortsVal, ok := policyPeer1MemberPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_member_ports expected to be basetypes.SetValue, was: %T`, policyPeer1MemberPortsAttribute))
-	}
-
-	policyPeer1PortChannelConfigurationAttribute, ok := attributes["policy_peer1_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_configuration is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer1PortChannelConfigurationVal, ok := policyPeer1PortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPeer1PortChannelConfigurationAttribute))
-	}
-
-	policyPeer1PortChannelDescriptionAttribute, ok := attributes["policy_peer1_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_description is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer1PortChannelDescriptionVal, ok := policyPeer1PortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPeer1PortChannelDescriptionAttribute))
-	}
-
-	policyPeer1PortChannelIdAttribute, ok := attributes["policy_peer1_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer1PortChannelIdVal, ok := policyPeer1PortChannelIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_id expected to be basetypes.Int64Value, was: %T`, policyPeer1PortChannelIdAttribute))
-	}
-
-	policyPeer2MemberPortsAttribute, ok := attributes["policy_peer2_member_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_member_ports is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer2MemberPortsVal, ok := policyPeer2MemberPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_member_ports expected to be basetypes.SetValue, was: %T`, policyPeer2MemberPortsAttribute))
-	}
-
-	policyPeer2PortChannelConfigurationAttribute, ok := attributes["policy_peer2_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_configuration is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer2PortChannelConfigurationVal, ok := policyPeer2PortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPeer2PortChannelConfigurationAttribute))
-	}
-
-	policyPeer2PortChannelDescriptionAttribute, ok := attributes["policy_peer2_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_description is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer2PortChannelDescriptionVal, ok := policyPeer2PortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPeer2PortChannelDescriptionAttribute))
-	}
-
-	policyPeer2PortChannelIdAttribute, ok := attributes["policy_peer2_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeer2PortChannelIdVal, ok := policyPeer2PortChannelIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_id expected to be basetypes.Int64Value, was: %T`, policyPeer2PortChannelIdAttribute))
-	}
-
-	policyPeerSwitchIdAttribute, ok := attributes["policy_peer_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer_switch_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPeerSwitchIdVal, ok := policyPeerSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer_switch_id expected to be basetypes.StringValue, was: %T`, policyPeerSwitchIdAttribute))
-	}
-
-	policyPfcAttribute, ok := attributes["policy_pfc"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pfc is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPfcVal, ok := policyPfcAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pfc expected to be basetypes.BoolValue, was: %T`, policyPfcAttribute))
-	}
-
-	policyPfmSdBoundaryAttribute, ok := attributes["policy_pfm_sd_boundary"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pfm_sd_boundary is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPfmSdBoundaryVal, ok := policyPfmSdBoundaryAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pfm_sd_boundary expected to be basetypes.BoolValue, was: %T`, policyPfmSdBoundaryAttribute))
-	}
-
-	policyPimDrPriorityAttribute, ok := attributes["policy_pim_dr_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pim_dr_priority is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPimDrPriorityVal, ok := policyPimDrPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pim_dr_priority expected to be basetypes.Int64Value, was: %T`, policyPimDrPriorityAttribute))
-	}
-
-	policyPimSparseAttribute, ok := attributes["policy_pim_sparse"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pim_sparse is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPimSparseVal, ok := policyPimSparseAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pim_sparse expected to be basetypes.BoolValue, was: %T`, policyPimSparseAttribute))
-	}
-
-	policyPortChannelConfigurationAttribute, ok := attributes["policy_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_configuration is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortChannelConfigurationVal, ok := policyPortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPortChannelConfigurationAttribute))
-	}
-
-	policyPortChannelDescriptionAttribute, ok := attributes["policy_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_description is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortChannelDescriptionVal, ok := policyPortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPortChannelDescriptionAttribute))
-	}
-
-	policyPortChannelIdAttribute, ok := attributes["policy_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortChannelIdVal, ok := policyPortChannelIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_id expected to be basetypes.StringValue, was: %T`, policyPortChannelIdAttribute))
-	}
-
-	policyPortChannelModeAttribute, ok := attributes["policy_port_channel_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortChannelModeVal, ok := policyPortChannelModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_mode expected to be basetypes.StringValue, was: %T`, policyPortChannelModeAttribute))
-	}
-
-	policyPortTypeEdgeAttribute, ok := attributes["policy_port_type_edge"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_type_edge is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortTypeEdgeVal, ok := policyPortTypeEdgeAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_type_edge expected to be basetypes.BoolValue, was: %T`, policyPortTypeEdgeAttribute))
-	}
-
-	policyPortTypeEdgeTrunkAttribute, ok := attributes["policy_port_type_edge_trunk"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_type_edge_trunk is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortTypeEdgeTrunkVal, ok := policyPortTypeEdgeTrunkAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_type_edge_trunk expected to be basetypes.BoolValue, was: %T`, policyPortTypeEdgeTrunkAttribute))
-	}
-
-	policyPortsAttribute, ok := attributes["policy_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ports is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPortsVal, ok := policyPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ports expected to be basetypes.SetValue, was: %T`, policyPortsAttribute))
-	}
-
-	policyPreemptAttribute, ok := attributes["policy_preempt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_preempt is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPreemptVal, ok := policyPreemptAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_preempt expected to be basetypes.BoolValue, was: %T`, policyPreemptAttribute))
-	}
-
-	policyPrefixAttribute, ok := attributes["policy_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPrefixVal, ok := policyPrefixAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix expected to be basetypes.StringValue, was: %T`, policyPrefixAttribute))
-	}
-
-	policyPrefixV6Attribute, ok := attributes["policy_prefix_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix_v6 is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPrefixV6Val, ok := policyPrefixV6Attribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix_v6 expected to be basetypes.Int64Value, was: %T`, policyPrefixV6Attribute))
-	}
-
-	policyPrefixV6LowercaseAttribute, ok := attributes["policy_prefix_v6_lowercase"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix_v6_lowercase is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPrefixV6LowercaseVal, ok := policyPrefixV6LowercaseAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix_v6_lowercase expected to be basetypes.Int64Value, was: %T`, policyPrefixV6LowercaseAttribute))
-	}
-
-	policyPrimaryInterfaceAttribute, ok := attributes["policy_primary_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_primary_interface is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPrimaryInterfaceVal, ok := policyPrimaryInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_primary_interface expected to be basetypes.StringValue, was: %T`, policyPrimaryInterfaceAttribute))
-	}
-
-	policyPrimaryIpAttribute, ok := attributes["policy_primary_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_primary_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPrimaryIpVal, ok := policyPrimaryIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_primary_ip expected to be basetypes.StringValue, was: %T`, policyPrimaryIpAttribute))
-	}
-
-	policyPtpAttribute, ok := attributes["policy_ptp"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPtpVal, ok := policyPtpAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp expected to be basetypes.BoolValue, was: %T`, policyPtpAttribute))
-	}
-
-	policyPtpProfileAttribute, ok := attributes["policy_ptp_profile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_profile is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPtpProfileVal, ok := policyPtpProfileAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_profile expected to be basetypes.StringValue, was: %T`, policyPtpProfileAttribute))
-	}
-
-	policyPtpRoleAttribute, ok := attributes["policy_ptp_role"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_role is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPtpRoleVal, ok := policyPtpRoleAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_role expected to be basetypes.BoolValue, was: %T`, policyPtpRoleAttribute))
-	}
-
-	policyPtpVlanAttribute, ok := attributes["policy_ptp_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_vlan is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPtpVlanVal, ok := policyPtpVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_vlan expected to be basetypes.Int64Value, was: %T`, policyPtpVlanAttribute))
-	}
-
-	policyPvlanAllowedVlansAttribute, ok := attributes["policy_pvlan_allowed_vlans"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_allowed_vlans is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPvlanAllowedVlansVal, ok := policyPvlanAllowedVlansAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_allowed_vlans expected to be basetypes.StringValue, was: %T`, policyPvlanAllowedVlansAttribute))
-	}
-
-	policyPvlanModeAttribute, ok := attributes["policy_pvlan_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPvlanModeVal, ok := policyPvlanModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_mode expected to be basetypes.StringValue, was: %T`, policyPvlanModeAttribute))
-	}
-
-	policyPvlanNativeVlanAttribute, ok := attributes["policy_pvlan_native_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_native_vlan is missing from object`)
-
-		return nil, diags
-	}
-
-	policyPvlanNativeVlanVal, ok := policyPvlanNativeVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_native_vlan expected to be basetypes.Int64Value, was: %T`, policyPvlanNativeVlanAttribute))
-	}
-
-	policyQosAttribute, ok := attributes["policy_qos"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_qos is missing from object`)
-
-		return nil, diags
-	}
-
-	policyQosVal, ok := policyQosAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_qos expected to be basetypes.BoolValue, was: %T`, policyQosAttribute))
-	}
-
-	policyQosPolicyAttribute, ok := attributes["policy_qos_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_qos_policy is missing from object`)
-
-		return nil, diags
-	}
-
-	policyQosPolicyVal, ok := policyQosPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_qos_policy expected to be basetypes.StringValue, was: %T`, policyQosPolicyAttribute))
-	}
-
-	policyQueuingPolicyAttribute, ok := attributes["policy_queuing_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_queuing_policy is missing from object`)
-
-		return nil, diags
-	}
-
-	policyQueuingPolicyVal, ok := policyQueuingPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_queuing_policy expected to be basetypes.StringValue, was: %T`, policyQueuingPolicyAttribute))
-	}
-
-	policyReplicationAttribute, ok := attributes["policy_replication"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_replication is missing from object`)
-
-		return nil, diags
-	}
-
-	policyReplicationVal, ok := policyReplicationAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_replication expected to be basetypes.Int64Value, was: %T`, policyReplicationAttribute))
-	}
-
-	policyReplicationModeAttribute, ok := attributes["policy_replication_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_replication_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policyReplicationModeVal, ok := policyReplicationModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_replication_mode expected to be basetypes.StringValue, was: %T`, policyReplicationModeAttribute))
-	}
-
-	policyRouteMapTagAttribute, ok := attributes["policy_route_map_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_route_map_tag is missing from object`)
-
-		return nil, diags
-	}
-
-	policyRouteMapTagVal, ok := policyRouteMapTagAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_route_map_tag expected to be basetypes.Int64Value, was: %T`, policyRouteMapTagAttribute))
-	}
-
-	policyRouterIdAttribute, ok := attributes["policy_router_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_router_id is missing from object`)
-
-		return nil, diags
-	}
-
-	policyRouterIdVal, ok := policyRouterIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_router_id expected to be basetypes.StringValue, was: %T`, policyRouterIdAttribute))
-	}
-
-	policyRoutingTagAttribute, ok := attributes["policy_routing_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_routing_tag is missing from object`)
-
-		return nil, diags
-	}
-
-	policyRoutingTagVal, ok := policyRoutingTagAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_routing_tag expected to be basetypes.StringValue, was: %T`, policyRoutingTagAttribute))
-	}
-
-	policySecondaryIpAttribute, ok := attributes["policy_secondary_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_secondary_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	policySecondaryIpVal, ok := policySecondaryIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_secondary_ip expected to be basetypes.StringValue, was: %T`, policySecondaryIpAttribute))
-	}
-
-	policySecondaryIpListAttribute, ok := attributes["policy_secondary_ip_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_secondary_ip_list is missing from object`)
-
-		return nil, diags
-	}
-
-	policySecondaryIpListVal, ok := policySecondaryIpListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_secondary_ip_list expected to be basetypes.ListValue, was: %T`, policySecondaryIpListAttribute))
-	}
-
-	policySecurityGroupProxyAttribute, ok := attributes["policy_security_group_proxy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_security_group_proxy is missing from object`)
-
-		return nil, diags
-	}
-
-	policySecurityGroupProxyVal, ok := policySecurityGroupProxyAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_security_group_proxy expected to be basetypes.BoolValue, was: %T`, policySecurityGroupProxyAttribute))
-	}
-
-	policySourceInterfaceNameAttribute, ok := attributes["policy_source_interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_source_interface_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policySourceInterfaceNameVal, ok := policySourceInterfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_source_interface_name expected to be basetypes.StringValue, was: %T`, policySourceInterfaceNameAttribute))
-	}
-
-	policySpeedAttribute, ok := attributes["policy_speed"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_speed is missing from object`)
-
-		return nil, diags
-	}
-
-	policySpeedVal, ok := policySpeedAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_speed expected to be basetypes.StringValue, was: %T`, policySpeedAttribute))
-	}
-
-	policyStormControlAttribute, ok := attributes["policy_storm_control"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlVal, ok := policyStormControlAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control expected to be basetypes.BoolValue, was: %T`, policyStormControlAttribute))
-	}
-
-	policyStormControlActionAttribute, ok := attributes["policy_storm_control_action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_action is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlActionVal, ok := policyStormControlActionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_action expected to be basetypes.StringValue, was: %T`, policyStormControlActionAttribute))
-	}
-
-	policyStormControlBroadcastLevelAttribute, ok := attributes["policy_storm_control_broadcast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_broadcast_level is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlBroadcastLevelVal, ok := policyStormControlBroadcastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_broadcast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlBroadcastLevelAttribute))
-	}
-
-	policyStormControlBroadcastLevelPpsAttribute, ok := attributes["policy_storm_control_broadcast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_broadcast_level_pps is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlBroadcastLevelPpsVal, ok := policyStormControlBroadcastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_broadcast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlBroadcastLevelPpsAttribute))
-	}
-
-	policyStormControlMulticastLevelAttribute, ok := attributes["policy_storm_control_multicast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_multicast_level is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlMulticastLevelVal, ok := policyStormControlMulticastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_multicast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlMulticastLevelAttribute))
-	}
-
-	policyStormControlMulticastLevelPpsAttribute, ok := attributes["policy_storm_control_multicast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_multicast_level_pps is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlMulticastLevelPpsVal, ok := policyStormControlMulticastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_multicast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlMulticastLevelPpsAttribute))
-	}
-
-	policyStormControlUnicastLevelAttribute, ok := attributes["policy_storm_control_unicast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_unicast_level is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlUnicastLevelVal, ok := policyStormControlUnicastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_unicast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlUnicastLevelAttribute))
-	}
-
-	policyStormControlUnicastLevelPpsAttribute, ok := attributes["policy_storm_control_unicast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_unicast_level_pps is missing from object`)
-
-		return nil, diags
-	}
-
-	policyStormControlUnicastLevelPpsVal, ok := policyStormControlUnicastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_unicast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlUnicastLevelPpsAttribute))
-	}
-
-	policySubnetMaskAttribute, ok := attributes["policy_subnet_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_subnet_mask is missing from object`)
-
-		return nil, diags
-	}
-
-	policySubnetMaskVal, ok := policySubnetMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_subnet_mask expected to be basetypes.StringValue, was: %T`, policySubnetMaskAttribute))
-	}
-
-	policySwitchPortModeAttribute, ok := attributes["policy_switch_port_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_switch_port_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	policySwitchPortModeVal, ok := policySwitchPortModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_switch_port_mode expected to be basetypes.StringValue, was: %T`, policySwitchPortModeAttribute))
-	}
-
-	policySwitchRoleAttribute, ok := attributes["policy_switch_role"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_switch_role is missing from object`)
-
-		return nil, diags
-	}
-
-	policySwitchRoleVal, ok := policySwitchRoleAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_switch_role expected to be basetypes.StringValue, was: %T`, policySwitchRoleAttribute))
-	}
-
-	policyTagAttribute, ok := attributes["policy_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_tag is missing from object`)
-
-		return nil, diags
-	}
-
-	policyTagVal, ok := policyTagAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_tag expected to be basetypes.Int64Value, was: %T`, policyTagAttribute))
-	}
-
-	policyTemplateConfigAttribute, ok := attributes["policy_template_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_template_config is missing from object`)
-
-		return nil, diags
-	}
-
-	policyTemplateConfigVal, ok := policyTemplateConfigAttribute.(basetypes.MapValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_template_config expected to be basetypes.MapValue, was: %T`, policyTemplateConfigAttribute))
-	}
-
-	policyTemplateNameAttribute, ok := attributes["policy_template_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_template_name is missing from object`)
-
-		return nil, diags
-	}
-
-	policyTemplateNameVal, ok := policyTemplateNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_template_name expected to be basetypes.StringValue, was: %T`, policyTemplateNameAttribute))
-	}
-
-	policyTrmEnabledAttribute, ok := attributes["policy_trm_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_trm_enabled is missing from object`)
-
-		return nil, diags
-	}
-
-	policyTrmEnabledVal, ok := policyTrmEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_trm_enabled expected to be basetypes.BoolValue, was: %T`, policyTrmEnabledAttribute))
-	}
-
-	policyTrmV6EnabledAttribute, ok := attributes["policy_trm_v6_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_trm_v6_enabled is missing from object`)
-
-		return nil, diags
-	}
-
-	policyTrmV6EnabledVal, ok := policyTrmV6EnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_trm_v6_enabled expected to be basetypes.BoolValue, was: %T`, policyTrmV6EnabledAttribute))
+			fmt.Sprintf(`pim_sparse expected to be basetypes.BoolValue, was: %T`, pimSparseAttribute))
 	}
 
 	policyTypeAttribute, ok := attributes["policy_type"]
@@ -4766,274 +1902,490 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`policy_type expected to be basetypes.StringValue, was: %T`, policyTypeAttribute))
 	}
 
-	policyUnicastBandwidthPercentAttribute, ok := attributes["policy_unicast_bandwidth_percent"]
+	portChannelConfigurationAttribute, ok := attributes["port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_unicast_bandwidth_percent is missing from object`)
+			`port_channel_configuration is missing from object`)
 
 		return nil, diags
 	}
 
-	policyUnicastBandwidthPercentVal, ok := policyUnicastBandwidthPercentAttribute.(basetypes.Int64Value)
+	portChannelConfigurationVal, ok := portChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_unicast_bandwidth_percent expected to be basetypes.Int64Value, was: %T`, policyUnicastBandwidthPercentAttribute))
+			fmt.Sprintf(`port_channel_configuration expected to be basetypes.StringValue, was: %T`, portChannelConfigurationAttribute))
 	}
 
-	policyV6prefixAttribute, ok := attributes["policy_v6prefix"]
+	portChannelDescriptionAttribute, ok := attributes["port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_v6prefix is missing from object`)
+			`port_channel_description is missing from object`)
 
 		return nil, diags
 	}
 
-	policyV6prefixVal, ok := policyV6prefixAttribute.(basetypes.Int64Value)
+	portChannelDescriptionVal, ok := portChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_v6prefix expected to be basetypes.Int64Value, was: %T`, policyV6prefixAttribute))
+			fmt.Sprintf(`port_channel_description expected to be basetypes.StringValue, was: %T`, portChannelDescriptionAttribute))
 	}
 
-	policyVlanIdAttribute, ok := attributes["policy_vlan_id"]
+	portChannelIdAttribute, ok := attributes["port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_id is missing from object`)
+			`port_channel_id is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVlanIdVal, ok := policyVlanIdAttribute.(basetypes.Int64Value)
+	portChannelIdVal, ok := portChannelIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_id expected to be basetypes.Int64Value, was: %T`, policyVlanIdAttribute))
+			fmt.Sprintf(`port_channel_id expected to be basetypes.StringValue, was: %T`, portChannelIdAttribute))
 	}
 
-	policyVlanMappingAttribute, ok := attributes["policy_vlan_mapping"]
+	portChannelModeAttribute, ok := attributes["port_channel_mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_mapping is missing from object`)
+			`port_channel_mode is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVlanMappingVal, ok := policyVlanMappingAttribute.(basetypes.BoolValue)
+	portChannelModeVal, ok := portChannelModeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_mapping expected to be basetypes.BoolValue, was: %T`, policyVlanMappingAttribute))
+			fmt.Sprintf(`port_channel_mode expected to be basetypes.StringValue, was: %T`, portChannelModeAttribute))
 	}
 
-	policyVlanMappingEntriesAttribute, ok := attributes["policy_vlan_mapping_entries"]
+	portTypeEdgeTrunkAttribute, ok := attributes["port_type_edge_trunk"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_mapping_entries is missing from object`)
+			`port_type_edge_trunk is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVlanMappingEntriesVal, ok := policyVlanMappingEntriesAttribute.(basetypes.ListValue)
+	portTypeEdgeTrunkVal, ok := portTypeEdgeTrunkAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_mapping_entries expected to be basetypes.ListValue, was: %T`, policyVlanMappingEntriesAttribute))
+			fmt.Sprintf(`port_type_edge_trunk expected to be basetypes.BoolValue, was: %T`, portTypeEdgeTrunkAttribute))
 	}
 
-	policyVlanNameAttribute, ok := attributes["policy_vlan_name"]
+	prefixAttribute, ok := attributes["prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_name is missing from object`)
+			`prefix is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVlanNameVal, ok := policyVlanNameAttribute.(basetypes.StringValue)
+	prefixVal, ok := prefixAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_name expected to be basetypes.StringValue, was: %T`, policyVlanNameAttribute))
+			fmt.Sprintf(`prefix expected to be basetypes.StringValue, was: %T`, prefixAttribute))
 	}
 
-	policyVrfDhcp1Attribute, ok := attributes["policy_vrf_dhcp_1"]
+	ptpAttribute, ok := attributes["ptp"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_1 is missing from object`)
+			`ptp is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrfDhcp1Val, ok := policyVrfDhcp1Attribute.(basetypes.StringValue)
+	ptpVal, ok := ptpAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_1 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp1Attribute))
+			fmt.Sprintf(`ptp expected to be basetypes.BoolValue, was: %T`, ptpAttribute))
 	}
 
-	policyVrfDhcp2Attribute, ok := attributes["policy_vrf_dhcp_2"]
+	ptpProfileAttribute, ok := attributes["ptp_profile"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_2 is missing from object`)
+			`ptp_profile is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrfDhcp2Val, ok := policyVrfDhcp2Attribute.(basetypes.StringValue)
+	ptpProfileVal, ok := ptpProfileAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_2 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp2Attribute))
+			fmt.Sprintf(`ptp_profile expected to be basetypes.StringValue, was: %T`, ptpProfileAttribute))
 	}
 
-	policyVrfDhcp3Attribute, ok := attributes["policy_vrf_dhcp_3"]
+	ptpRoleAttribute, ok := attributes["ptp_role"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_3 is missing from object`)
+			`ptp_role is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrfDhcp3Val, ok := policyVrfDhcp3Attribute.(basetypes.StringValue)
+	ptpRoleVal, ok := ptpRoleAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_3 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp3Attribute))
+			fmt.Sprintf(`ptp_role expected to be basetypes.BoolValue, was: %T`, ptpRoleAttribute))
 	}
 
-	policyVrfInterfaceAttribute, ok := attributes["policy_vrf_interface"]
+	ptpVlanAttribute, ok := attributes["ptp_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_interface is missing from object`)
+			`ptp_vlan is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrfInterfaceVal, ok := policyVrfInterfaceAttribute.(basetypes.StringValue)
+	ptpVlanVal, ok := ptpVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_interface expected to be basetypes.StringValue, was: %T`, policyVrfInterfaceAttribute))
+			fmt.Sprintf(`ptp_vlan expected to be basetypes.Int64Value, was: %T`, ptpVlanAttribute))
 	}
 
-	policyVrrpAttribute, ok := attributes["policy_vrrp"]
+	pvlanAllowedVlansAttribute, ok := attributes["pvlan_allowed_vlans"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp is missing from object`)
+			`pvlan_allowed_vlans is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrrpVal, ok := policyVrrpAttribute.(basetypes.BoolValue)
+	pvlanAllowedVlansVal, ok := pvlanAllowedVlansAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp expected to be basetypes.BoolValue, was: %T`, policyVrrpAttribute))
+			fmt.Sprintf(`pvlan_allowed_vlans expected to be basetypes.StringValue, was: %T`, pvlanAllowedVlansAttribute))
 	}
 
-	policyVrrpGroupAttribute, ok := attributes["policy_vrrp_group"]
+	pvlanModeAttribute, ok := attributes["pvlan_mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_group is missing from object`)
+			`pvlan_mode is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrrpGroupVal, ok := policyVrrpGroupAttribute.(basetypes.Int64Value)
+	pvlanModeVal, ok := pvlanModeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_group expected to be basetypes.Int64Value, was: %T`, policyVrrpGroupAttribute))
+			fmt.Sprintf(`pvlan_mode expected to be basetypes.StringValue, was: %T`, pvlanModeAttribute))
 	}
 
-	policyVrrpIpAttribute, ok := attributes["policy_vrrp_ip"]
+	pvlanNativeVlanAttribute, ok := attributes["pvlan_native_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_ip is missing from object`)
+			`pvlan_native_vlan is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrrpIpVal, ok := policyVrrpIpAttribute.(basetypes.StringValue)
+	pvlanNativeVlanVal, ok := pvlanNativeVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_ip expected to be basetypes.StringValue, was: %T`, policyVrrpIpAttribute))
+			fmt.Sprintf(`pvlan_native_vlan expected to be basetypes.Int64Value, was: %T`, pvlanNativeVlanAttribute))
 	}
 
-	policyVrrpIpV6Attribute, ok := attributes["policy_vrrp_ip_v6"]
+	qosAttribute, ok := attributes["qos"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_ip_v6 is missing from object`)
+			`qos is missing from object`)
 
 		return nil, diags
 	}
 
-	policyVrrpIpV6Val, ok := policyVrrpIpV6Attribute.(basetypes.StringValue)
+	qosVal, ok := qosAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_ip_v6 expected to be basetypes.StringValue, was: %T`, policyVrrpIpV6Attribute))
+			fmt.Sprintf(`qos expected to be basetypes.BoolValue, was: %T`, qosAttribute))
 	}
 
-	policyWanLinkAttribute, ok := attributes["policy_wan_link"]
+	qosPolicyAttribute, ok := attributes["qos_policy"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_wan_link is missing from object`)
+			`qos_policy is missing from object`)
 
 		return nil, diags
 	}
 
-	policyWanLinkVal, ok := policyWanLinkAttribute.(basetypes.BoolValue)
+	qosPolicyVal, ok := qosPolicyAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_wan_link expected to be basetypes.BoolValue, was: %T`, policyWanLinkAttribute))
+			fmt.Sprintf(`qos_policy expected to be basetypes.StringValue, was: %T`, qosPolicyAttribute))
+	}
+
+	queuingPolicyAttribute, ok := attributes["queuing_policy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queuing_policy is missing from object`)
+
+		return nil, diags
+	}
+
+	queuingPolicyVal, ok := queuingPolicyAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queuing_policy expected to be basetypes.StringValue, was: %T`, queuingPolicyAttribute))
+	}
+
+	routingTagAttribute, ok := attributes["routing_tag"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`routing_tag is missing from object`)
+
+		return nil, diags
+	}
+
+	routingTagVal, ok := routingTagAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`routing_tag expected to be basetypes.StringValue, was: %T`, routingTagAttribute))
+	}
+
+	securityGroupProxyAttribute, ok := attributes["security_group_proxy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`security_group_proxy is missing from object`)
+
+		return nil, diags
+	}
+
+	securityGroupProxyVal, ok := securityGroupProxyAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`security_group_proxy expected to be basetypes.BoolValue, was: %T`, securityGroupProxyAttribute))
+	}
+
+	speedAttribute, ok := attributes["speed"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`speed is missing from object`)
+
+		return nil, diags
+	}
+
+	speedVal, ok := speedAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`speed expected to be basetypes.StringValue, was: %T`, speedAttribute))
+	}
+
+	stormControlAttribute, ok := attributes["storm_control"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlVal, ok := stormControlAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control expected to be basetypes.BoolValue, was: %T`, stormControlAttribute))
+	}
+
+	stormControlActionAttribute, ok := attributes["storm_control_action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_action is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlActionVal, ok := stormControlActionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_action expected to be basetypes.StringValue, was: %T`, stormControlActionAttribute))
+	}
+
+	stormControlBroadcastLevelAttribute, ok := attributes["storm_control_broadcast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_broadcast_level is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlBroadcastLevelVal, ok := stormControlBroadcastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_broadcast_level expected to be basetypes.Float64Value, was: %T`, stormControlBroadcastLevelAttribute))
+	}
+
+	stormControlBroadcastLevelPpsAttribute, ok := attributes["storm_control_broadcast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_broadcast_level_pps is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlBroadcastLevelPpsVal, ok := stormControlBroadcastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_broadcast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlBroadcastLevelPpsAttribute))
+	}
+
+	stormControlMulticastLevelAttribute, ok := attributes["storm_control_multicast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_multicast_level is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlMulticastLevelVal, ok := stormControlMulticastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_multicast_level expected to be basetypes.Float64Value, was: %T`, stormControlMulticastLevelAttribute))
+	}
+
+	stormControlMulticastLevelPpsAttribute, ok := attributes["storm_control_multicast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_multicast_level_pps is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlMulticastLevelPpsVal, ok := stormControlMulticastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_multicast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlMulticastLevelPpsAttribute))
+	}
+
+	stormControlUnicastLevelAttribute, ok := attributes["storm_control_unicast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_unicast_level is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlUnicastLevelVal, ok := stormControlUnicastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_unicast_level expected to be basetypes.Float64Value, was: %T`, stormControlUnicastLevelAttribute))
+	}
+
+	stormControlUnicastLevelPpsAttribute, ok := attributes["storm_control_unicast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_unicast_level_pps is missing from object`)
+
+		return nil, diags
+	}
+
+	stormControlUnicastLevelPpsVal, ok := stormControlUnicastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_unicast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlUnicastLevelPpsAttribute))
 	}
 
 	switchIdAttribute, ok := attributes["switch_id"]
@@ -5054,400 +2406,166 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`switch_id expected to be basetypes.StringValue, was: %T`, switchIdAttribute))
 	}
 
-	tunnelModeAttribute, ok := attributes["tunnel_mode"]
+	switchRoleAttribute, ok := attributes["switch_role"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_mode is missing from object`)
+			`switch_role is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelModeVal, ok := tunnelModeAttribute.(basetypes.StringValue)
+	switchRoleVal, ok := switchRoleAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_mode expected to be basetypes.StringValue, was: %T`, tunnelModeAttribute))
+			fmt.Sprintf(`switch_role expected to be basetypes.StringValue, was: %T`, switchRoleAttribute))
 	}
 
-	tunnelNetworkOsTypeAttribute, ok := attributes["tunnel_network_os_type"]
+	templateConfigAttribute, ok := attributes["template_config"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_network_os_type is missing from object`)
+			`template_config is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelNetworkOsTypeVal, ok := tunnelNetworkOsTypeAttribute.(basetypes.StringValue)
+	templateConfigVal, ok := templateConfigAttribute.(basetypes.MapValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_network_os_type expected to be basetypes.StringValue, was: %T`, tunnelNetworkOsTypeAttribute))
+			fmt.Sprintf(`template_config expected to be basetypes.MapValue, was: %T`, templateConfigAttribute))
 	}
 
-	tunnelPolicyAdminStateAttribute, ok := attributes["tunnel_policy_admin_state"]
+	templateNameAttribute, ok := attributes["template_name"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_admin_state is missing from object`)
+			`template_name is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyAdminStateVal, ok := tunnelPolicyAdminStateAttribute.(basetypes.BoolValue)
+	templateNameVal, ok := templateNameAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_admin_state expected to be basetypes.BoolValue, was: %T`, tunnelPolicyAdminStateAttribute))
+			fmt.Sprintf(`template_name expected to be basetypes.StringValue, was: %T`, templateNameAttribute))
 	}
 
-	tunnelPolicyCryptoProfileNameAttribute, ok := attributes["tunnel_policy_crypto_profile_name"]
+	unicastBandwidthPercentAttribute, ok := attributes["unicast_bandwidth_percent"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_crypto_profile_name is missing from object`)
+			`unicast_bandwidth_percent is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyCryptoProfileNameVal, ok := tunnelPolicyCryptoProfileNameAttribute.(basetypes.StringValue)
+	unicastBandwidthPercentVal, ok := unicastBandwidthPercentAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_crypto_profile_name expected to be basetypes.StringValue, was: %T`, tunnelPolicyCryptoProfileNameAttribute))
+			fmt.Sprintf(`unicast_bandwidth_percent expected to be basetypes.Int64Value, was: %T`, unicastBandwidthPercentAttribute))
 	}
 
-	tunnelPolicyDciInterfaceAttribute, ok := attributes["tunnel_policy_dci_interface"]
+	v6prefixAttribute, ok := attributes["v6prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_dci_interface is missing from object`)
+			`v6prefix is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyDciInterfaceVal, ok := tunnelPolicyDciInterfaceAttribute.(basetypes.StringValue)
+	v6prefixVal, ok := v6prefixAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_dci_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicyDciInterfaceAttribute))
+			fmt.Sprintf(`v6prefix expected to be basetypes.Int64Value, was: %T`, v6prefixAttribute))
 	}
 
-	tunnelPolicyDescriptionAttribute, ok := attributes["tunnel_policy_description"]
+	vlanMappingAttribute, ok := attributes["vlan_mapping"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_description is missing from object`)
+			`vlan_mapping is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyDescriptionVal, ok := tunnelPolicyDescriptionAttribute.(basetypes.StringValue)
+	vlanMappingVal, ok := vlanMappingAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_description expected to be basetypes.StringValue, was: %T`, tunnelPolicyDescriptionAttribute))
+			fmt.Sprintf(`vlan_mapping expected to be basetypes.BoolValue, was: %T`, vlanMappingAttribute))
 	}
 
-	tunnelPolicyDestIpAttribute, ok := attributes["tunnel_policy_dest_ip"]
+	vlanMappingEntriesAttribute, ok := attributes["vlan_mapping_entries"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_dest_ip is missing from object`)
+			`vlan_mapping_entries is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyDestIpVal, ok := tunnelPolicyDestIpAttribute.(basetypes.StringValue)
+	vlanMappingEntriesVal, ok := vlanMappingEntriesAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_dest_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyDestIpAttribute))
+			fmt.Sprintf(`vlan_mapping_entries expected to be basetypes.ListValue, was: %T`, vlanMappingEntriesAttribute))
 	}
 
-	tunnelPolicyExtraConfigAttribute, ok := attributes["tunnel_policy_extra_config"]
+	vrfInterfaceAttribute, ok := attributes["vrf_interface"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_extra_config is missing from object`)
+			`vrf_interface is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyExtraConfigVal, ok := tunnelPolicyExtraConfigAttribute.(basetypes.StringValue)
+	vrfInterfaceVal, ok := vrfInterfaceAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_extra_config expected to be basetypes.StringValue, was: %T`, tunnelPolicyExtraConfigAttribute))
+			fmt.Sprintf(`vrf_interface expected to be basetypes.StringValue, was: %T`, vrfInterfaceAttribute))
 	}
 
-	tunnelPolicyIpAttribute, ok := attributes["tunnel_policy_ip"]
+	wanLinkAttribute, ok := attributes["wan_link"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_ip is missing from object`)
+			`wan_link is missing from object`)
 
 		return nil, diags
 	}
 
-	tunnelPolicyIpVal, ok := tunnelPolicyIpAttribute.(basetypes.StringValue)
+	wanLinkVal, ok := wanLinkAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyIpAttribute))
-	}
-
-	tunnelPolicyIpsecProfileAttribute, ok := attributes["tunnel_policy_ipsec_profile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_ipsec_profile is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyIpsecProfileVal, ok := tunnelPolicyIpsecProfileAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_ipsec_profile expected to be basetypes.StringValue, was: %T`, tunnelPolicyIpsecProfileAttribute))
-	}
-
-	tunnelPolicyMssAttribute, ok := attributes["tunnel_policy_mss"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_mss is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyMssVal, ok := tunnelPolicyMssAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_mss expected to be basetypes.Int64Value, was: %T`, tunnelPolicyMssAttribute))
-	}
-
-	tunnelPolicyMtuAttribute, ok := attributes["tunnel_policy_mtu"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_mtu is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyMtuVal, ok := tunnelPolicyMtuAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_mtu expected to be basetypes.Int64Value, was: %T`, tunnelPolicyMtuAttribute))
-	}
-
-	tunnelPolicyPeerSwitchIdAttribute, ok := attributes["tunnel_policy_peer_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_peer_switch_id is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyPeerSwitchIdVal, ok := tunnelPolicyPeerSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_peer_switch_id expected to be basetypes.StringValue, was: %T`, tunnelPolicyPeerSwitchIdAttribute))
-	}
-
-	tunnelPolicyRemoteTunnelIpAttribute, ok := attributes["tunnel_policy_remote_tunnel_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_remote_tunnel_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyRemoteTunnelIpVal, ok := tunnelPolicyRemoteTunnelIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_remote_tunnel_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyRemoteTunnelIpAttribute))
-	}
-
-	tunnelPolicySrcInterfaceAttribute, ok := attributes["tunnel_policy_src_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_src_interface is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicySrcInterfaceVal, ok := tunnelPolicySrcInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_src_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicySrcInterfaceAttribute))
-	}
-
-	tunnelPolicySubnetMaskAttribute, ok := attributes["tunnel_policy_subnet_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_subnet_mask is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicySubnetMaskVal, ok := tunnelPolicySubnetMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_subnet_mask expected to be basetypes.StringValue, was: %T`, tunnelPolicySubnetMaskAttribute))
-	}
-
-	tunnelPolicyTemplateConfigAttribute, ok := attributes["tunnel_policy_template_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_template_config is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyTemplateConfigVal, ok := tunnelPolicyTemplateConfigAttribute.(basetypes.MapValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_template_config expected to be basetypes.MapValue, was: %T`, tunnelPolicyTemplateConfigAttribute))
-	}
-
-	tunnelPolicyTemplateNameAttribute, ok := attributes["tunnel_policy_template_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_template_name is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyTemplateNameVal, ok := tunnelPolicyTemplateNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_template_name expected to be basetypes.StringValue, was: %T`, tunnelPolicyTemplateNameAttribute))
-	}
-
-	tunnelPolicyTunnelIpAttribute, ok := attributes["tunnel_policy_tunnel_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_tunnel_ip is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyTunnelIpVal, ok := tunnelPolicyTunnelIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_tunnel_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyTunnelIpAttribute))
-	}
-
-	tunnelPolicyTunnelPrefixAttribute, ok := attributes["tunnel_policy_tunnel_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_tunnel_prefix is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyTunnelPrefixVal, ok := tunnelPolicyTunnelPrefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_tunnel_prefix expected to be basetypes.Int64Value, was: %T`, tunnelPolicyTunnelPrefixAttribute))
-	}
-
-	tunnelPolicyTypeAttribute, ok := attributes["tunnel_policy_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_type is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyTypeVal, ok := tunnelPolicyTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_type expected to be basetypes.StringValue, was: %T`, tunnelPolicyTypeAttribute))
-	}
-
-	tunnelPolicyVrfInterfaceAttribute, ok := attributes["tunnel_policy_vrf_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_vrf_interface is missing from object`)
-
-		return nil, diags
-	}
-
-	tunnelPolicyVrfInterfaceVal, ok := tunnelPolicyVrfInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_vrf_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicyVrfInterfaceAttribute))
+			fmt.Sprintf(`wan_link expected to be basetypes.BoolValue, was: %T`, wanLinkAttribute))
 	}
 
 	if diags.HasError() {
@@ -5455,230 +2573,109 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 	}
 
 	return InterfacesValue{
-		ConfigMode:                          configModeVal,
-		ConfigNetworkOsType:                 configNetworkOsTypeVal,
-		InterfaceName:                       interfaceNameVal,
-		InterfaceType:                       interfaceTypeVal,
-		Meta:                                metaVal,
-		OperDataAdminStatus:                 operDataAdminStatusVal,
-		OperDataIpAddress:                   operDataIpAddressVal,
-		OperDataMode:                        operDataModeVal,
-		OperDataMtu:                         operDataMtuVal,
-		OperDataNeighbors:                   operDataNeighborsVal,
-		OperDataOperationalDescription:      operDataOperationalDescriptionVal,
-		OperDataOperationalStatus:           operDataOperationalStatusVal,
-		OperDataPeerSwitchName:              operDataPeerSwitchNameVal,
-		OperDataPortChannelId:               operDataPortChannelIdVal,
-		OperDataSpeed:                       operDataSpeedVal,
-		OperDataSwitchName:                  operDataSwitchNameVal,
-		OperDataVlanRange:                   operDataVlanRangeVal,
-		OperDataVrfName:                     operDataVrfNameVal,
-		PolicyAccessVlan:                    policyAccessVlanVal,
-		PolicyAction:                        policyActionVal,
-		PolicyAdminState:                    policyAdminStateVal,
-		PolicyAdvertiseLoopback:             policyAdvertiseLoopbackVal,
-		PolicyAdvertiseSubnetInUnderlay:     policyAdvertiseSubnetInUnderlayVal,
-		PolicyAllowedVlans:                  policyAllowedVlansVal,
-		PolicyAnycastInterfaceName:          policyAnycastInterfaceNameVal,
-		PolicyAssociationList:               policyAssociationListVal,
-		PolicyAutoNegotiate:                 policyAutoNegotiateVal,
-		PolicyBandwidth:                     policyBandwidthVal,
-		PolicyBandwidthCapacityPercent:      policyBandwidthCapacityPercentVal,
-		PolicyBfd:                           policyBfdVal,
-		PolicyBfdAuth:                       policyBfdAuthVal,
-		PolicyBfdAuthKey:                    policyBfdAuthKeyVal,
-		PolicyBfdAuthKeyId:                  policyBfdAuthKeyIdVal,
-		PolicyBfdEchoDisable:                policyBfdEchoDisableVal,
-		PolicyBorderRouter:                  policyBorderRouterVal,
-		PolicyBpduFilter:                    policyBpduFilterVal,
-		PolicyBpduGuard:                     policyBpduGuardVal,
-		PolicyCdp:                           policyCdpVal,
-		PolicyCopyDescription:               policyCopyDescriptionVal,
-		PolicyDciRoutingProtocol:            policyDciRoutingProtocolVal,
-		PolicyDciRoutingTag:                 policyDciRoutingTagVal,
-		PolicyDebounceLinkupTimer:           policyDebounceLinkupTimerVal,
-		PolicyDebounceTimer:                 policyDebounceTimerVal,
-		PolicyDeployDciTracking:             policyDeployDciTrackingVal,
-		PolicyDeployFabricTracking:          policyDeployFabricTrackingVal,
-		PolicyDescription:                   policyDescriptionVal,
-		PolicyDestinationPrefix:             policyDestinationPrefixVal,
-		PolicyDeviceTrackingPolicy:          policyDeviceTrackingPolicyVal,
-		PolicyDhcpServerAddress1:            policyDhcpServerAddress1Val,
-		PolicyDhcpServerAddress2:            policyDhcpServerAddress2Val,
-		PolicyDhcpServerAddress3:            policyDhcpServerAddress3Val,
-		PolicyDhcpServers:                   policyDhcpServersVal,
-		PolicyDisableIpRedirects:            policyDisableIpRedirectsVal,
-		PolicyDuplexMode:                    policyDuplexModeVal,
-		PolicyEnablePim:                     policyEnablePimVal,
-		PolicyErrorDetectionAcl:             policyErrorDetectionAclVal,
-		PolicyExtraConfig:                   policyExtraConfigVal,
-		PolicyFabricSubInterface:            policyFabricSubInterfaceVal,
-		PolicyFabricType:                    policyFabricTypeVal,
-		PolicyFec:                           policyFecVal,
-		PolicyFexId:                         policyFexIdVal,
-		PolicyFhrpPriority:                  policyFhrpPriorityVal,
-		PolicyFlowFilterInward:              policyFlowFilterInwardVal,
-		PolicyFlowFilterOutward:             policyFlowFilterOutwardVal,
-		PolicyFlowMonitors:                  policyFlowMonitorsVal,
-		PolicyGuardMode:                     policyGuardModeVal,
-		PolicyHsrp:                          policyHsrpVal,
-		PolicyHsrpGroup:                     policyHsrpGroupVal,
-		PolicyHsrpGroupV6:                   policyHsrpGroupV6Val,
-		PolicyHsrpPriority:                  policyHsrpPriorityVal,
-		PolicyHsrpVersion:                   policyHsrpVersionVal,
-		PolicyHsrpVip:                       policyHsrpVipVal,
-		PolicyHsrpVipV6:                     policyHsrpVipV6Val,
-		PolicyIfName:                        policyIfNameVal,
-		PolicyIgmpGroupRanges:               policyIgmpGroupRangesVal,
-		PolicyInheritBandwidth:              policyInheritBandwidthVal,
-		PolicyInheritTtag:                   policyInheritTtagVal,
-		PolicyIp:                            policyIpVal,
-		PolicyIpMask:                        policyIpMaskVal,
-		PolicyIpRedirects:                   policyIpRedirectsVal,
-		PolicyIpv4Pim:                       policyIpv4PimVal,
-		PolicyIpv6:                          policyIpv6Val,
-		PolicyIpv6Mask:                      policyIpv6MaskVal,
-		PolicyIpv6Pim:                       policyIpv6PimVal,
-		PolicyIpv6Prefix:                    policyIpv6PrefixVal,
-		PolicyIpv6VirtualLinkLocalIp:        policyIpv6VirtualLinkLocalIpVal,
-		PolicyIsPortChannel:                 policyIsPortChannelVal,
-		PolicyIsServiceReflect:              policyIsServiceReflectVal,
-		PolicyIsType:                        policyIsTypeVal,
-		PolicyIsisAuthKeychainName:          policyIsisAuthKeychainNameVal,
-		PolicyIsisP2p:                       policyIsisP2pVal,
-		PolicyLacpPortPriority:              policyLacpPortPriorityVal,
-		PolicyLacpRate:                      policyLacpRateVal,
-		PolicyLacpSuspend:                   policyLacpSuspendVal,
-		PolicyLacpVpcConvergence:            policyLacpVpcConvergenceVal,
-		PolicyLinkStateRouting:              policyLinkStateRoutingVal,
-		PolicyLinkStateRoutingTag:           policyLinkStateRoutingTagVal,
-		PolicyLinkType:                      policyLinkTypeVal,
-		PolicyMac:                           policyMacVal,
-		PolicyMappingList:                   policyMappingListVal,
-		PolicyMask:                          policyMaskVal,
-		PolicyMemberDescription:             policyMemberDescriptionVal,
-		PolicyMirrorConfig:                  policyMirrorConfigVal,
-		PolicyMonitor:                       policyMonitorVal,
-		PolicyMplsFabric:                    policyMplsFabricVal,
-		PolicyMstPathCostList:               policyMstPathCostListVal,
-		PolicyMstPortPrioList:               policyMstPortPrioListVal,
-		PolicyMtu:                           policyMtuVal,
-		PolicyNativeVlan:                    policyNativeVlanVal,
-		PolicyNbrInterfaceName:              policyNbrInterfaceNameVal,
-		PolicyNbrSwitchId:                   policyNbrSwitchIdVal,
-		PolicyNegotiateAuto:                 policyNegotiateAutoVal,
-		PolicyNetflow:                       policyNetflowVal,
-		PolicyNetflowMonitor:                policyNetflowMonitorVal,
-		PolicyNetflowSampler:                policyNetflowSamplerVal,
-		PolicyNetworkName:                   policyNetworkNameVal,
-		PolicyOrphanPort:                    policyOrphanPortVal,
-		PolicyOspfAreaId:                    policyOspfAreaIdVal,
-		PolicyOspfAuthKey:                   policyOspfAuthKeyVal,
-		PolicyOspfAuthKeyId:                 policyOspfAuthKeyIdVal,
-		PolicyOutgoingInterfaceList:         policyOutgoingInterfaceListVal,
-		PolicyPathCost:                      policyPathCostVal,
-		PolicyPeer1MemberPorts:              policyPeer1MemberPortsVal,
-		PolicyPeer1PortChannelConfiguration: policyPeer1PortChannelConfigurationVal,
-		PolicyPeer1PortChannelDescription:   policyPeer1PortChannelDescriptionVal,
-		PolicyPeer1PortChannelId:            policyPeer1PortChannelIdVal,
-		PolicyPeer2MemberPorts:              policyPeer2MemberPortsVal,
-		PolicyPeer2PortChannelConfiguration: policyPeer2PortChannelConfigurationVal,
-		PolicyPeer2PortChannelDescription:   policyPeer2PortChannelDescriptionVal,
-		PolicyPeer2PortChannelId:            policyPeer2PortChannelIdVal,
-		PolicyPeerSwitchId:                  policyPeerSwitchIdVal,
-		PolicyPfc:                           policyPfcVal,
-		PolicyPfmSdBoundary:                 policyPfmSdBoundaryVal,
-		PolicyPimDrPriority:                 policyPimDrPriorityVal,
-		PolicyPimSparse:                     policyPimSparseVal,
-		PolicyPortChannelConfiguration:      policyPortChannelConfigurationVal,
-		PolicyPortChannelDescription:        policyPortChannelDescriptionVal,
-		PolicyPortChannelId:                 policyPortChannelIdVal,
-		PolicyPortChannelMode:               policyPortChannelModeVal,
-		PolicyPortTypeEdge:                  policyPortTypeEdgeVal,
-		PolicyPortTypeEdgeTrunk:             policyPortTypeEdgeTrunkVal,
-		PolicyPorts:                         policyPortsVal,
-		PolicyPreempt:                       policyPreemptVal,
-		PolicyPrefix:                        policyPrefixVal,
-		PolicyPrefixV6:                      policyPrefixV6Val,
-		PolicyPrefixV6Lowercase:             policyPrefixV6LowercaseVal,
-		PolicyPrimaryInterface:              policyPrimaryInterfaceVal,
-		PolicyPrimaryIp:                     policyPrimaryIpVal,
-		PolicyPtp:                           policyPtpVal,
-		PolicyPtpProfile:                    policyPtpProfileVal,
-		PolicyPtpRole:                       policyPtpRoleVal,
-		PolicyPtpVlan:                       policyPtpVlanVal,
-		PolicyPvlanAllowedVlans:             policyPvlanAllowedVlansVal,
-		PolicyPvlanMode:                     policyPvlanModeVal,
-		PolicyPvlanNativeVlan:               policyPvlanNativeVlanVal,
-		PolicyQos:                           policyQosVal,
-		PolicyQosPolicy:                     policyQosPolicyVal,
-		PolicyQueuingPolicy:                 policyQueuingPolicyVal,
-		PolicyReplication:                   policyReplicationVal,
-		PolicyReplicationMode:               policyReplicationModeVal,
-		PolicyRouteMapTag:                   policyRouteMapTagVal,
-		PolicyRouterId:                      policyRouterIdVal,
-		PolicyRoutingTag:                    policyRoutingTagVal,
-		PolicySecondaryIp:                   policySecondaryIpVal,
-		PolicySecondaryIpList:               policySecondaryIpListVal,
-		PolicySecurityGroupProxy:            policySecurityGroupProxyVal,
-		PolicySourceInterfaceName:           policySourceInterfaceNameVal,
-		PolicySpeed:                         policySpeedVal,
-		PolicyStormControl:                  policyStormControlVal,
-		PolicyStormControlAction:            policyStormControlActionVal,
-		PolicyStormControlBroadcastLevel:    policyStormControlBroadcastLevelVal,
-		PolicyStormControlBroadcastLevelPps: policyStormControlBroadcastLevelPpsVal,
-		PolicyStormControlMulticastLevel:    policyStormControlMulticastLevelVal,
-		PolicyStormControlMulticastLevelPps: policyStormControlMulticastLevelPpsVal,
-		PolicyStormControlUnicastLevel:      policyStormControlUnicastLevelVal,
-		PolicyStormControlUnicastLevelPps:   policyStormControlUnicastLevelPpsVal,
-		PolicySubnetMask:                    policySubnetMaskVal,
-		PolicySwitchPortMode:                policySwitchPortModeVal,
-		PolicySwitchRole:                    policySwitchRoleVal,
-		PolicyTag:                           policyTagVal,
-		PolicyTemplateConfig:                policyTemplateConfigVal,
-		PolicyTemplateName:                  policyTemplateNameVal,
-		PolicyTrmEnabled:                    policyTrmEnabledVal,
-		PolicyTrmV6Enabled:                  policyTrmV6EnabledVal,
-		PolicyType:                          policyTypeVal,
-		PolicyUnicastBandwidthPercent:       policyUnicastBandwidthPercentVal,
-		PolicyV6prefix:                      policyV6prefixVal,
-		PolicyVlanId:                        policyVlanIdVal,
-		PolicyVlanMapping:                   policyVlanMappingVal,
-		PolicyVlanMappingEntries:            policyVlanMappingEntriesVal,
-		PolicyVlanName:                      policyVlanNameVal,
-		PolicyVrfDhcp1:                      policyVrfDhcp1Val,
-		PolicyVrfDhcp2:                      policyVrfDhcp2Val,
-		PolicyVrfDhcp3:                      policyVrfDhcp3Val,
-		PolicyVrfInterface:                  policyVrfInterfaceVal,
-		PolicyVrrp:                          policyVrrpVal,
-		PolicyVrrpGroup:                     policyVrrpGroupVal,
-		PolicyVrrpIp:                        policyVrrpIpVal,
-		PolicyVrrpIpV6:                      policyVrrpIpV6Val,
-		PolicyWanLink:                       policyWanLinkVal,
-		SwitchId:                            switchIdVal,
-		TunnelMode:                          tunnelModeVal,
-		TunnelNetworkOsType:                 tunnelNetworkOsTypeVal,
-		TunnelPolicyAdminState:              tunnelPolicyAdminStateVal,
-		TunnelPolicyCryptoProfileName:       tunnelPolicyCryptoProfileNameVal,
-		TunnelPolicyDciInterface:            tunnelPolicyDciInterfaceVal,
-		TunnelPolicyDescription:             tunnelPolicyDescriptionVal,
-		TunnelPolicyDestIp:                  tunnelPolicyDestIpVal,
-		TunnelPolicyExtraConfig:             tunnelPolicyExtraConfigVal,
-		TunnelPolicyIp:                      tunnelPolicyIpVal,
-		TunnelPolicyIpsecProfile:            tunnelPolicyIpsecProfileVal,
-		TunnelPolicyMss:                     tunnelPolicyMssVal,
-		TunnelPolicyMtu:                     tunnelPolicyMtuVal,
-		TunnelPolicyPeerSwitchId:            tunnelPolicyPeerSwitchIdVal,
-		TunnelPolicyRemoteTunnelIp:          tunnelPolicyRemoteTunnelIpVal,
-		TunnelPolicySrcInterface:            tunnelPolicySrcInterfaceVal,
-		TunnelPolicySubnetMask:              tunnelPolicySubnetMaskVal,
-		TunnelPolicyTemplateConfig:          tunnelPolicyTemplateConfigVal,
-		TunnelPolicyTemplateName:            tunnelPolicyTemplateNameVal,
-		TunnelPolicyTunnelIp:                tunnelPolicyTunnelIpVal,
-		TunnelPolicyTunnelPrefix:            tunnelPolicyTunnelPrefixVal,
-		TunnelPolicyType:                    tunnelPolicyTypeVal,
-		TunnelPolicyVrfInterface:            tunnelPolicyVrfInterfaceVal,
-		state:                               attr.ValueStateKnown,
+		AccessVlan:                    accessVlanVal,
+		AdminState:                    adminStateVal,
+		AllowedVlans:                  allowedVlansVal,
+		AssociationList:               associationListVal,
+		Bandwidth:                     bandwidthVal,
+		BandwidthCapacityPercent:      bandwidthCapacityPercentVal,
+		BorderRouter:                  borderRouterVal,
+		BpduFilter:                    bpduFilterVal,
+		BpduGuard:                     bpduGuardVal,
+		Cdp:                           cdpVal,
+		CopyDescription:               copyDescriptionVal,
+		DebounceLinkupTimer:           debounceLinkupTimerVal,
+		DebounceTimer:                 debounceTimerVal,
+		Description:                   descriptionVal,
+		DuplexMode:                    duplexModeVal,
+		ErrorDetectionAcl:             errorDetectionAclVal,
+		ExtraConfig:                   extraConfigVal,
+		Fec:                           fecVal,
+		FexId:                         fexIdVal,
+		GuardMode:                     guardModeVal,
+		IfName:                        ifNameVal,
+		IgmpGroupRanges:               igmpGroupRangesVal,
+		InheritBandwidth:              inheritBandwidthVal,
+		InterfaceName:                 interfaceNameVal,
+		InterfaceType:                 interfaceTypeVal,
+		Ip:                            ipVal,
+		IpRedirects:                   ipRedirectsVal,
+		Ipv6:                          ipv6Val,
+		Ipv6Prefix:                    ipv6PrefixVal,
+		LacpPortPriority:              lacpPortPriorityVal,
+		LacpRate:                      lacpRateVal,
+		LacpSuspend:                   lacpSuspendVal,
+		LacpVpcConvergence:            lacpVpcConvergenceVal,
+		LinkType:                      linkTypeVal,
+		MappingList:                   mappingListVal,
+		Mask:                          maskVal,
+		MirrorConfig:                  mirrorConfigVal,
+		Mode:                          modeVal,
+		Monitor:                       monitorVal,
+		MstPathCostList:               mstPathCostListVal,
+		MstPortPrioList:               mstPortPrioListVal,
+		Mtu:                           mtuVal,
+		NativeVlan:                    nativeVlanVal,
+		NbrInterfaceName:              nbrInterfaceNameVal,
+		NbrSwitchId:                   nbrSwitchIdVal,
+		NegotiateAuto:                 negotiateAutoVal,
+		Netflow:                       netflowVal,
+		NetflowMonitor:                netflowMonitorVal,
+		NetflowSampler:                netflowSamplerVal,
+		NetworkOsType:                 networkOsTypeVal,
+		OrphanPort:                    orphanPortVal,
+		PathCost:                      pathCostVal,
+		Peer1MemberPorts:              peer1MemberPortsVal,
+		Peer1PortChannelConfiguration: peer1PortChannelConfigurationVal,
+		Peer1PortChannelDescription:   peer1PortChannelDescriptionVal,
+		Peer1PortChannelId:            peer1PortChannelIdVal,
+		Peer2MemberPorts:              peer2MemberPortsVal,
+		Peer2PortChannelConfiguration: peer2PortChannelConfigurationVal,
+		Peer2PortChannelDescription:   peer2PortChannelDescriptionVal,
+		Peer2PortChannelId:            peer2PortChannelIdVal,
+		PeerSwitchId:                  peerSwitchIdVal,
+		Pfc:                           pfcVal,
+		PimDrPriority:                 pimDrPriorityVal,
+		PimSparse:                     pimSparseVal,
+		PolicyType:                    policyTypeVal,
+		PortChannelConfiguration:      portChannelConfigurationVal,
+		PortChannelDescription:        portChannelDescriptionVal,
+		PortChannelId:                 portChannelIdVal,
+		PortChannelMode:               portChannelModeVal,
+		PortTypeEdgeTrunk:             portTypeEdgeTrunkVal,
+		Prefix:                        prefixVal,
+		Ptp:                           ptpVal,
+		PtpProfile:                    ptpProfileVal,
+		PtpRole:                       ptpRoleVal,
+		PtpVlan:                       ptpVlanVal,
+		PvlanAllowedVlans:             pvlanAllowedVlansVal,
+		PvlanMode:                     pvlanModeVal,
+		PvlanNativeVlan:               pvlanNativeVlanVal,
+		Qos:                           qosVal,
+		QosPolicy:                     qosPolicyVal,
+		QueuingPolicy:                 queuingPolicyVal,
+		RoutingTag:                    routingTagVal,
+		SecurityGroupProxy:            securityGroupProxyVal,
+		Speed:                         speedVal,
+		StormControl:                  stormControlVal,
+		StormControlAction:            stormControlActionVal,
+		StormControlBroadcastLevel:    stormControlBroadcastLevelVal,
+		StormControlBroadcastLevelPps: stormControlBroadcastLevelPpsVal,
+		StormControlMulticastLevel:    stormControlMulticastLevelVal,
+		StormControlMulticastLevelPps: stormControlMulticastLevelPpsVal,
+		StormControlUnicastLevel:      stormControlUnicastLevelVal,
+		StormControlUnicastLevelPps:   stormControlUnicastLevelPpsVal,
+		SwitchId:                      switchIdVal,
+		SwitchRole:                    switchRoleVal,
+		TemplateConfig:                templateConfigVal,
+		TemplateName:                  templateNameVal,
+		UnicastBandwidthPercent:       unicastBandwidthPercentVal,
+		V6prefix:                      v6prefixVal,
+		VlanMapping:                   vlanMappingVal,
+		VlanMappingEntries:            vlanMappingEntriesVal,
+		VrfInterface:                  vrfInterfaceVal,
+		WanLink:                       wanLinkVal,
+		state:                         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -5745,40 +2742,418 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	configModeAttribute, ok := attributes["config_mode"]
+	accessVlanAttribute, ok := attributes["access_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`config_mode is missing from object`)
+			`access_vlan is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	configModeVal, ok := configModeAttribute.(basetypes.StringValue)
+	accessVlanVal, ok := accessVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`config_mode expected to be basetypes.StringValue, was: %T`, configModeAttribute))
+			fmt.Sprintf(`access_vlan expected to be basetypes.Int64Value, was: %T`, accessVlanAttribute))
 	}
 
-	configNetworkOsTypeAttribute, ok := attributes["config_network_os_type"]
+	adminStateAttribute, ok := attributes["admin_state"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`config_network_os_type is missing from object`)
+			`admin_state is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	configNetworkOsTypeVal, ok := configNetworkOsTypeAttribute.(basetypes.StringValue)
+	adminStateVal, ok := adminStateAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`config_network_os_type expected to be basetypes.StringValue, was: %T`, configNetworkOsTypeAttribute))
+			fmt.Sprintf(`admin_state expected to be basetypes.BoolValue, was: %T`, adminStateAttribute))
+	}
+
+	allowedVlansAttribute, ok := attributes["allowed_vlans"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`allowed_vlans is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	allowedVlansVal, ok := allowedVlansAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`allowed_vlans expected to be basetypes.StringValue, was: %T`, allowedVlansAttribute))
+	}
+
+	associationListAttribute, ok := attributes["association_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`association_list is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	associationListVal, ok := associationListAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`association_list expected to be basetypes.ListValue, was: %T`, associationListAttribute))
+	}
+
+	bandwidthAttribute, ok := attributes["bandwidth"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bandwidth is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	bandwidthVal, ok := bandwidthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bandwidth expected to be basetypes.Int64Value, was: %T`, bandwidthAttribute))
+	}
+
+	bandwidthCapacityPercentAttribute, ok := attributes["bandwidth_capacity_percent"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bandwidth_capacity_percent is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	bandwidthCapacityPercentVal, ok := bandwidthCapacityPercentAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bandwidth_capacity_percent expected to be basetypes.Int64Value, was: %T`, bandwidthCapacityPercentAttribute))
+	}
+
+	borderRouterAttribute, ok := attributes["border_router"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`border_router is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	borderRouterVal, ok := borderRouterAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`border_router expected to be basetypes.BoolValue, was: %T`, borderRouterAttribute))
+	}
+
+	bpduFilterAttribute, ok := attributes["bpdu_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bpdu_filter is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	bpduFilterVal, ok := bpduFilterAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bpdu_filter expected to be basetypes.StringValue, was: %T`, bpduFilterAttribute))
+	}
+
+	bpduGuardAttribute, ok := attributes["bpdu_guard"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`bpdu_guard is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	bpduGuardVal, ok := bpduGuardAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`bpdu_guard expected to be basetypes.StringValue, was: %T`, bpduGuardAttribute))
+	}
+
+	cdpAttribute, ok := attributes["cdp"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cdp is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	cdpVal, ok := cdpAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cdp expected to be basetypes.BoolValue, was: %T`, cdpAttribute))
+	}
+
+	copyDescriptionAttribute, ok := attributes["copy_description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`copy_description is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	copyDescriptionVal, ok := copyDescriptionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`copy_description expected to be basetypes.BoolValue, was: %T`, copyDescriptionAttribute))
+	}
+
+	debounceLinkupTimerAttribute, ok := attributes["debounce_linkup_timer"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`debounce_linkup_timer is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	debounceLinkupTimerVal, ok := debounceLinkupTimerAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`debounce_linkup_timer expected to be basetypes.Int64Value, was: %T`, debounceLinkupTimerAttribute))
+	}
+
+	debounceTimerAttribute, ok := attributes["debounce_timer"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`debounce_timer is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	debounceTimerVal, ok := debounceTimerAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`debounce_timer expected to be basetypes.Int64Value, was: %T`, debounceTimerAttribute))
+	}
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	duplexModeAttribute, ok := attributes["duplex_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`duplex_mode is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	duplexModeVal, ok := duplexModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
+	}
+
+	errorDetectionAclAttribute, ok := attributes["error_detection_acl"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`error_detection_acl is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	errorDetectionAclVal, ok := errorDetectionAclAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
+	}
+
+	extraConfigAttribute, ok := attributes["extra_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`extra_config is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
+	}
+
+	fecAttribute, ok := attributes["fec"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fec is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	fecVal, ok := fecAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fec expected to be basetypes.StringValue, was: %T`, fecAttribute))
+	}
+
+	fexIdAttribute, ok := attributes["fex_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fex_id is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	fexIdVal, ok := fexIdAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	guardModeAttribute, ok := attributes["guard_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`guard_mode is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	guardModeVal, ok := guardModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`guard_mode expected to be basetypes.StringValue, was: %T`, guardModeAttribute))
+	}
+
+	ifNameAttribute, ok := attributes["if_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`if_name is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	ifNameVal, ok := ifNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`if_name expected to be basetypes.StringValue, was: %T`, ifNameAttribute))
+	}
+
+	igmpGroupRangesAttribute, ok := attributes["igmp_group_ranges"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`igmp_group_ranges is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	igmpGroupRangesVal, ok := igmpGroupRangesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`igmp_group_ranges expected to be basetypes.ListValue, was: %T`, igmpGroupRangesAttribute))
+	}
+
+	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inherit_bandwidth is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	inheritBandwidthVal, ok := inheritBandwidthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inherit_bandwidth expected to be basetypes.Int64Value, was: %T`, inheritBandwidthAttribute))
 	}
 
 	interfaceNameAttribute, ok := attributes["interface_name"]
@@ -5817,3244 +3192,706 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`interface_type expected to be basetypes.StringValue, was: %T`, interfaceTypeAttribute))
 	}
 
-	metaAttribute, ok := attributes["meta"]
+	ipAttribute, ok := attributes["ip"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`meta is missing from object`)
+			`ip is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	metaVal, ok := metaAttribute.(basetypes.MapValue)
+	ipVal, ok := ipAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`meta expected to be basetypes.MapValue, was: %T`, metaAttribute))
+			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
 	}
 
-	operDataAdminStatusAttribute, ok := attributes["oper_data_admin_status"]
+	ipRedirectsAttribute, ok := attributes["ip_redirects"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_admin_status is missing from object`)
+			`ip_redirects is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataAdminStatusVal, ok := operDataAdminStatusAttribute.(basetypes.StringValue)
+	ipRedirectsVal, ok := ipRedirectsAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_admin_status expected to be basetypes.StringValue, was: %T`, operDataAdminStatusAttribute))
+			fmt.Sprintf(`ip_redirects expected to be basetypes.BoolValue, was: %T`, ipRedirectsAttribute))
 	}
 
-	operDataIpAddressAttribute, ok := attributes["oper_data_ip_address"]
+	ipv6Attribute, ok := attributes["ipv6"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_ip_address is missing from object`)
+			`ipv6 is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataIpAddressVal, ok := operDataIpAddressAttribute.(basetypes.StringValue)
+	ipv6Val, ok := ipv6Attribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_ip_address expected to be basetypes.StringValue, was: %T`, operDataIpAddressAttribute))
+			fmt.Sprintf(`ipv6 expected to be basetypes.StringValue, was: %T`, ipv6Attribute))
 	}
 
-	operDataModeAttribute, ok := attributes["oper_data_mode"]
+	ipv6PrefixAttribute, ok := attributes["ipv6_prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_mode is missing from object`)
+			`ipv6_prefix is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataModeVal, ok := operDataModeAttribute.(basetypes.StringValue)
+	ipv6PrefixVal, ok := ipv6PrefixAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_mode expected to be basetypes.StringValue, was: %T`, operDataModeAttribute))
+			fmt.Sprintf(`ipv6_prefix expected to be basetypes.Int64Value, was: %T`, ipv6PrefixAttribute))
 	}
 
-	operDataMtuAttribute, ok := attributes["oper_data_mtu"]
+	lacpPortPriorityAttribute, ok := attributes["lacp_port_priority"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_mtu is missing from object`)
+			`lacp_port_priority is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataMtuVal, ok := operDataMtuAttribute.(basetypes.Int64Value)
+	lacpPortPriorityVal, ok := lacpPortPriorityAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_mtu expected to be basetypes.Int64Value, was: %T`, operDataMtuAttribute))
+			fmt.Sprintf(`lacp_port_priority expected to be basetypes.Int64Value, was: %T`, lacpPortPriorityAttribute))
 	}
 
-	operDataNeighborsAttribute, ok := attributes["oper_data_neighbors"]
+	lacpRateAttribute, ok := attributes["lacp_rate"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_neighbors is missing from object`)
+			`lacp_rate is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataNeighborsVal, ok := operDataNeighborsAttribute.(basetypes.ListValue)
+	lacpRateVal, ok := lacpRateAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_neighbors expected to be basetypes.ListValue, was: %T`, operDataNeighborsAttribute))
+			fmt.Sprintf(`lacp_rate expected to be basetypes.StringValue, was: %T`, lacpRateAttribute))
 	}
 
-	operDataOperationalDescriptionAttribute, ok := attributes["oper_data_operational_description"]
+	lacpSuspendAttribute, ok := attributes["lacp_suspend"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_operational_description is missing from object`)
+			`lacp_suspend is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataOperationalDescriptionVal, ok := operDataOperationalDescriptionAttribute.(basetypes.StringValue)
+	lacpSuspendVal, ok := lacpSuspendAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_operational_description expected to be basetypes.StringValue, was: %T`, operDataOperationalDescriptionAttribute))
+			fmt.Sprintf(`lacp_suspend expected to be basetypes.BoolValue, was: %T`, lacpSuspendAttribute))
 	}
 
-	operDataOperationalStatusAttribute, ok := attributes["oper_data_operational_status"]
+	lacpVpcConvergenceAttribute, ok := attributes["lacp_vpc_convergence"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_operational_status is missing from object`)
+			`lacp_vpc_convergence is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataOperationalStatusVal, ok := operDataOperationalStatusAttribute.(basetypes.StringValue)
+	lacpVpcConvergenceVal, ok := lacpVpcConvergenceAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_operational_status expected to be basetypes.StringValue, was: %T`, operDataOperationalStatusAttribute))
+			fmt.Sprintf(`lacp_vpc_convergence expected to be basetypes.BoolValue, was: %T`, lacpVpcConvergenceAttribute))
 	}
 
-	operDataPeerSwitchNameAttribute, ok := attributes["oper_data_peer_switch_name"]
+	linkTypeAttribute, ok := attributes["link_type"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_peer_switch_name is missing from object`)
+			`link_type is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataPeerSwitchNameVal, ok := operDataPeerSwitchNameAttribute.(basetypes.StringValue)
+	linkTypeVal, ok := linkTypeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_peer_switch_name expected to be basetypes.StringValue, was: %T`, operDataPeerSwitchNameAttribute))
+			fmt.Sprintf(`link_type expected to be basetypes.StringValue, was: %T`, linkTypeAttribute))
 	}
 
-	operDataPortChannelIdAttribute, ok := attributes["oper_data_port_channel_id"]
+	mappingListAttribute, ok := attributes["mapping_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_port_channel_id is missing from object`)
+			`mapping_list is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataPortChannelIdVal, ok := operDataPortChannelIdAttribute.(basetypes.Int64Value)
+	mappingListVal, ok := mappingListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_port_channel_id expected to be basetypes.Int64Value, was: %T`, operDataPortChannelIdAttribute))
+			fmt.Sprintf(`mapping_list expected to be basetypes.ListValue, was: %T`, mappingListAttribute))
 	}
 
-	operDataSpeedAttribute, ok := attributes["oper_data_speed"]
+	maskAttribute, ok := attributes["mask"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_speed is missing from object`)
+			`mask is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataSpeedVal, ok := operDataSpeedAttribute.(basetypes.StringValue)
+	maskVal, ok := maskAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_speed expected to be basetypes.StringValue, was: %T`, operDataSpeedAttribute))
+			fmt.Sprintf(`mask expected to be basetypes.StringValue, was: %T`, maskAttribute))
 	}
 
-	operDataSwitchNameAttribute, ok := attributes["oper_data_switch_name"]
+	mirrorConfigAttribute, ok := attributes["mirror_config"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_switch_name is missing from object`)
+			`mirror_config is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataSwitchNameVal, ok := operDataSwitchNameAttribute.(basetypes.StringValue)
+	mirrorConfigVal, ok := mirrorConfigAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_switch_name expected to be basetypes.StringValue, was: %T`, operDataSwitchNameAttribute))
+			fmt.Sprintf(`mirror_config expected to be basetypes.BoolValue, was: %T`, mirrorConfigAttribute))
 	}
 
-	operDataVlanRangeAttribute, ok := attributes["oper_data_vlan_range"]
+	modeAttribute, ok := attributes["mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_vlan_range is missing from object`)
+			`mode is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataVlanRangeVal, ok := operDataVlanRangeAttribute.(basetypes.StringValue)
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_vlan_range expected to be basetypes.StringValue, was: %T`, operDataVlanRangeAttribute))
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
 	}
 
-	operDataVrfNameAttribute, ok := attributes["oper_data_vrf_name"]
+	monitorAttribute, ok := attributes["monitor"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`oper_data_vrf_name is missing from object`)
+			`monitor is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	operDataVrfNameVal, ok := operDataVrfNameAttribute.(basetypes.StringValue)
+	monitorVal, ok := monitorAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`oper_data_vrf_name expected to be basetypes.StringValue, was: %T`, operDataVrfNameAttribute))
+			fmt.Sprintf(`monitor expected to be basetypes.BoolValue, was: %T`, monitorAttribute))
 	}
 
-	policyAccessVlanAttribute, ok := attributes["policy_access_vlan"]
+	mstPathCostListAttribute, ok := attributes["mst_path_cost_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_access_vlan is missing from object`)
+			`mst_path_cost_list is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAccessVlanVal, ok := policyAccessVlanAttribute.(basetypes.Int64Value)
+	mstPathCostListVal, ok := mstPathCostListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_access_vlan expected to be basetypes.Int64Value, was: %T`, policyAccessVlanAttribute))
+			fmt.Sprintf(`mst_path_cost_list expected to be basetypes.ListValue, was: %T`, mstPathCostListAttribute))
 	}
 
-	policyActionAttribute, ok := attributes["policy_action"]
+	mstPortPrioListAttribute, ok := attributes["mst_port_prio_list"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_action is missing from object`)
+			`mst_port_prio_list is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyActionVal, ok := policyActionAttribute.(basetypes.StringValue)
+	mstPortPrioListVal, ok := mstPortPrioListAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_action expected to be basetypes.StringValue, was: %T`, policyActionAttribute))
+			fmt.Sprintf(`mst_port_prio_list expected to be basetypes.ListValue, was: %T`, mstPortPrioListAttribute))
 	}
 
-	policyAdminStateAttribute, ok := attributes["policy_admin_state"]
+	mtuAttribute, ok := attributes["mtu"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_admin_state is missing from object`)
+			`mtu is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAdminStateVal, ok := policyAdminStateAttribute.(basetypes.BoolValue)
+	mtuVal, ok := mtuAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_admin_state expected to be basetypes.BoolValue, was: %T`, policyAdminStateAttribute))
+			fmt.Sprintf(`mtu expected to be basetypes.StringValue, was: %T`, mtuAttribute))
 	}
 
-	policyAdvertiseLoopbackAttribute, ok := attributes["policy_advertise_loopback"]
+	nativeVlanAttribute, ok := attributes["native_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_advertise_loopback is missing from object`)
+			`native_vlan is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAdvertiseLoopbackVal, ok := policyAdvertiseLoopbackAttribute.(basetypes.BoolValue)
+	nativeVlanVal, ok := nativeVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_advertise_loopback expected to be basetypes.BoolValue, was: %T`, policyAdvertiseLoopbackAttribute))
+			fmt.Sprintf(`native_vlan expected to be basetypes.Int64Value, was: %T`, nativeVlanAttribute))
 	}
 
-	policyAdvertiseSubnetInUnderlayAttribute, ok := attributes["policy_advertise_subnet_in_underlay"]
+	nbrInterfaceNameAttribute, ok := attributes["nbr_interface_name"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_advertise_subnet_in_underlay is missing from object`)
+			`nbr_interface_name is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAdvertiseSubnetInUnderlayVal, ok := policyAdvertiseSubnetInUnderlayAttribute.(basetypes.BoolValue)
+	nbrInterfaceNameVal, ok := nbrInterfaceNameAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_advertise_subnet_in_underlay expected to be basetypes.BoolValue, was: %T`, policyAdvertiseSubnetInUnderlayAttribute))
+			fmt.Sprintf(`nbr_interface_name expected to be basetypes.StringValue, was: %T`, nbrInterfaceNameAttribute))
 	}
 
-	policyAllowedVlansAttribute, ok := attributes["policy_allowed_vlans"]
+	nbrSwitchIdAttribute, ok := attributes["nbr_switch_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_allowed_vlans is missing from object`)
+			`nbr_switch_id is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAllowedVlansVal, ok := policyAllowedVlansAttribute.(basetypes.StringValue)
+	nbrSwitchIdVal, ok := nbrSwitchIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_allowed_vlans expected to be basetypes.StringValue, was: %T`, policyAllowedVlansAttribute))
+			fmt.Sprintf(`nbr_switch_id expected to be basetypes.StringValue, was: %T`, nbrSwitchIdAttribute))
 	}
 
-	policyAnycastInterfaceNameAttribute, ok := attributes["policy_anycast_interface_name"]
+	negotiateAutoAttribute, ok := attributes["negotiate_auto"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_anycast_interface_name is missing from object`)
+			`negotiate_auto is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAnycastInterfaceNameVal, ok := policyAnycastInterfaceNameAttribute.(basetypes.StringValue)
+	negotiateAutoVal, ok := negotiateAutoAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_anycast_interface_name expected to be basetypes.StringValue, was: %T`, policyAnycastInterfaceNameAttribute))
+			fmt.Sprintf(`negotiate_auto expected to be basetypes.BoolValue, was: %T`, negotiateAutoAttribute))
 	}
 
-	policyAssociationListAttribute, ok := attributes["policy_association_list"]
+	netflowAttribute, ok := attributes["netflow"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_association_list is missing from object`)
+			`netflow is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAssociationListVal, ok := policyAssociationListAttribute.(basetypes.ListValue)
+	netflowVal, ok := netflowAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_association_list expected to be basetypes.ListValue, was: %T`, policyAssociationListAttribute))
+			fmt.Sprintf(`netflow expected to be basetypes.BoolValue, was: %T`, netflowAttribute))
 	}
 
-	policyAutoNegotiateAttribute, ok := attributes["policy_auto_negotiate"]
+	netflowMonitorAttribute, ok := attributes["netflow_monitor"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_auto_negotiate is missing from object`)
+			`netflow_monitor is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyAutoNegotiateVal, ok := policyAutoNegotiateAttribute.(basetypes.BoolValue)
+	netflowMonitorVal, ok := netflowMonitorAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_auto_negotiate expected to be basetypes.BoolValue, was: %T`, policyAutoNegotiateAttribute))
+			fmt.Sprintf(`netflow_monitor expected to be basetypes.StringValue, was: %T`, netflowMonitorAttribute))
 	}
 
-	policyBandwidthAttribute, ok := attributes["policy_bandwidth"]
+	netflowSamplerAttribute, ok := attributes["netflow_sampler"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bandwidth is missing from object`)
+			`netflow_sampler is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBandwidthVal, ok := policyBandwidthAttribute.(basetypes.Int64Value)
+	netflowSamplerVal, ok := netflowSamplerAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bandwidth expected to be basetypes.Int64Value, was: %T`, policyBandwidthAttribute))
+			fmt.Sprintf(`netflow_sampler expected to be basetypes.StringValue, was: %T`, netflowSamplerAttribute))
 	}
 
-	policyBandwidthCapacityPercentAttribute, ok := attributes["policy_bandwidth_capacity_percent"]
+	networkOsTypeAttribute, ok := attributes["network_os_type"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bandwidth_capacity_percent is missing from object`)
+			`network_os_type is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBandwidthCapacityPercentVal, ok := policyBandwidthCapacityPercentAttribute.(basetypes.Int64Value)
+	networkOsTypeVal, ok := networkOsTypeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bandwidth_capacity_percent expected to be basetypes.Int64Value, was: %T`, policyBandwidthCapacityPercentAttribute))
+			fmt.Sprintf(`network_os_type expected to be basetypes.StringValue, was: %T`, networkOsTypeAttribute))
 	}
 
-	policyBfdAttribute, ok := attributes["policy_bfd"]
+	orphanPortAttribute, ok := attributes["orphan_port"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd is missing from object`)
+			`orphan_port is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBfdVal, ok := policyBfdAttribute.(basetypes.BoolValue)
+	orphanPortVal, ok := orphanPortAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd expected to be basetypes.BoolValue, was: %T`, policyBfdAttribute))
+			fmt.Sprintf(`orphan_port expected to be basetypes.BoolValue, was: %T`, orphanPortAttribute))
 	}
 
-	policyBfdAuthAttribute, ok := attributes["policy_bfd_auth"]
+	pathCostAttribute, ok := attributes["path_cost"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth is missing from object`)
+			`path_cost is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBfdAuthVal, ok := policyBfdAuthAttribute.(basetypes.BoolValue)
+	pathCostVal, ok := pathCostAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth expected to be basetypes.BoolValue, was: %T`, policyBfdAuthAttribute))
+			fmt.Sprintf(`path_cost expected to be basetypes.Int64Value, was: %T`, pathCostAttribute))
 	}
 
-	policyBfdAuthKeyAttribute, ok := attributes["policy_bfd_auth_key"]
+	peer1MemberPortsAttribute, ok := attributes["peer1_member_ports"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth_key is missing from object`)
+			`peer1_member_ports is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBfdAuthKeyVal, ok := policyBfdAuthKeyAttribute.(basetypes.StringValue)
+	peer1MemberPortsVal, ok := peer1MemberPortsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth_key expected to be basetypes.StringValue, was: %T`, policyBfdAuthKeyAttribute))
+			fmt.Sprintf(`peer1_member_ports expected to be basetypes.SetValue, was: %T`, peer1MemberPortsAttribute))
 	}
 
-	policyBfdAuthKeyIdAttribute, ok := attributes["policy_bfd_auth_key_id"]
+	peer1PortChannelConfigurationAttribute, ok := attributes["peer1_port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_auth_key_id is missing from object`)
+			`peer1_port_channel_configuration is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBfdAuthKeyIdVal, ok := policyBfdAuthKeyIdAttribute.(basetypes.Int64Value)
+	peer1PortChannelConfigurationVal, ok := peer1PortChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_auth_key_id expected to be basetypes.Int64Value, was: %T`, policyBfdAuthKeyIdAttribute))
+			fmt.Sprintf(`peer1_port_channel_configuration expected to be basetypes.StringValue, was: %T`, peer1PortChannelConfigurationAttribute))
 	}
 
-	policyBfdEchoDisableAttribute, ok := attributes["policy_bfd_echo_disable"]
+	peer1PortChannelDescriptionAttribute, ok := attributes["peer1_port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bfd_echo_disable is missing from object`)
+			`peer1_port_channel_description is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBfdEchoDisableVal, ok := policyBfdEchoDisableAttribute.(basetypes.BoolValue)
+	peer1PortChannelDescriptionVal, ok := peer1PortChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bfd_echo_disable expected to be basetypes.BoolValue, was: %T`, policyBfdEchoDisableAttribute))
+			fmt.Sprintf(`peer1_port_channel_description expected to be basetypes.StringValue, was: %T`, peer1PortChannelDescriptionAttribute))
 	}
 
-	policyBorderRouterAttribute, ok := attributes["policy_border_router"]
+	peer1PortChannelIdAttribute, ok := attributes["peer1_port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_border_router is missing from object`)
+			`peer1_port_channel_id is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBorderRouterVal, ok := policyBorderRouterAttribute.(basetypes.BoolValue)
+	peer1PortChannelIdVal, ok := peer1PortChannelIdAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_border_router expected to be basetypes.BoolValue, was: %T`, policyBorderRouterAttribute))
+			fmt.Sprintf(`peer1_port_channel_id expected to be basetypes.Int64Value, was: %T`, peer1PortChannelIdAttribute))
 	}
 
-	policyBpduFilterAttribute, ok := attributes["policy_bpdu_filter"]
+	peer2MemberPortsAttribute, ok := attributes["peer2_member_ports"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bpdu_filter is missing from object`)
+			`peer2_member_ports is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBpduFilterVal, ok := policyBpduFilterAttribute.(basetypes.StringValue)
+	peer2MemberPortsVal, ok := peer2MemberPortsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bpdu_filter expected to be basetypes.StringValue, was: %T`, policyBpduFilterAttribute))
+			fmt.Sprintf(`peer2_member_ports expected to be basetypes.SetValue, was: %T`, peer2MemberPortsAttribute))
 	}
 
-	policyBpduGuardAttribute, ok := attributes["policy_bpdu_guard"]
+	peer2PortChannelConfigurationAttribute, ok := attributes["peer2_port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_bpdu_guard is missing from object`)
+			`peer2_port_channel_configuration is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyBpduGuardVal, ok := policyBpduGuardAttribute.(basetypes.StringValue)
+	peer2PortChannelConfigurationVal, ok := peer2PortChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_bpdu_guard expected to be basetypes.StringValue, was: %T`, policyBpduGuardAttribute))
+			fmt.Sprintf(`peer2_port_channel_configuration expected to be basetypes.StringValue, was: %T`, peer2PortChannelConfigurationAttribute))
 	}
 
-	policyCdpAttribute, ok := attributes["policy_cdp"]
+	peer2PortChannelDescriptionAttribute, ok := attributes["peer2_port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_cdp is missing from object`)
+			`peer2_port_channel_description is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyCdpVal, ok := policyCdpAttribute.(basetypes.BoolValue)
+	peer2PortChannelDescriptionVal, ok := peer2PortChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_cdp expected to be basetypes.BoolValue, was: %T`, policyCdpAttribute))
+			fmt.Sprintf(`peer2_port_channel_description expected to be basetypes.StringValue, was: %T`, peer2PortChannelDescriptionAttribute))
 	}
 
-	policyCopyDescriptionAttribute, ok := attributes["policy_copy_description"]
+	peer2PortChannelIdAttribute, ok := attributes["peer2_port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_copy_description is missing from object`)
+			`peer2_port_channel_id is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyCopyDescriptionVal, ok := policyCopyDescriptionAttribute.(basetypes.BoolValue)
+	peer2PortChannelIdVal, ok := peer2PortChannelIdAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_copy_description expected to be basetypes.BoolValue, was: %T`, policyCopyDescriptionAttribute))
+			fmt.Sprintf(`peer2_port_channel_id expected to be basetypes.Int64Value, was: %T`, peer2PortChannelIdAttribute))
 	}
 
-	policyDciRoutingProtocolAttribute, ok := attributes["policy_dci_routing_protocol"]
+	peerSwitchIdAttribute, ok := attributes["peer_switch_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_dci_routing_protocol is missing from object`)
+			`peer_switch_id is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyDciRoutingProtocolVal, ok := policyDciRoutingProtocolAttribute.(basetypes.StringValue)
+	peerSwitchIdVal, ok := peerSwitchIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dci_routing_protocol expected to be basetypes.StringValue, was: %T`, policyDciRoutingProtocolAttribute))
+			fmt.Sprintf(`peer_switch_id expected to be basetypes.StringValue, was: %T`, peerSwitchIdAttribute))
 	}
 
-	policyDciRoutingTagAttribute, ok := attributes["policy_dci_routing_tag"]
+	pfcAttribute, ok := attributes["pfc"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_dci_routing_tag is missing from object`)
+			`pfc is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyDciRoutingTagVal, ok := policyDciRoutingTagAttribute.(basetypes.StringValue)
+	pfcVal, ok := pfcAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dci_routing_tag expected to be basetypes.StringValue, was: %T`, policyDciRoutingTagAttribute))
+			fmt.Sprintf(`pfc expected to be basetypes.BoolValue, was: %T`, pfcAttribute))
 	}
 
-	policyDebounceLinkupTimerAttribute, ok := attributes["policy_debounce_linkup_timer"]
+	pimDrPriorityAttribute, ok := attributes["pim_dr_priority"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_debounce_linkup_timer is missing from object`)
+			`pim_dr_priority is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyDebounceLinkupTimerVal, ok := policyDebounceLinkupTimerAttribute.(basetypes.Int64Value)
+	pimDrPriorityVal, ok := pimDrPriorityAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_debounce_linkup_timer expected to be basetypes.Int64Value, was: %T`, policyDebounceLinkupTimerAttribute))
+			fmt.Sprintf(`pim_dr_priority expected to be basetypes.Int64Value, was: %T`, pimDrPriorityAttribute))
 	}
 
-	policyDebounceTimerAttribute, ok := attributes["policy_debounce_timer"]
+	pimSparseAttribute, ok := attributes["pim_sparse"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_debounce_timer is missing from object`)
+			`pim_sparse is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyDebounceTimerVal, ok := policyDebounceTimerAttribute.(basetypes.Int64Value)
+	pimSparseVal, ok := pimSparseAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_debounce_timer expected to be basetypes.Int64Value, was: %T`, policyDebounceTimerAttribute))
-	}
-
-	policyDeployDciTrackingAttribute, ok := attributes["policy_deploy_dci_tracking"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_deploy_dci_tracking is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDeployDciTrackingVal, ok := policyDeployDciTrackingAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_deploy_dci_tracking expected to be basetypes.BoolValue, was: %T`, policyDeployDciTrackingAttribute))
-	}
-
-	policyDeployFabricTrackingAttribute, ok := attributes["policy_deploy_fabric_tracking"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_deploy_fabric_tracking is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDeployFabricTrackingVal, ok := policyDeployFabricTrackingAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_deploy_fabric_tracking expected to be basetypes.BoolValue, was: %T`, policyDeployFabricTrackingAttribute))
-	}
-
-	policyDescriptionAttribute, ok := attributes["policy_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_description is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDescriptionVal, ok := policyDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_description expected to be basetypes.StringValue, was: %T`, policyDescriptionAttribute))
-	}
-
-	policyDestinationPrefixAttribute, ok := attributes["policy_destination_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_destination_prefix is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDestinationPrefixVal, ok := policyDestinationPrefixAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_destination_prefix expected to be basetypes.StringValue, was: %T`, policyDestinationPrefixAttribute))
-	}
-
-	policyDeviceTrackingPolicyAttribute, ok := attributes["policy_device_tracking_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_device_tracking_policy is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDeviceTrackingPolicyVal, ok := policyDeviceTrackingPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_device_tracking_policy expected to be basetypes.StringValue, was: %T`, policyDeviceTrackingPolicyAttribute))
-	}
-
-	policyDhcpServerAddress1Attribute, ok := attributes["policy_dhcp_server_address_1"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_1 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDhcpServerAddress1Val, ok := policyDhcpServerAddress1Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_1 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress1Attribute))
-	}
-
-	policyDhcpServerAddress2Attribute, ok := attributes["policy_dhcp_server_address_2"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_2 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDhcpServerAddress2Val, ok := policyDhcpServerAddress2Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_2 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress2Attribute))
-	}
-
-	policyDhcpServerAddress3Attribute, ok := attributes["policy_dhcp_server_address_3"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_server_address_3 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDhcpServerAddress3Val, ok := policyDhcpServerAddress3Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_server_address_3 expected to be basetypes.StringValue, was: %T`, policyDhcpServerAddress3Attribute))
-	}
-
-	policyDhcpServersAttribute, ok := attributes["policy_dhcp_servers"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_dhcp_servers is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDhcpServersVal, ok := policyDhcpServersAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_dhcp_servers expected to be basetypes.ListValue, was: %T`, policyDhcpServersAttribute))
-	}
-
-	policyDisableIpRedirectsAttribute, ok := attributes["policy_disable_ip_redirects"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_disable_ip_redirects is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDisableIpRedirectsVal, ok := policyDisableIpRedirectsAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_disable_ip_redirects expected to be basetypes.BoolValue, was: %T`, policyDisableIpRedirectsAttribute))
-	}
-
-	policyDuplexModeAttribute, ok := attributes["policy_duplex_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_duplex_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyDuplexModeVal, ok := policyDuplexModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_duplex_mode expected to be basetypes.StringValue, was: %T`, policyDuplexModeAttribute))
-	}
-
-	policyEnablePimAttribute, ok := attributes["policy_enable_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_enable_pim is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyEnablePimVal, ok := policyEnablePimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_enable_pim expected to be basetypes.BoolValue, was: %T`, policyEnablePimAttribute))
-	}
-
-	policyErrorDetectionAclAttribute, ok := attributes["policy_error_detection_acl"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_error_detection_acl is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyErrorDetectionAclVal, ok := policyErrorDetectionAclAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_error_detection_acl expected to be basetypes.BoolValue, was: %T`, policyErrorDetectionAclAttribute))
-	}
-
-	policyExtraConfigAttribute, ok := attributes["policy_extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_extra_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyExtraConfigVal, ok := policyExtraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_extra_config expected to be basetypes.StringValue, was: %T`, policyExtraConfigAttribute))
-	}
-
-	policyFabricSubInterfaceAttribute, ok := attributes["policy_fabric_sub_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fabric_sub_interface is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFabricSubInterfaceVal, ok := policyFabricSubInterfaceAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fabric_sub_interface expected to be basetypes.BoolValue, was: %T`, policyFabricSubInterfaceAttribute))
-	}
-
-	policyFabricTypeAttribute, ok := attributes["policy_fabric_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fabric_type is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFabricTypeVal, ok := policyFabricTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fabric_type expected to be basetypes.StringValue, was: %T`, policyFabricTypeAttribute))
-	}
-
-	policyFecAttribute, ok := attributes["policy_fec"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fec is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFecVal, ok := policyFecAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fec expected to be basetypes.StringValue, was: %T`, policyFecAttribute))
-	}
-
-	policyFexIdAttribute, ok := attributes["policy_fex_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fex_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFexIdVal, ok := policyFexIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fex_id expected to be basetypes.Int64Value, was: %T`, policyFexIdAttribute))
-	}
-
-	policyFhrpPriorityAttribute, ok := attributes["policy_fhrp_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_fhrp_priority is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFhrpPriorityVal, ok := policyFhrpPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_fhrp_priority expected to be basetypes.Int64Value, was: %T`, policyFhrpPriorityAttribute))
-	}
-
-	policyFlowFilterInwardAttribute, ok := attributes["policy_flow_filter_inward"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_filter_inward is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFlowFilterInwardVal, ok := policyFlowFilterInwardAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_filter_inward expected to be basetypes.StringValue, was: %T`, policyFlowFilterInwardAttribute))
-	}
-
-	policyFlowFilterOutwardAttribute, ok := attributes["policy_flow_filter_outward"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_filter_outward is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFlowFilterOutwardVal, ok := policyFlowFilterOutwardAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_filter_outward expected to be basetypes.StringValue, was: %T`, policyFlowFilterOutwardAttribute))
-	}
-
-	policyFlowMonitorsAttribute, ok := attributes["policy_flow_monitors"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_flow_monitors is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyFlowMonitorsVal, ok := policyFlowMonitorsAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_flow_monitors expected to be basetypes.ListValue, was: %T`, policyFlowMonitorsAttribute))
-	}
-
-	policyGuardModeAttribute, ok := attributes["policy_guard_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_guard_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyGuardModeVal, ok := policyGuardModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_guard_mode expected to be basetypes.StringValue, was: %T`, policyGuardModeAttribute))
-	}
-
-	policyHsrpAttribute, ok := attributes["policy_hsrp"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpVal, ok := policyHsrpAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp expected to be basetypes.BoolValue, was: %T`, policyHsrpAttribute))
-	}
-
-	policyHsrpGroupAttribute, ok := attributes["policy_hsrp_group"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_group is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpGroupVal, ok := policyHsrpGroupAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_group expected to be basetypes.Int64Value, was: %T`, policyHsrpGroupAttribute))
-	}
-
-	policyHsrpGroupV6Attribute, ok := attributes["policy_hsrp_group_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_group_v6 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpGroupV6Val, ok := policyHsrpGroupV6Attribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_group_v6 expected to be basetypes.Int64Value, was: %T`, policyHsrpGroupV6Attribute))
-	}
-
-	policyHsrpPriorityAttribute, ok := attributes["policy_hsrp_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_priority is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpPriorityVal, ok := policyHsrpPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_priority expected to be basetypes.Int64Value, was: %T`, policyHsrpPriorityAttribute))
-	}
-
-	policyHsrpVersionAttribute, ok := attributes["policy_hsrp_version"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_version is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpVersionVal, ok := policyHsrpVersionAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_version expected to be basetypes.Int64Value, was: %T`, policyHsrpVersionAttribute))
-	}
-
-	policyHsrpVipAttribute, ok := attributes["policy_hsrp_vip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_vip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpVipVal, ok := policyHsrpVipAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_vip expected to be basetypes.StringValue, was: %T`, policyHsrpVipAttribute))
-	}
-
-	policyHsrpVipV6Attribute, ok := attributes["policy_hsrp_vip_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_hsrp_vip_v6 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyHsrpVipV6Val, ok := policyHsrpVipV6Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_hsrp_vip_v6 expected to be basetypes.StringValue, was: %T`, policyHsrpVipV6Attribute))
-	}
-
-	policyIfNameAttribute, ok := attributes["policy_if_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_if_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIfNameVal, ok := policyIfNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_if_name expected to be basetypes.StringValue, was: %T`, policyIfNameAttribute))
-	}
-
-	policyIgmpGroupRangesAttribute, ok := attributes["policy_igmp_group_ranges"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_igmp_group_ranges is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIgmpGroupRangesVal, ok := policyIgmpGroupRangesAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_igmp_group_ranges expected to be basetypes.ListValue, was: %T`, policyIgmpGroupRangesAttribute))
-	}
-
-	policyInheritBandwidthAttribute, ok := attributes["policy_inherit_bandwidth"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_inherit_bandwidth is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyInheritBandwidthVal, ok := policyInheritBandwidthAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_inherit_bandwidth expected to be basetypes.Int64Value, was: %T`, policyInheritBandwidthAttribute))
-	}
-
-	policyInheritTtagAttribute, ok := attributes["policy_inherit_ttag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_inherit_ttag is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyInheritTtagVal, ok := policyInheritTtagAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_inherit_ttag expected to be basetypes.BoolValue, was: %T`, policyInheritTtagAttribute))
-	}
-
-	policyIpAttribute, ok := attributes["policy_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpVal, ok := policyIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip expected to be basetypes.StringValue, was: %T`, policyIpAttribute))
-	}
-
-	policyIpMaskAttribute, ok := attributes["policy_ip_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip_mask is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpMaskVal, ok := policyIpMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip_mask expected to be basetypes.StringValue, was: %T`, policyIpMaskAttribute))
-	}
-
-	policyIpRedirectsAttribute, ok := attributes["policy_ip_redirects"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ip_redirects is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpRedirectsVal, ok := policyIpRedirectsAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ip_redirects expected to be basetypes.BoolValue, was: %T`, policyIpRedirectsAttribute))
-	}
-
-	policyIpv4PimAttribute, ok := attributes["policy_ipv4_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv4_pim is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv4PimVal, ok := policyIpv4PimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv4_pim expected to be basetypes.BoolValue, was: %T`, policyIpv4PimAttribute))
-	}
-
-	policyIpv6Attribute, ok := attributes["policy_ipv6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv6Val, ok := policyIpv6Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6 expected to be basetypes.StringValue, was: %T`, policyIpv6Attribute))
-	}
-
-	policyIpv6MaskAttribute, ok := attributes["policy_ipv6_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_mask is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv6MaskVal, ok := policyIpv6MaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_mask expected to be basetypes.StringValue, was: %T`, policyIpv6MaskAttribute))
-	}
-
-	policyIpv6PimAttribute, ok := attributes["policy_ipv6_pim"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_pim is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv6PimVal, ok := policyIpv6PimAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_pim expected to be basetypes.BoolValue, was: %T`, policyIpv6PimAttribute))
-	}
-
-	policyIpv6PrefixAttribute, ok := attributes["policy_ipv6_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_prefix is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv6PrefixVal, ok := policyIpv6PrefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_prefix expected to be basetypes.Int64Value, was: %T`, policyIpv6PrefixAttribute))
-	}
-
-	policyIpv6VirtualLinkLocalIpAttribute, ok := attributes["policy_ipv6_virtual_link_local_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ipv6_virtual_link_local_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIpv6VirtualLinkLocalIpVal, ok := policyIpv6VirtualLinkLocalIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ipv6_virtual_link_local_ip expected to be basetypes.StringValue, was: %T`, policyIpv6VirtualLinkLocalIpAttribute))
-	}
-
-	policyIsPortChannelAttribute, ok := attributes["policy_is_port_channel"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_port_channel is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIsPortChannelVal, ok := policyIsPortChannelAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_port_channel expected to be basetypes.StringValue, was: %T`, policyIsPortChannelAttribute))
-	}
-
-	policyIsServiceReflectAttribute, ok := attributes["policy_is_service_reflect"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_service_reflect is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIsServiceReflectVal, ok := policyIsServiceReflectAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_service_reflect expected to be basetypes.BoolValue, was: %T`, policyIsServiceReflectAttribute))
-	}
-
-	policyIsTypeAttribute, ok := attributes["policy_is_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_is_type is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIsTypeVal, ok := policyIsTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_is_type expected to be basetypes.StringValue, was: %T`, policyIsTypeAttribute))
-	}
-
-	policyIsisAuthKeychainNameAttribute, ok := attributes["policy_isis_auth_keychain_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_isis_auth_keychain_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIsisAuthKeychainNameVal, ok := policyIsisAuthKeychainNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_isis_auth_keychain_name expected to be basetypes.StringValue, was: %T`, policyIsisAuthKeychainNameAttribute))
-	}
-
-	policyIsisP2pAttribute, ok := attributes["policy_isis_p2p"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_isis_p2p is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyIsisP2pVal, ok := policyIsisP2pAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_isis_p2p expected to be basetypes.BoolValue, was: %T`, policyIsisP2pAttribute))
-	}
-
-	policyLacpPortPriorityAttribute, ok := attributes["policy_lacp_port_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_port_priority is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLacpPortPriorityVal, ok := policyLacpPortPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_port_priority expected to be basetypes.Int64Value, was: %T`, policyLacpPortPriorityAttribute))
-	}
-
-	policyLacpRateAttribute, ok := attributes["policy_lacp_rate"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_rate is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLacpRateVal, ok := policyLacpRateAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_rate expected to be basetypes.StringValue, was: %T`, policyLacpRateAttribute))
-	}
-
-	policyLacpSuspendAttribute, ok := attributes["policy_lacp_suspend"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_suspend is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLacpSuspendVal, ok := policyLacpSuspendAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_suspend expected to be basetypes.BoolValue, was: %T`, policyLacpSuspendAttribute))
-	}
-
-	policyLacpVpcConvergenceAttribute, ok := attributes["policy_lacp_vpc_convergence"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_lacp_vpc_convergence is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLacpVpcConvergenceVal, ok := policyLacpVpcConvergenceAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_lacp_vpc_convergence expected to be basetypes.BoolValue, was: %T`, policyLacpVpcConvergenceAttribute))
-	}
-
-	policyLinkStateRoutingAttribute, ok := attributes["policy_link_state_routing"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_state_routing is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLinkStateRoutingVal, ok := policyLinkStateRoutingAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_state_routing expected to be basetypes.StringValue, was: %T`, policyLinkStateRoutingAttribute))
-	}
-
-	policyLinkStateRoutingTagAttribute, ok := attributes["policy_link_state_routing_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_state_routing_tag is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLinkStateRoutingTagVal, ok := policyLinkStateRoutingTagAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_state_routing_tag expected to be basetypes.StringValue, was: %T`, policyLinkStateRoutingTagAttribute))
-	}
-
-	policyLinkTypeAttribute, ok := attributes["policy_link_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_link_type is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyLinkTypeVal, ok := policyLinkTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_link_type expected to be basetypes.StringValue, was: %T`, policyLinkTypeAttribute))
-	}
-
-	policyMacAttribute, ok := attributes["policy_mac"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mac is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMacVal, ok := policyMacAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mac expected to be basetypes.StringValue, was: %T`, policyMacAttribute))
-	}
-
-	policyMappingListAttribute, ok := attributes["policy_mapping_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mapping_list is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMappingListVal, ok := policyMappingListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mapping_list expected to be basetypes.ListValue, was: %T`, policyMappingListAttribute))
-	}
-
-	policyMaskAttribute, ok := attributes["policy_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mask is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMaskVal, ok := policyMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mask expected to be basetypes.StringValue, was: %T`, policyMaskAttribute))
-	}
-
-	policyMemberDescriptionAttribute, ok := attributes["policy_member_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_member_description is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMemberDescriptionVal, ok := policyMemberDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_member_description expected to be basetypes.StringValue, was: %T`, policyMemberDescriptionAttribute))
-	}
-
-	policyMirrorConfigAttribute, ok := attributes["policy_mirror_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mirror_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMirrorConfigVal, ok := policyMirrorConfigAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mirror_config expected to be basetypes.BoolValue, was: %T`, policyMirrorConfigAttribute))
-	}
-
-	policyMonitorAttribute, ok := attributes["policy_monitor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_monitor is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMonitorVal, ok := policyMonitorAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_monitor expected to be basetypes.BoolValue, was: %T`, policyMonitorAttribute))
-	}
-
-	policyMplsFabricAttribute, ok := attributes["policy_mpls_fabric"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mpls_fabric is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMplsFabricVal, ok := policyMplsFabricAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mpls_fabric expected to be basetypes.StringValue, was: %T`, policyMplsFabricAttribute))
-	}
-
-	policyMstPathCostListAttribute, ok := attributes["policy_mst_path_cost_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mst_path_cost_list is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMstPathCostListVal, ok := policyMstPathCostListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mst_path_cost_list expected to be basetypes.ListValue, was: %T`, policyMstPathCostListAttribute))
-	}
-
-	policyMstPortPrioListAttribute, ok := attributes["policy_mst_port_prio_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mst_port_prio_list is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMstPortPrioListVal, ok := policyMstPortPrioListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mst_port_prio_list expected to be basetypes.ListValue, was: %T`, policyMstPortPrioListAttribute))
-	}
-
-	policyMtuAttribute, ok := attributes["policy_mtu"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_mtu is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyMtuVal, ok := policyMtuAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_mtu expected to be basetypes.StringValue, was: %T`, policyMtuAttribute))
-	}
-
-	policyNativeVlanAttribute, ok := attributes["policy_native_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_native_vlan is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNativeVlanVal, ok := policyNativeVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_native_vlan expected to be basetypes.Int64Value, was: %T`, policyNativeVlanAttribute))
-	}
-
-	policyNbrInterfaceNameAttribute, ok := attributes["policy_nbr_interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_nbr_interface_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNbrInterfaceNameVal, ok := policyNbrInterfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_nbr_interface_name expected to be basetypes.StringValue, was: %T`, policyNbrInterfaceNameAttribute))
-	}
-
-	policyNbrSwitchIdAttribute, ok := attributes["policy_nbr_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_nbr_switch_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNbrSwitchIdVal, ok := policyNbrSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_nbr_switch_id expected to be basetypes.StringValue, was: %T`, policyNbrSwitchIdAttribute))
-	}
-
-	policyNegotiateAutoAttribute, ok := attributes["policy_negotiate_auto"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_negotiate_auto is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNegotiateAutoVal, ok := policyNegotiateAutoAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_negotiate_auto expected to be basetypes.BoolValue, was: %T`, policyNegotiateAutoAttribute))
-	}
-
-	policyNetflowAttribute, ok := attributes["policy_netflow"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNetflowVal, ok := policyNetflowAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow expected to be basetypes.BoolValue, was: %T`, policyNetflowAttribute))
-	}
-
-	policyNetflowMonitorAttribute, ok := attributes["policy_netflow_monitor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow_monitor is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNetflowMonitorVal, ok := policyNetflowMonitorAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow_monitor expected to be basetypes.StringValue, was: %T`, policyNetflowMonitorAttribute))
-	}
-
-	policyNetflowSamplerAttribute, ok := attributes["policy_netflow_sampler"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_netflow_sampler is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNetflowSamplerVal, ok := policyNetflowSamplerAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_netflow_sampler expected to be basetypes.StringValue, was: %T`, policyNetflowSamplerAttribute))
-	}
-
-	policyNetworkNameAttribute, ok := attributes["policy_network_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_network_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyNetworkNameVal, ok := policyNetworkNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_network_name expected to be basetypes.StringValue, was: %T`, policyNetworkNameAttribute))
-	}
-
-	policyOrphanPortAttribute, ok := attributes["policy_orphan_port"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_orphan_port is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyOrphanPortVal, ok := policyOrphanPortAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_orphan_port expected to be basetypes.BoolValue, was: %T`, policyOrphanPortAttribute))
-	}
-
-	policyOspfAreaIdAttribute, ok := attributes["policy_ospf_area_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_area_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyOspfAreaIdVal, ok := policyOspfAreaIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_area_id expected to be basetypes.StringValue, was: %T`, policyOspfAreaIdAttribute))
-	}
-
-	policyOspfAuthKeyAttribute, ok := attributes["policy_ospf_auth_key"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_auth_key is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyOspfAuthKeyVal, ok := policyOspfAuthKeyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_auth_key expected to be basetypes.StringValue, was: %T`, policyOspfAuthKeyAttribute))
-	}
-
-	policyOspfAuthKeyIdAttribute, ok := attributes["policy_ospf_auth_key_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ospf_auth_key_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyOspfAuthKeyIdVal, ok := policyOspfAuthKeyIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ospf_auth_key_id expected to be basetypes.Int64Value, was: %T`, policyOspfAuthKeyIdAttribute))
-	}
-
-	policyOutgoingInterfaceListAttribute, ok := attributes["policy_outgoing_interface_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_outgoing_interface_list is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyOutgoingInterfaceListVal, ok := policyOutgoingInterfaceListAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_outgoing_interface_list expected to be basetypes.StringValue, was: %T`, policyOutgoingInterfaceListAttribute))
-	}
-
-	policyPathCostAttribute, ok := attributes["policy_path_cost"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_path_cost is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPathCostVal, ok := policyPathCostAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_path_cost expected to be basetypes.Int64Value, was: %T`, policyPathCostAttribute))
-	}
-
-	policyPeer1MemberPortsAttribute, ok := attributes["policy_peer1_member_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_member_ports is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer1MemberPortsVal, ok := policyPeer1MemberPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_member_ports expected to be basetypes.SetValue, was: %T`, policyPeer1MemberPortsAttribute))
-	}
-
-	policyPeer1PortChannelConfigurationAttribute, ok := attributes["policy_peer1_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_configuration is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer1PortChannelConfigurationVal, ok := policyPeer1PortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPeer1PortChannelConfigurationAttribute))
-	}
-
-	policyPeer1PortChannelDescriptionAttribute, ok := attributes["policy_peer1_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_description is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer1PortChannelDescriptionVal, ok := policyPeer1PortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPeer1PortChannelDescriptionAttribute))
-	}
-
-	policyPeer1PortChannelIdAttribute, ok := attributes["policy_peer1_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer1_port_channel_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer1PortChannelIdVal, ok := policyPeer1PortChannelIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer1_port_channel_id expected to be basetypes.Int64Value, was: %T`, policyPeer1PortChannelIdAttribute))
-	}
-
-	policyPeer2MemberPortsAttribute, ok := attributes["policy_peer2_member_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_member_ports is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer2MemberPortsVal, ok := policyPeer2MemberPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_member_ports expected to be basetypes.SetValue, was: %T`, policyPeer2MemberPortsAttribute))
-	}
-
-	policyPeer2PortChannelConfigurationAttribute, ok := attributes["policy_peer2_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_configuration is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer2PortChannelConfigurationVal, ok := policyPeer2PortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPeer2PortChannelConfigurationAttribute))
-	}
-
-	policyPeer2PortChannelDescriptionAttribute, ok := attributes["policy_peer2_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_description is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer2PortChannelDescriptionVal, ok := policyPeer2PortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPeer2PortChannelDescriptionAttribute))
-	}
-
-	policyPeer2PortChannelIdAttribute, ok := attributes["policy_peer2_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer2_port_channel_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeer2PortChannelIdVal, ok := policyPeer2PortChannelIdAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer2_port_channel_id expected to be basetypes.Int64Value, was: %T`, policyPeer2PortChannelIdAttribute))
-	}
-
-	policyPeerSwitchIdAttribute, ok := attributes["policy_peer_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_peer_switch_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPeerSwitchIdVal, ok := policyPeerSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_peer_switch_id expected to be basetypes.StringValue, was: %T`, policyPeerSwitchIdAttribute))
-	}
-
-	policyPfcAttribute, ok := attributes["policy_pfc"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pfc is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPfcVal, ok := policyPfcAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pfc expected to be basetypes.BoolValue, was: %T`, policyPfcAttribute))
-	}
-
-	policyPfmSdBoundaryAttribute, ok := attributes["policy_pfm_sd_boundary"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pfm_sd_boundary is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPfmSdBoundaryVal, ok := policyPfmSdBoundaryAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pfm_sd_boundary expected to be basetypes.BoolValue, was: %T`, policyPfmSdBoundaryAttribute))
-	}
-
-	policyPimDrPriorityAttribute, ok := attributes["policy_pim_dr_priority"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pim_dr_priority is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPimDrPriorityVal, ok := policyPimDrPriorityAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pim_dr_priority expected to be basetypes.Int64Value, was: %T`, policyPimDrPriorityAttribute))
-	}
-
-	policyPimSparseAttribute, ok := attributes["policy_pim_sparse"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pim_sparse is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPimSparseVal, ok := policyPimSparseAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pim_sparse expected to be basetypes.BoolValue, was: %T`, policyPimSparseAttribute))
-	}
-
-	policyPortChannelConfigurationAttribute, ok := attributes["policy_port_channel_configuration"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_configuration is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortChannelConfigurationVal, ok := policyPortChannelConfigurationAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_configuration expected to be basetypes.StringValue, was: %T`, policyPortChannelConfigurationAttribute))
-	}
-
-	policyPortChannelDescriptionAttribute, ok := attributes["policy_port_channel_description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_description is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortChannelDescriptionVal, ok := policyPortChannelDescriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_description expected to be basetypes.StringValue, was: %T`, policyPortChannelDescriptionAttribute))
-	}
-
-	policyPortChannelIdAttribute, ok := attributes["policy_port_channel_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortChannelIdVal, ok := policyPortChannelIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_id expected to be basetypes.StringValue, was: %T`, policyPortChannelIdAttribute))
-	}
-
-	policyPortChannelModeAttribute, ok := attributes["policy_port_channel_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_channel_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortChannelModeVal, ok := policyPortChannelModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_channel_mode expected to be basetypes.StringValue, was: %T`, policyPortChannelModeAttribute))
-	}
-
-	policyPortTypeEdgeAttribute, ok := attributes["policy_port_type_edge"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_type_edge is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortTypeEdgeVal, ok := policyPortTypeEdgeAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_type_edge expected to be basetypes.BoolValue, was: %T`, policyPortTypeEdgeAttribute))
-	}
-
-	policyPortTypeEdgeTrunkAttribute, ok := attributes["policy_port_type_edge_trunk"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_port_type_edge_trunk is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortTypeEdgeTrunkVal, ok := policyPortTypeEdgeTrunkAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_port_type_edge_trunk expected to be basetypes.BoolValue, was: %T`, policyPortTypeEdgeTrunkAttribute))
-	}
-
-	policyPortsAttribute, ok := attributes["policy_ports"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ports is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPortsVal, ok := policyPortsAttribute.(basetypes.SetValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ports expected to be basetypes.SetValue, was: %T`, policyPortsAttribute))
-	}
-
-	policyPreemptAttribute, ok := attributes["policy_preempt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_preempt is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPreemptVal, ok := policyPreemptAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_preempt expected to be basetypes.BoolValue, was: %T`, policyPreemptAttribute))
-	}
-
-	policyPrefixAttribute, ok := attributes["policy_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPrefixVal, ok := policyPrefixAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix expected to be basetypes.StringValue, was: %T`, policyPrefixAttribute))
-	}
-
-	policyPrefixV6Attribute, ok := attributes["policy_prefix_v6"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix_v6 is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPrefixV6Val, ok := policyPrefixV6Attribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix_v6 expected to be basetypes.Int64Value, was: %T`, policyPrefixV6Attribute))
-	}
-
-	policyPrefixV6LowercaseAttribute, ok := attributes["policy_prefix_v6_lowercase"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_prefix_v6_lowercase is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPrefixV6LowercaseVal, ok := policyPrefixV6LowercaseAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_prefix_v6_lowercase expected to be basetypes.Int64Value, was: %T`, policyPrefixV6LowercaseAttribute))
-	}
-
-	policyPrimaryInterfaceAttribute, ok := attributes["policy_primary_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_primary_interface is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPrimaryInterfaceVal, ok := policyPrimaryInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_primary_interface expected to be basetypes.StringValue, was: %T`, policyPrimaryInterfaceAttribute))
-	}
-
-	policyPrimaryIpAttribute, ok := attributes["policy_primary_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_primary_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPrimaryIpVal, ok := policyPrimaryIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_primary_ip expected to be basetypes.StringValue, was: %T`, policyPrimaryIpAttribute))
-	}
-
-	policyPtpAttribute, ok := attributes["policy_ptp"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPtpVal, ok := policyPtpAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp expected to be basetypes.BoolValue, was: %T`, policyPtpAttribute))
-	}
-
-	policyPtpProfileAttribute, ok := attributes["policy_ptp_profile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_profile is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPtpProfileVal, ok := policyPtpProfileAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_profile expected to be basetypes.StringValue, was: %T`, policyPtpProfileAttribute))
-	}
-
-	policyPtpRoleAttribute, ok := attributes["policy_ptp_role"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_role is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPtpRoleVal, ok := policyPtpRoleAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_role expected to be basetypes.BoolValue, was: %T`, policyPtpRoleAttribute))
-	}
-
-	policyPtpVlanAttribute, ok := attributes["policy_ptp_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_ptp_vlan is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPtpVlanVal, ok := policyPtpVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_ptp_vlan expected to be basetypes.Int64Value, was: %T`, policyPtpVlanAttribute))
-	}
-
-	policyPvlanAllowedVlansAttribute, ok := attributes["policy_pvlan_allowed_vlans"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_allowed_vlans is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPvlanAllowedVlansVal, ok := policyPvlanAllowedVlansAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_allowed_vlans expected to be basetypes.StringValue, was: %T`, policyPvlanAllowedVlansAttribute))
-	}
-
-	policyPvlanModeAttribute, ok := attributes["policy_pvlan_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPvlanModeVal, ok := policyPvlanModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_mode expected to be basetypes.StringValue, was: %T`, policyPvlanModeAttribute))
-	}
-
-	policyPvlanNativeVlanAttribute, ok := attributes["policy_pvlan_native_vlan"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_pvlan_native_vlan is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyPvlanNativeVlanVal, ok := policyPvlanNativeVlanAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_pvlan_native_vlan expected to be basetypes.Int64Value, was: %T`, policyPvlanNativeVlanAttribute))
-	}
-
-	policyQosAttribute, ok := attributes["policy_qos"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_qos is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyQosVal, ok := policyQosAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_qos expected to be basetypes.BoolValue, was: %T`, policyQosAttribute))
-	}
-
-	policyQosPolicyAttribute, ok := attributes["policy_qos_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_qos_policy is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyQosPolicyVal, ok := policyQosPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_qos_policy expected to be basetypes.StringValue, was: %T`, policyQosPolicyAttribute))
-	}
-
-	policyQueuingPolicyAttribute, ok := attributes["policy_queuing_policy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_queuing_policy is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyQueuingPolicyVal, ok := policyQueuingPolicyAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_queuing_policy expected to be basetypes.StringValue, was: %T`, policyQueuingPolicyAttribute))
-	}
-
-	policyReplicationAttribute, ok := attributes["policy_replication"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_replication is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyReplicationVal, ok := policyReplicationAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_replication expected to be basetypes.Int64Value, was: %T`, policyReplicationAttribute))
-	}
-
-	policyReplicationModeAttribute, ok := attributes["policy_replication_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_replication_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyReplicationModeVal, ok := policyReplicationModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_replication_mode expected to be basetypes.StringValue, was: %T`, policyReplicationModeAttribute))
-	}
-
-	policyRouteMapTagAttribute, ok := attributes["policy_route_map_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_route_map_tag is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyRouteMapTagVal, ok := policyRouteMapTagAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_route_map_tag expected to be basetypes.Int64Value, was: %T`, policyRouteMapTagAttribute))
-	}
-
-	policyRouterIdAttribute, ok := attributes["policy_router_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_router_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyRouterIdVal, ok := policyRouterIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_router_id expected to be basetypes.StringValue, was: %T`, policyRouterIdAttribute))
-	}
-
-	policyRoutingTagAttribute, ok := attributes["policy_routing_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_routing_tag is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyRoutingTagVal, ok := policyRoutingTagAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_routing_tag expected to be basetypes.StringValue, was: %T`, policyRoutingTagAttribute))
-	}
-
-	policySecondaryIpAttribute, ok := attributes["policy_secondary_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_secondary_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySecondaryIpVal, ok := policySecondaryIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_secondary_ip expected to be basetypes.StringValue, was: %T`, policySecondaryIpAttribute))
-	}
-
-	policySecondaryIpListAttribute, ok := attributes["policy_secondary_ip_list"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_secondary_ip_list is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySecondaryIpListVal, ok := policySecondaryIpListAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_secondary_ip_list expected to be basetypes.ListValue, was: %T`, policySecondaryIpListAttribute))
-	}
-
-	policySecurityGroupProxyAttribute, ok := attributes["policy_security_group_proxy"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_security_group_proxy is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySecurityGroupProxyVal, ok := policySecurityGroupProxyAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_security_group_proxy expected to be basetypes.BoolValue, was: %T`, policySecurityGroupProxyAttribute))
-	}
-
-	policySourceInterfaceNameAttribute, ok := attributes["policy_source_interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_source_interface_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySourceInterfaceNameVal, ok := policySourceInterfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_source_interface_name expected to be basetypes.StringValue, was: %T`, policySourceInterfaceNameAttribute))
-	}
-
-	policySpeedAttribute, ok := attributes["policy_speed"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_speed is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySpeedVal, ok := policySpeedAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_speed expected to be basetypes.StringValue, was: %T`, policySpeedAttribute))
-	}
-
-	policyStormControlAttribute, ok := attributes["policy_storm_control"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlVal, ok := policyStormControlAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control expected to be basetypes.BoolValue, was: %T`, policyStormControlAttribute))
-	}
-
-	policyStormControlActionAttribute, ok := attributes["policy_storm_control_action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_action is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlActionVal, ok := policyStormControlActionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_action expected to be basetypes.StringValue, was: %T`, policyStormControlActionAttribute))
-	}
-
-	policyStormControlBroadcastLevelAttribute, ok := attributes["policy_storm_control_broadcast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_broadcast_level is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlBroadcastLevelVal, ok := policyStormControlBroadcastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_broadcast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlBroadcastLevelAttribute))
-	}
-
-	policyStormControlBroadcastLevelPpsAttribute, ok := attributes["policy_storm_control_broadcast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_broadcast_level_pps is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlBroadcastLevelPpsVal, ok := policyStormControlBroadcastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_broadcast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlBroadcastLevelPpsAttribute))
-	}
-
-	policyStormControlMulticastLevelAttribute, ok := attributes["policy_storm_control_multicast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_multicast_level is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlMulticastLevelVal, ok := policyStormControlMulticastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_multicast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlMulticastLevelAttribute))
-	}
-
-	policyStormControlMulticastLevelPpsAttribute, ok := attributes["policy_storm_control_multicast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_multicast_level_pps is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlMulticastLevelPpsVal, ok := policyStormControlMulticastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_multicast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlMulticastLevelPpsAttribute))
-	}
-
-	policyStormControlUnicastLevelAttribute, ok := attributes["policy_storm_control_unicast_level"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_unicast_level is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlUnicastLevelVal, ok := policyStormControlUnicastLevelAttribute.(basetypes.Float64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_unicast_level expected to be basetypes.Float64Value, was: %T`, policyStormControlUnicastLevelAttribute))
-	}
-
-	policyStormControlUnicastLevelPpsAttribute, ok := attributes["policy_storm_control_unicast_level_pps"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_storm_control_unicast_level_pps is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyStormControlUnicastLevelPpsVal, ok := policyStormControlUnicastLevelPpsAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_storm_control_unicast_level_pps expected to be basetypes.Int64Value, was: %T`, policyStormControlUnicastLevelPpsAttribute))
-	}
-
-	policySubnetMaskAttribute, ok := attributes["policy_subnet_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_subnet_mask is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySubnetMaskVal, ok := policySubnetMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_subnet_mask expected to be basetypes.StringValue, was: %T`, policySubnetMaskAttribute))
-	}
-
-	policySwitchPortModeAttribute, ok := attributes["policy_switch_port_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_switch_port_mode is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySwitchPortModeVal, ok := policySwitchPortModeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_switch_port_mode expected to be basetypes.StringValue, was: %T`, policySwitchPortModeAttribute))
-	}
-
-	policySwitchRoleAttribute, ok := attributes["policy_switch_role"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_switch_role is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policySwitchRoleVal, ok := policySwitchRoleAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_switch_role expected to be basetypes.StringValue, was: %T`, policySwitchRoleAttribute))
-	}
-
-	policyTagAttribute, ok := attributes["policy_tag"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_tag is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyTagVal, ok := policyTagAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_tag expected to be basetypes.Int64Value, was: %T`, policyTagAttribute))
-	}
-
-	policyTemplateConfigAttribute, ok := attributes["policy_template_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_template_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyTemplateConfigVal, ok := policyTemplateConfigAttribute.(basetypes.MapValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_template_config expected to be basetypes.MapValue, was: %T`, policyTemplateConfigAttribute))
-	}
-
-	policyTemplateNameAttribute, ok := attributes["policy_template_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_template_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyTemplateNameVal, ok := policyTemplateNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_template_name expected to be basetypes.StringValue, was: %T`, policyTemplateNameAttribute))
-	}
-
-	policyTrmEnabledAttribute, ok := attributes["policy_trm_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_trm_enabled is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyTrmEnabledVal, ok := policyTrmEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_trm_enabled expected to be basetypes.BoolValue, was: %T`, policyTrmEnabledAttribute))
-	}
-
-	policyTrmV6EnabledAttribute, ok := attributes["policy_trm_v6_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`policy_trm_v6_enabled is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	policyTrmV6EnabledVal, ok := policyTrmV6EnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_trm_v6_enabled expected to be basetypes.BoolValue, was: %T`, policyTrmV6EnabledAttribute))
+			fmt.Sprintf(`pim_sparse expected to be basetypes.BoolValue, was: %T`, pimSparseAttribute))
 	}
 
 	policyTypeAttribute, ok := attributes["policy_type"]
@@ -9075,274 +3912,490 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`policy_type expected to be basetypes.StringValue, was: %T`, policyTypeAttribute))
 	}
 
-	policyUnicastBandwidthPercentAttribute, ok := attributes["policy_unicast_bandwidth_percent"]
+	portChannelConfigurationAttribute, ok := attributes["port_channel_configuration"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_unicast_bandwidth_percent is missing from object`)
+			`port_channel_configuration is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyUnicastBandwidthPercentVal, ok := policyUnicastBandwidthPercentAttribute.(basetypes.Int64Value)
+	portChannelConfigurationVal, ok := portChannelConfigurationAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_unicast_bandwidth_percent expected to be basetypes.Int64Value, was: %T`, policyUnicastBandwidthPercentAttribute))
+			fmt.Sprintf(`port_channel_configuration expected to be basetypes.StringValue, was: %T`, portChannelConfigurationAttribute))
 	}
 
-	policyV6prefixAttribute, ok := attributes["policy_v6prefix"]
+	portChannelDescriptionAttribute, ok := attributes["port_channel_description"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_v6prefix is missing from object`)
+			`port_channel_description is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyV6prefixVal, ok := policyV6prefixAttribute.(basetypes.Int64Value)
+	portChannelDescriptionVal, ok := portChannelDescriptionAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_v6prefix expected to be basetypes.Int64Value, was: %T`, policyV6prefixAttribute))
+			fmt.Sprintf(`port_channel_description expected to be basetypes.StringValue, was: %T`, portChannelDescriptionAttribute))
 	}
 
-	policyVlanIdAttribute, ok := attributes["policy_vlan_id"]
+	portChannelIdAttribute, ok := attributes["port_channel_id"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_id is missing from object`)
+			`port_channel_id is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVlanIdVal, ok := policyVlanIdAttribute.(basetypes.Int64Value)
+	portChannelIdVal, ok := portChannelIdAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_id expected to be basetypes.Int64Value, was: %T`, policyVlanIdAttribute))
+			fmt.Sprintf(`port_channel_id expected to be basetypes.StringValue, was: %T`, portChannelIdAttribute))
 	}
 
-	policyVlanMappingAttribute, ok := attributes["policy_vlan_mapping"]
+	portChannelModeAttribute, ok := attributes["port_channel_mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_mapping is missing from object`)
+			`port_channel_mode is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVlanMappingVal, ok := policyVlanMappingAttribute.(basetypes.BoolValue)
+	portChannelModeVal, ok := portChannelModeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_mapping expected to be basetypes.BoolValue, was: %T`, policyVlanMappingAttribute))
+			fmt.Sprintf(`port_channel_mode expected to be basetypes.StringValue, was: %T`, portChannelModeAttribute))
 	}
 
-	policyVlanMappingEntriesAttribute, ok := attributes["policy_vlan_mapping_entries"]
+	portTypeEdgeTrunkAttribute, ok := attributes["port_type_edge_trunk"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_mapping_entries is missing from object`)
+			`port_type_edge_trunk is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVlanMappingEntriesVal, ok := policyVlanMappingEntriesAttribute.(basetypes.ListValue)
+	portTypeEdgeTrunkVal, ok := portTypeEdgeTrunkAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_mapping_entries expected to be basetypes.ListValue, was: %T`, policyVlanMappingEntriesAttribute))
+			fmt.Sprintf(`port_type_edge_trunk expected to be basetypes.BoolValue, was: %T`, portTypeEdgeTrunkAttribute))
 	}
 
-	policyVlanNameAttribute, ok := attributes["policy_vlan_name"]
+	prefixAttribute, ok := attributes["prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vlan_name is missing from object`)
+			`prefix is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVlanNameVal, ok := policyVlanNameAttribute.(basetypes.StringValue)
+	prefixVal, ok := prefixAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vlan_name expected to be basetypes.StringValue, was: %T`, policyVlanNameAttribute))
+			fmt.Sprintf(`prefix expected to be basetypes.StringValue, was: %T`, prefixAttribute))
 	}
 
-	policyVrfDhcp1Attribute, ok := attributes["policy_vrf_dhcp_1"]
+	ptpAttribute, ok := attributes["ptp"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_1 is missing from object`)
+			`ptp is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrfDhcp1Val, ok := policyVrfDhcp1Attribute.(basetypes.StringValue)
+	ptpVal, ok := ptpAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_1 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp1Attribute))
+			fmt.Sprintf(`ptp expected to be basetypes.BoolValue, was: %T`, ptpAttribute))
 	}
 
-	policyVrfDhcp2Attribute, ok := attributes["policy_vrf_dhcp_2"]
+	ptpProfileAttribute, ok := attributes["ptp_profile"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_2 is missing from object`)
+			`ptp_profile is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrfDhcp2Val, ok := policyVrfDhcp2Attribute.(basetypes.StringValue)
+	ptpProfileVal, ok := ptpProfileAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_2 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp2Attribute))
+			fmt.Sprintf(`ptp_profile expected to be basetypes.StringValue, was: %T`, ptpProfileAttribute))
 	}
 
-	policyVrfDhcp3Attribute, ok := attributes["policy_vrf_dhcp_3"]
+	ptpRoleAttribute, ok := attributes["ptp_role"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_dhcp_3 is missing from object`)
+			`ptp_role is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrfDhcp3Val, ok := policyVrfDhcp3Attribute.(basetypes.StringValue)
+	ptpRoleVal, ok := ptpRoleAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_dhcp_3 expected to be basetypes.StringValue, was: %T`, policyVrfDhcp3Attribute))
+			fmt.Sprintf(`ptp_role expected to be basetypes.BoolValue, was: %T`, ptpRoleAttribute))
 	}
 
-	policyVrfInterfaceAttribute, ok := attributes["policy_vrf_interface"]
+	ptpVlanAttribute, ok := attributes["ptp_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrf_interface is missing from object`)
+			`ptp_vlan is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrfInterfaceVal, ok := policyVrfInterfaceAttribute.(basetypes.StringValue)
+	ptpVlanVal, ok := ptpVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrf_interface expected to be basetypes.StringValue, was: %T`, policyVrfInterfaceAttribute))
+			fmt.Sprintf(`ptp_vlan expected to be basetypes.Int64Value, was: %T`, ptpVlanAttribute))
 	}
 
-	policyVrrpAttribute, ok := attributes["policy_vrrp"]
+	pvlanAllowedVlansAttribute, ok := attributes["pvlan_allowed_vlans"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp is missing from object`)
+			`pvlan_allowed_vlans is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrrpVal, ok := policyVrrpAttribute.(basetypes.BoolValue)
+	pvlanAllowedVlansVal, ok := pvlanAllowedVlansAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp expected to be basetypes.BoolValue, was: %T`, policyVrrpAttribute))
+			fmt.Sprintf(`pvlan_allowed_vlans expected to be basetypes.StringValue, was: %T`, pvlanAllowedVlansAttribute))
 	}
 
-	policyVrrpGroupAttribute, ok := attributes["policy_vrrp_group"]
+	pvlanModeAttribute, ok := attributes["pvlan_mode"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_group is missing from object`)
+			`pvlan_mode is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrrpGroupVal, ok := policyVrrpGroupAttribute.(basetypes.Int64Value)
+	pvlanModeVal, ok := pvlanModeAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_group expected to be basetypes.Int64Value, was: %T`, policyVrrpGroupAttribute))
+			fmt.Sprintf(`pvlan_mode expected to be basetypes.StringValue, was: %T`, pvlanModeAttribute))
 	}
 
-	policyVrrpIpAttribute, ok := attributes["policy_vrrp_ip"]
+	pvlanNativeVlanAttribute, ok := attributes["pvlan_native_vlan"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_ip is missing from object`)
+			`pvlan_native_vlan is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrrpIpVal, ok := policyVrrpIpAttribute.(basetypes.StringValue)
+	pvlanNativeVlanVal, ok := pvlanNativeVlanAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_ip expected to be basetypes.StringValue, was: %T`, policyVrrpIpAttribute))
+			fmt.Sprintf(`pvlan_native_vlan expected to be basetypes.Int64Value, was: %T`, pvlanNativeVlanAttribute))
 	}
 
-	policyVrrpIpV6Attribute, ok := attributes["policy_vrrp_ip_v6"]
+	qosAttribute, ok := attributes["qos"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_vrrp_ip_v6 is missing from object`)
+			`qos is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyVrrpIpV6Val, ok := policyVrrpIpV6Attribute.(basetypes.StringValue)
+	qosVal, ok := qosAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_vrrp_ip_v6 expected to be basetypes.StringValue, was: %T`, policyVrrpIpV6Attribute))
+			fmt.Sprintf(`qos expected to be basetypes.BoolValue, was: %T`, qosAttribute))
 	}
 
-	policyWanLinkAttribute, ok := attributes["policy_wan_link"]
+	qosPolicyAttribute, ok := attributes["qos_policy"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`policy_wan_link is missing from object`)
+			`qos_policy is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	policyWanLinkVal, ok := policyWanLinkAttribute.(basetypes.BoolValue)
+	qosPolicyVal, ok := qosPolicyAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`policy_wan_link expected to be basetypes.BoolValue, was: %T`, policyWanLinkAttribute))
+			fmt.Sprintf(`qos_policy expected to be basetypes.StringValue, was: %T`, qosPolicyAttribute))
+	}
+
+	queuingPolicyAttribute, ok := attributes["queuing_policy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`queuing_policy is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	queuingPolicyVal, ok := queuingPolicyAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`queuing_policy expected to be basetypes.StringValue, was: %T`, queuingPolicyAttribute))
+	}
+
+	routingTagAttribute, ok := attributes["routing_tag"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`routing_tag is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	routingTagVal, ok := routingTagAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`routing_tag expected to be basetypes.StringValue, was: %T`, routingTagAttribute))
+	}
+
+	securityGroupProxyAttribute, ok := attributes["security_group_proxy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`security_group_proxy is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	securityGroupProxyVal, ok := securityGroupProxyAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`security_group_proxy expected to be basetypes.BoolValue, was: %T`, securityGroupProxyAttribute))
+	}
+
+	speedAttribute, ok := attributes["speed"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`speed is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	speedVal, ok := speedAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`speed expected to be basetypes.StringValue, was: %T`, speedAttribute))
+	}
+
+	stormControlAttribute, ok := attributes["storm_control"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlVal, ok := stormControlAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control expected to be basetypes.BoolValue, was: %T`, stormControlAttribute))
+	}
+
+	stormControlActionAttribute, ok := attributes["storm_control_action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_action is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlActionVal, ok := stormControlActionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_action expected to be basetypes.StringValue, was: %T`, stormControlActionAttribute))
+	}
+
+	stormControlBroadcastLevelAttribute, ok := attributes["storm_control_broadcast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_broadcast_level is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlBroadcastLevelVal, ok := stormControlBroadcastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_broadcast_level expected to be basetypes.Float64Value, was: %T`, stormControlBroadcastLevelAttribute))
+	}
+
+	stormControlBroadcastLevelPpsAttribute, ok := attributes["storm_control_broadcast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_broadcast_level_pps is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlBroadcastLevelPpsVal, ok := stormControlBroadcastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_broadcast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlBroadcastLevelPpsAttribute))
+	}
+
+	stormControlMulticastLevelAttribute, ok := attributes["storm_control_multicast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_multicast_level is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlMulticastLevelVal, ok := stormControlMulticastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_multicast_level expected to be basetypes.Float64Value, was: %T`, stormControlMulticastLevelAttribute))
+	}
+
+	stormControlMulticastLevelPpsAttribute, ok := attributes["storm_control_multicast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_multicast_level_pps is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlMulticastLevelPpsVal, ok := stormControlMulticastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_multicast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlMulticastLevelPpsAttribute))
+	}
+
+	stormControlUnicastLevelAttribute, ok := attributes["storm_control_unicast_level"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_unicast_level is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlUnicastLevelVal, ok := stormControlUnicastLevelAttribute.(basetypes.Float64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_unicast_level expected to be basetypes.Float64Value, was: %T`, stormControlUnicastLevelAttribute))
+	}
+
+	stormControlUnicastLevelPpsAttribute, ok := attributes["storm_control_unicast_level_pps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`storm_control_unicast_level_pps is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	stormControlUnicastLevelPpsVal, ok := stormControlUnicastLevelPpsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`storm_control_unicast_level_pps expected to be basetypes.Int64Value, was: %T`, stormControlUnicastLevelPpsAttribute))
 	}
 
 	switchIdAttribute, ok := attributes["switch_id"]
@@ -9363,400 +4416,166 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`switch_id expected to be basetypes.StringValue, was: %T`, switchIdAttribute))
 	}
 
-	tunnelModeAttribute, ok := attributes["tunnel_mode"]
+	switchRoleAttribute, ok := attributes["switch_role"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_mode is missing from object`)
+			`switch_role is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelModeVal, ok := tunnelModeAttribute.(basetypes.StringValue)
+	switchRoleVal, ok := switchRoleAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_mode expected to be basetypes.StringValue, was: %T`, tunnelModeAttribute))
+			fmt.Sprintf(`switch_role expected to be basetypes.StringValue, was: %T`, switchRoleAttribute))
 	}
 
-	tunnelNetworkOsTypeAttribute, ok := attributes["tunnel_network_os_type"]
+	templateConfigAttribute, ok := attributes["template_config"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_network_os_type is missing from object`)
+			`template_config is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelNetworkOsTypeVal, ok := tunnelNetworkOsTypeAttribute.(basetypes.StringValue)
+	templateConfigVal, ok := templateConfigAttribute.(basetypes.MapValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_network_os_type expected to be basetypes.StringValue, was: %T`, tunnelNetworkOsTypeAttribute))
+			fmt.Sprintf(`template_config expected to be basetypes.MapValue, was: %T`, templateConfigAttribute))
 	}
 
-	tunnelPolicyAdminStateAttribute, ok := attributes["tunnel_policy_admin_state"]
+	templateNameAttribute, ok := attributes["template_name"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_admin_state is missing from object`)
+			`template_name is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyAdminStateVal, ok := tunnelPolicyAdminStateAttribute.(basetypes.BoolValue)
+	templateNameVal, ok := templateNameAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_admin_state expected to be basetypes.BoolValue, was: %T`, tunnelPolicyAdminStateAttribute))
+			fmt.Sprintf(`template_name expected to be basetypes.StringValue, was: %T`, templateNameAttribute))
 	}
 
-	tunnelPolicyCryptoProfileNameAttribute, ok := attributes["tunnel_policy_crypto_profile_name"]
+	unicastBandwidthPercentAttribute, ok := attributes["unicast_bandwidth_percent"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_crypto_profile_name is missing from object`)
+			`unicast_bandwidth_percent is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyCryptoProfileNameVal, ok := tunnelPolicyCryptoProfileNameAttribute.(basetypes.StringValue)
+	unicastBandwidthPercentVal, ok := unicastBandwidthPercentAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_crypto_profile_name expected to be basetypes.StringValue, was: %T`, tunnelPolicyCryptoProfileNameAttribute))
+			fmt.Sprintf(`unicast_bandwidth_percent expected to be basetypes.Int64Value, was: %T`, unicastBandwidthPercentAttribute))
 	}
 
-	tunnelPolicyDciInterfaceAttribute, ok := attributes["tunnel_policy_dci_interface"]
+	v6prefixAttribute, ok := attributes["v6prefix"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_dci_interface is missing from object`)
+			`v6prefix is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyDciInterfaceVal, ok := tunnelPolicyDciInterfaceAttribute.(basetypes.StringValue)
+	v6prefixVal, ok := v6prefixAttribute.(basetypes.Int64Value)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_dci_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicyDciInterfaceAttribute))
+			fmt.Sprintf(`v6prefix expected to be basetypes.Int64Value, was: %T`, v6prefixAttribute))
 	}
 
-	tunnelPolicyDescriptionAttribute, ok := attributes["tunnel_policy_description"]
+	vlanMappingAttribute, ok := attributes["vlan_mapping"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_description is missing from object`)
+			`vlan_mapping is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyDescriptionVal, ok := tunnelPolicyDescriptionAttribute.(basetypes.StringValue)
+	vlanMappingVal, ok := vlanMappingAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_description expected to be basetypes.StringValue, was: %T`, tunnelPolicyDescriptionAttribute))
+			fmt.Sprintf(`vlan_mapping expected to be basetypes.BoolValue, was: %T`, vlanMappingAttribute))
 	}
 
-	tunnelPolicyDestIpAttribute, ok := attributes["tunnel_policy_dest_ip"]
+	vlanMappingEntriesAttribute, ok := attributes["vlan_mapping_entries"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_dest_ip is missing from object`)
+			`vlan_mapping_entries is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyDestIpVal, ok := tunnelPolicyDestIpAttribute.(basetypes.StringValue)
+	vlanMappingEntriesVal, ok := vlanMappingEntriesAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_dest_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyDestIpAttribute))
+			fmt.Sprintf(`vlan_mapping_entries expected to be basetypes.ListValue, was: %T`, vlanMappingEntriesAttribute))
 	}
 
-	tunnelPolicyExtraConfigAttribute, ok := attributes["tunnel_policy_extra_config"]
+	vrfInterfaceAttribute, ok := attributes["vrf_interface"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_extra_config is missing from object`)
+			`vrf_interface is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyExtraConfigVal, ok := tunnelPolicyExtraConfigAttribute.(basetypes.StringValue)
+	vrfInterfaceVal, ok := vrfInterfaceAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_extra_config expected to be basetypes.StringValue, was: %T`, tunnelPolicyExtraConfigAttribute))
+			fmt.Sprintf(`vrf_interface expected to be basetypes.StringValue, was: %T`, vrfInterfaceAttribute))
 	}
 
-	tunnelPolicyIpAttribute, ok := attributes["tunnel_policy_ip"]
+	wanLinkAttribute, ok := attributes["wan_link"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`tunnel_policy_ip is missing from object`)
+			`wan_link is missing from object`)
 
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	tunnelPolicyIpVal, ok := tunnelPolicyIpAttribute.(basetypes.StringValue)
+	wanLinkVal, ok := wanLinkAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyIpAttribute))
-	}
-
-	tunnelPolicyIpsecProfileAttribute, ok := attributes["tunnel_policy_ipsec_profile"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_ipsec_profile is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyIpsecProfileVal, ok := tunnelPolicyIpsecProfileAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_ipsec_profile expected to be basetypes.StringValue, was: %T`, tunnelPolicyIpsecProfileAttribute))
-	}
-
-	tunnelPolicyMssAttribute, ok := attributes["tunnel_policy_mss"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_mss is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyMssVal, ok := tunnelPolicyMssAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_mss expected to be basetypes.Int64Value, was: %T`, tunnelPolicyMssAttribute))
-	}
-
-	tunnelPolicyMtuAttribute, ok := attributes["tunnel_policy_mtu"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_mtu is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyMtuVal, ok := tunnelPolicyMtuAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_mtu expected to be basetypes.Int64Value, was: %T`, tunnelPolicyMtuAttribute))
-	}
-
-	tunnelPolicyPeerSwitchIdAttribute, ok := attributes["tunnel_policy_peer_switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_peer_switch_id is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyPeerSwitchIdVal, ok := tunnelPolicyPeerSwitchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_peer_switch_id expected to be basetypes.StringValue, was: %T`, tunnelPolicyPeerSwitchIdAttribute))
-	}
-
-	tunnelPolicyRemoteTunnelIpAttribute, ok := attributes["tunnel_policy_remote_tunnel_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_remote_tunnel_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyRemoteTunnelIpVal, ok := tunnelPolicyRemoteTunnelIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_remote_tunnel_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyRemoteTunnelIpAttribute))
-	}
-
-	tunnelPolicySrcInterfaceAttribute, ok := attributes["tunnel_policy_src_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_src_interface is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicySrcInterfaceVal, ok := tunnelPolicySrcInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_src_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicySrcInterfaceAttribute))
-	}
-
-	tunnelPolicySubnetMaskAttribute, ok := attributes["tunnel_policy_subnet_mask"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_subnet_mask is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicySubnetMaskVal, ok := tunnelPolicySubnetMaskAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_subnet_mask expected to be basetypes.StringValue, was: %T`, tunnelPolicySubnetMaskAttribute))
-	}
-
-	tunnelPolicyTemplateConfigAttribute, ok := attributes["tunnel_policy_template_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_template_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyTemplateConfigVal, ok := tunnelPolicyTemplateConfigAttribute.(basetypes.MapValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_template_config expected to be basetypes.MapValue, was: %T`, tunnelPolicyTemplateConfigAttribute))
-	}
-
-	tunnelPolicyTemplateNameAttribute, ok := attributes["tunnel_policy_template_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_template_name is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyTemplateNameVal, ok := tunnelPolicyTemplateNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_template_name expected to be basetypes.StringValue, was: %T`, tunnelPolicyTemplateNameAttribute))
-	}
-
-	tunnelPolicyTunnelIpAttribute, ok := attributes["tunnel_policy_tunnel_ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_tunnel_ip is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyTunnelIpVal, ok := tunnelPolicyTunnelIpAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_tunnel_ip expected to be basetypes.StringValue, was: %T`, tunnelPolicyTunnelIpAttribute))
-	}
-
-	tunnelPolicyTunnelPrefixAttribute, ok := attributes["tunnel_policy_tunnel_prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_tunnel_prefix is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyTunnelPrefixVal, ok := tunnelPolicyTunnelPrefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_tunnel_prefix expected to be basetypes.Int64Value, was: %T`, tunnelPolicyTunnelPrefixAttribute))
-	}
-
-	tunnelPolicyTypeAttribute, ok := attributes["tunnel_policy_type"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_type is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyTypeVal, ok := tunnelPolicyTypeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_type expected to be basetypes.StringValue, was: %T`, tunnelPolicyTypeAttribute))
-	}
-
-	tunnelPolicyVrfInterfaceAttribute, ok := attributes["tunnel_policy_vrf_interface"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`tunnel_policy_vrf_interface is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	tunnelPolicyVrfInterfaceVal, ok := tunnelPolicyVrfInterfaceAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`tunnel_policy_vrf_interface expected to be basetypes.StringValue, was: %T`, tunnelPolicyVrfInterfaceAttribute))
+			fmt.Sprintf(`wan_link expected to be basetypes.BoolValue, was: %T`, wanLinkAttribute))
 	}
 
 	if diags.HasError() {
@@ -9764,230 +4583,109 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 	}
 
 	return InterfacesValue{
-		ConfigMode:                          configModeVal,
-		ConfigNetworkOsType:                 configNetworkOsTypeVal,
-		InterfaceName:                       interfaceNameVal,
-		InterfaceType:                       interfaceTypeVal,
-		Meta:                                metaVal,
-		OperDataAdminStatus:                 operDataAdminStatusVal,
-		OperDataIpAddress:                   operDataIpAddressVal,
-		OperDataMode:                        operDataModeVal,
-		OperDataMtu:                         operDataMtuVal,
-		OperDataNeighbors:                   operDataNeighborsVal,
-		OperDataOperationalDescription:      operDataOperationalDescriptionVal,
-		OperDataOperationalStatus:           operDataOperationalStatusVal,
-		OperDataPeerSwitchName:              operDataPeerSwitchNameVal,
-		OperDataPortChannelId:               operDataPortChannelIdVal,
-		OperDataSpeed:                       operDataSpeedVal,
-		OperDataSwitchName:                  operDataSwitchNameVal,
-		OperDataVlanRange:                   operDataVlanRangeVal,
-		OperDataVrfName:                     operDataVrfNameVal,
-		PolicyAccessVlan:                    policyAccessVlanVal,
-		PolicyAction:                        policyActionVal,
-		PolicyAdminState:                    policyAdminStateVal,
-		PolicyAdvertiseLoopback:             policyAdvertiseLoopbackVal,
-		PolicyAdvertiseSubnetInUnderlay:     policyAdvertiseSubnetInUnderlayVal,
-		PolicyAllowedVlans:                  policyAllowedVlansVal,
-		PolicyAnycastInterfaceName:          policyAnycastInterfaceNameVal,
-		PolicyAssociationList:               policyAssociationListVal,
-		PolicyAutoNegotiate:                 policyAutoNegotiateVal,
-		PolicyBandwidth:                     policyBandwidthVal,
-		PolicyBandwidthCapacityPercent:      policyBandwidthCapacityPercentVal,
-		PolicyBfd:                           policyBfdVal,
-		PolicyBfdAuth:                       policyBfdAuthVal,
-		PolicyBfdAuthKey:                    policyBfdAuthKeyVal,
-		PolicyBfdAuthKeyId:                  policyBfdAuthKeyIdVal,
-		PolicyBfdEchoDisable:                policyBfdEchoDisableVal,
-		PolicyBorderRouter:                  policyBorderRouterVal,
-		PolicyBpduFilter:                    policyBpduFilterVal,
-		PolicyBpduGuard:                     policyBpduGuardVal,
-		PolicyCdp:                           policyCdpVal,
-		PolicyCopyDescription:               policyCopyDescriptionVal,
-		PolicyDciRoutingProtocol:            policyDciRoutingProtocolVal,
-		PolicyDciRoutingTag:                 policyDciRoutingTagVal,
-		PolicyDebounceLinkupTimer:           policyDebounceLinkupTimerVal,
-		PolicyDebounceTimer:                 policyDebounceTimerVal,
-		PolicyDeployDciTracking:             policyDeployDciTrackingVal,
-		PolicyDeployFabricTracking:          policyDeployFabricTrackingVal,
-		PolicyDescription:                   policyDescriptionVal,
-		PolicyDestinationPrefix:             policyDestinationPrefixVal,
-		PolicyDeviceTrackingPolicy:          policyDeviceTrackingPolicyVal,
-		PolicyDhcpServerAddress1:            policyDhcpServerAddress1Val,
-		PolicyDhcpServerAddress2:            policyDhcpServerAddress2Val,
-		PolicyDhcpServerAddress3:            policyDhcpServerAddress3Val,
-		PolicyDhcpServers:                   policyDhcpServersVal,
-		PolicyDisableIpRedirects:            policyDisableIpRedirectsVal,
-		PolicyDuplexMode:                    policyDuplexModeVal,
-		PolicyEnablePim:                     policyEnablePimVal,
-		PolicyErrorDetectionAcl:             policyErrorDetectionAclVal,
-		PolicyExtraConfig:                   policyExtraConfigVal,
-		PolicyFabricSubInterface:            policyFabricSubInterfaceVal,
-		PolicyFabricType:                    policyFabricTypeVal,
-		PolicyFec:                           policyFecVal,
-		PolicyFexId:                         policyFexIdVal,
-		PolicyFhrpPriority:                  policyFhrpPriorityVal,
-		PolicyFlowFilterInward:              policyFlowFilterInwardVal,
-		PolicyFlowFilterOutward:             policyFlowFilterOutwardVal,
-		PolicyFlowMonitors:                  policyFlowMonitorsVal,
-		PolicyGuardMode:                     policyGuardModeVal,
-		PolicyHsrp:                          policyHsrpVal,
-		PolicyHsrpGroup:                     policyHsrpGroupVal,
-		PolicyHsrpGroupV6:                   policyHsrpGroupV6Val,
-		PolicyHsrpPriority:                  policyHsrpPriorityVal,
-		PolicyHsrpVersion:                   policyHsrpVersionVal,
-		PolicyHsrpVip:                       policyHsrpVipVal,
-		PolicyHsrpVipV6:                     policyHsrpVipV6Val,
-		PolicyIfName:                        policyIfNameVal,
-		PolicyIgmpGroupRanges:               policyIgmpGroupRangesVal,
-		PolicyInheritBandwidth:              policyInheritBandwidthVal,
-		PolicyInheritTtag:                   policyInheritTtagVal,
-		PolicyIp:                            policyIpVal,
-		PolicyIpMask:                        policyIpMaskVal,
-		PolicyIpRedirects:                   policyIpRedirectsVal,
-		PolicyIpv4Pim:                       policyIpv4PimVal,
-		PolicyIpv6:                          policyIpv6Val,
-		PolicyIpv6Mask:                      policyIpv6MaskVal,
-		PolicyIpv6Pim:                       policyIpv6PimVal,
-		PolicyIpv6Prefix:                    policyIpv6PrefixVal,
-		PolicyIpv6VirtualLinkLocalIp:        policyIpv6VirtualLinkLocalIpVal,
-		PolicyIsPortChannel:                 policyIsPortChannelVal,
-		PolicyIsServiceReflect:              policyIsServiceReflectVal,
-		PolicyIsType:                        policyIsTypeVal,
-		PolicyIsisAuthKeychainName:          policyIsisAuthKeychainNameVal,
-		PolicyIsisP2p:                       policyIsisP2pVal,
-		PolicyLacpPortPriority:              policyLacpPortPriorityVal,
-		PolicyLacpRate:                      policyLacpRateVal,
-		PolicyLacpSuspend:                   policyLacpSuspendVal,
-		PolicyLacpVpcConvergence:            policyLacpVpcConvergenceVal,
-		PolicyLinkStateRouting:              policyLinkStateRoutingVal,
-		PolicyLinkStateRoutingTag:           policyLinkStateRoutingTagVal,
-		PolicyLinkType:                      policyLinkTypeVal,
-		PolicyMac:                           policyMacVal,
-		PolicyMappingList:                   policyMappingListVal,
-		PolicyMask:                          policyMaskVal,
-		PolicyMemberDescription:             policyMemberDescriptionVal,
-		PolicyMirrorConfig:                  policyMirrorConfigVal,
-		PolicyMonitor:                       policyMonitorVal,
-		PolicyMplsFabric:                    policyMplsFabricVal,
-		PolicyMstPathCostList:               policyMstPathCostListVal,
-		PolicyMstPortPrioList:               policyMstPortPrioListVal,
-		PolicyMtu:                           policyMtuVal,
-		PolicyNativeVlan:                    policyNativeVlanVal,
-		PolicyNbrInterfaceName:              policyNbrInterfaceNameVal,
-		PolicyNbrSwitchId:                   policyNbrSwitchIdVal,
-		PolicyNegotiateAuto:                 policyNegotiateAutoVal,
-		PolicyNetflow:                       policyNetflowVal,
-		PolicyNetflowMonitor:                policyNetflowMonitorVal,
-		PolicyNetflowSampler:                policyNetflowSamplerVal,
-		PolicyNetworkName:                   policyNetworkNameVal,
-		PolicyOrphanPort:                    policyOrphanPortVal,
-		PolicyOspfAreaId:                    policyOspfAreaIdVal,
-		PolicyOspfAuthKey:                   policyOspfAuthKeyVal,
-		PolicyOspfAuthKeyId:                 policyOspfAuthKeyIdVal,
-		PolicyOutgoingInterfaceList:         policyOutgoingInterfaceListVal,
-		PolicyPathCost:                      policyPathCostVal,
-		PolicyPeer1MemberPorts:              policyPeer1MemberPortsVal,
-		PolicyPeer1PortChannelConfiguration: policyPeer1PortChannelConfigurationVal,
-		PolicyPeer1PortChannelDescription:   policyPeer1PortChannelDescriptionVal,
-		PolicyPeer1PortChannelId:            policyPeer1PortChannelIdVal,
-		PolicyPeer2MemberPorts:              policyPeer2MemberPortsVal,
-		PolicyPeer2PortChannelConfiguration: policyPeer2PortChannelConfigurationVal,
-		PolicyPeer2PortChannelDescription:   policyPeer2PortChannelDescriptionVal,
-		PolicyPeer2PortChannelId:            policyPeer2PortChannelIdVal,
-		PolicyPeerSwitchId:                  policyPeerSwitchIdVal,
-		PolicyPfc:                           policyPfcVal,
-		PolicyPfmSdBoundary:                 policyPfmSdBoundaryVal,
-		PolicyPimDrPriority:                 policyPimDrPriorityVal,
-		PolicyPimSparse:                     policyPimSparseVal,
-		PolicyPortChannelConfiguration:      policyPortChannelConfigurationVal,
-		PolicyPortChannelDescription:        policyPortChannelDescriptionVal,
-		PolicyPortChannelId:                 policyPortChannelIdVal,
-		PolicyPortChannelMode:               policyPortChannelModeVal,
-		PolicyPortTypeEdge:                  policyPortTypeEdgeVal,
-		PolicyPortTypeEdgeTrunk:             policyPortTypeEdgeTrunkVal,
-		PolicyPorts:                         policyPortsVal,
-		PolicyPreempt:                       policyPreemptVal,
-		PolicyPrefix:                        policyPrefixVal,
-		PolicyPrefixV6:                      policyPrefixV6Val,
-		PolicyPrefixV6Lowercase:             policyPrefixV6LowercaseVal,
-		PolicyPrimaryInterface:              policyPrimaryInterfaceVal,
-		PolicyPrimaryIp:                     policyPrimaryIpVal,
-		PolicyPtp:                           policyPtpVal,
-		PolicyPtpProfile:                    policyPtpProfileVal,
-		PolicyPtpRole:                       policyPtpRoleVal,
-		PolicyPtpVlan:                       policyPtpVlanVal,
-		PolicyPvlanAllowedVlans:             policyPvlanAllowedVlansVal,
-		PolicyPvlanMode:                     policyPvlanModeVal,
-		PolicyPvlanNativeVlan:               policyPvlanNativeVlanVal,
-		PolicyQos:                           policyQosVal,
-		PolicyQosPolicy:                     policyQosPolicyVal,
-		PolicyQueuingPolicy:                 policyQueuingPolicyVal,
-		PolicyReplication:                   policyReplicationVal,
-		PolicyReplicationMode:               policyReplicationModeVal,
-		PolicyRouteMapTag:                   policyRouteMapTagVal,
-		PolicyRouterId:                      policyRouterIdVal,
-		PolicyRoutingTag:                    policyRoutingTagVal,
-		PolicySecondaryIp:                   policySecondaryIpVal,
-		PolicySecondaryIpList:               policySecondaryIpListVal,
-		PolicySecurityGroupProxy:            policySecurityGroupProxyVal,
-		PolicySourceInterfaceName:           policySourceInterfaceNameVal,
-		PolicySpeed:                         policySpeedVal,
-		PolicyStormControl:                  policyStormControlVal,
-		PolicyStormControlAction:            policyStormControlActionVal,
-		PolicyStormControlBroadcastLevel:    policyStormControlBroadcastLevelVal,
-		PolicyStormControlBroadcastLevelPps: policyStormControlBroadcastLevelPpsVal,
-		PolicyStormControlMulticastLevel:    policyStormControlMulticastLevelVal,
-		PolicyStormControlMulticastLevelPps: policyStormControlMulticastLevelPpsVal,
-		PolicyStormControlUnicastLevel:      policyStormControlUnicastLevelVal,
-		PolicyStormControlUnicastLevelPps:   policyStormControlUnicastLevelPpsVal,
-		PolicySubnetMask:                    policySubnetMaskVal,
-		PolicySwitchPortMode:                policySwitchPortModeVal,
-		PolicySwitchRole:                    policySwitchRoleVal,
-		PolicyTag:                           policyTagVal,
-		PolicyTemplateConfig:                policyTemplateConfigVal,
-		PolicyTemplateName:                  policyTemplateNameVal,
-		PolicyTrmEnabled:                    policyTrmEnabledVal,
-		PolicyTrmV6Enabled:                  policyTrmV6EnabledVal,
-		PolicyType:                          policyTypeVal,
-		PolicyUnicastBandwidthPercent:       policyUnicastBandwidthPercentVal,
-		PolicyV6prefix:                      policyV6prefixVal,
-		PolicyVlanId:                        policyVlanIdVal,
-		PolicyVlanMapping:                   policyVlanMappingVal,
-		PolicyVlanMappingEntries:            policyVlanMappingEntriesVal,
-		PolicyVlanName:                      policyVlanNameVal,
-		PolicyVrfDhcp1:                      policyVrfDhcp1Val,
-		PolicyVrfDhcp2:                      policyVrfDhcp2Val,
-		PolicyVrfDhcp3:                      policyVrfDhcp3Val,
-		PolicyVrfInterface:                  policyVrfInterfaceVal,
-		PolicyVrrp:                          policyVrrpVal,
-		PolicyVrrpGroup:                     policyVrrpGroupVal,
-		PolicyVrrpIp:                        policyVrrpIpVal,
-		PolicyVrrpIpV6:                      policyVrrpIpV6Val,
-		PolicyWanLink:                       policyWanLinkVal,
-		SwitchId:                            switchIdVal,
-		TunnelMode:                          tunnelModeVal,
-		TunnelNetworkOsType:                 tunnelNetworkOsTypeVal,
-		TunnelPolicyAdminState:              tunnelPolicyAdminStateVal,
-		TunnelPolicyCryptoProfileName:       tunnelPolicyCryptoProfileNameVal,
-		TunnelPolicyDciInterface:            tunnelPolicyDciInterfaceVal,
-		TunnelPolicyDescription:             tunnelPolicyDescriptionVal,
-		TunnelPolicyDestIp:                  tunnelPolicyDestIpVal,
-		TunnelPolicyExtraConfig:             tunnelPolicyExtraConfigVal,
-		TunnelPolicyIp:                      tunnelPolicyIpVal,
-		TunnelPolicyIpsecProfile:            tunnelPolicyIpsecProfileVal,
-		TunnelPolicyMss:                     tunnelPolicyMssVal,
-		TunnelPolicyMtu:                     tunnelPolicyMtuVal,
-		TunnelPolicyPeerSwitchId:            tunnelPolicyPeerSwitchIdVal,
-		TunnelPolicyRemoteTunnelIp:          tunnelPolicyRemoteTunnelIpVal,
-		TunnelPolicySrcInterface:            tunnelPolicySrcInterfaceVal,
-		TunnelPolicySubnetMask:              tunnelPolicySubnetMaskVal,
-		TunnelPolicyTemplateConfig:          tunnelPolicyTemplateConfigVal,
-		TunnelPolicyTemplateName:            tunnelPolicyTemplateNameVal,
-		TunnelPolicyTunnelIp:                tunnelPolicyTunnelIpVal,
-		TunnelPolicyTunnelPrefix:            tunnelPolicyTunnelPrefixVal,
-		TunnelPolicyType:                    tunnelPolicyTypeVal,
-		TunnelPolicyVrfInterface:            tunnelPolicyVrfInterfaceVal,
-		state:                               attr.ValueStateKnown,
+		AccessVlan:                    accessVlanVal,
+		AdminState:                    adminStateVal,
+		AllowedVlans:                  allowedVlansVal,
+		AssociationList:               associationListVal,
+		Bandwidth:                     bandwidthVal,
+		BandwidthCapacityPercent:      bandwidthCapacityPercentVal,
+		BorderRouter:                  borderRouterVal,
+		BpduFilter:                    bpduFilterVal,
+		BpduGuard:                     bpduGuardVal,
+		Cdp:                           cdpVal,
+		CopyDescription:               copyDescriptionVal,
+		DebounceLinkupTimer:           debounceLinkupTimerVal,
+		DebounceTimer:                 debounceTimerVal,
+		Description:                   descriptionVal,
+		DuplexMode:                    duplexModeVal,
+		ErrorDetectionAcl:             errorDetectionAclVal,
+		ExtraConfig:                   extraConfigVal,
+		Fec:                           fecVal,
+		FexId:                         fexIdVal,
+		GuardMode:                     guardModeVal,
+		IfName:                        ifNameVal,
+		IgmpGroupRanges:               igmpGroupRangesVal,
+		InheritBandwidth:              inheritBandwidthVal,
+		InterfaceName:                 interfaceNameVal,
+		InterfaceType:                 interfaceTypeVal,
+		Ip:                            ipVal,
+		IpRedirects:                   ipRedirectsVal,
+		Ipv6:                          ipv6Val,
+		Ipv6Prefix:                    ipv6PrefixVal,
+		LacpPortPriority:              lacpPortPriorityVal,
+		LacpRate:                      lacpRateVal,
+		LacpSuspend:                   lacpSuspendVal,
+		LacpVpcConvergence:            lacpVpcConvergenceVal,
+		LinkType:                      linkTypeVal,
+		MappingList:                   mappingListVal,
+		Mask:                          maskVal,
+		MirrorConfig:                  mirrorConfigVal,
+		Mode:                          modeVal,
+		Monitor:                       monitorVal,
+		MstPathCostList:               mstPathCostListVal,
+		MstPortPrioList:               mstPortPrioListVal,
+		Mtu:                           mtuVal,
+		NativeVlan:                    nativeVlanVal,
+		NbrInterfaceName:              nbrInterfaceNameVal,
+		NbrSwitchId:                   nbrSwitchIdVal,
+		NegotiateAuto:                 negotiateAutoVal,
+		Netflow:                       netflowVal,
+		NetflowMonitor:                netflowMonitorVal,
+		NetflowSampler:                netflowSamplerVal,
+		NetworkOsType:                 networkOsTypeVal,
+		OrphanPort:                    orphanPortVal,
+		PathCost:                      pathCostVal,
+		Peer1MemberPorts:              peer1MemberPortsVal,
+		Peer1PortChannelConfiguration: peer1PortChannelConfigurationVal,
+		Peer1PortChannelDescription:   peer1PortChannelDescriptionVal,
+		Peer1PortChannelId:            peer1PortChannelIdVal,
+		Peer2MemberPorts:              peer2MemberPortsVal,
+		Peer2PortChannelConfiguration: peer2PortChannelConfigurationVal,
+		Peer2PortChannelDescription:   peer2PortChannelDescriptionVal,
+		Peer2PortChannelId:            peer2PortChannelIdVal,
+		PeerSwitchId:                  peerSwitchIdVal,
+		Pfc:                           pfcVal,
+		PimDrPriority:                 pimDrPriorityVal,
+		PimSparse:                     pimSparseVal,
+		PolicyType:                    policyTypeVal,
+		PortChannelConfiguration:      portChannelConfigurationVal,
+		PortChannelDescription:        portChannelDescriptionVal,
+		PortChannelId:                 portChannelIdVal,
+		PortChannelMode:               portChannelModeVal,
+		PortTypeEdgeTrunk:             portTypeEdgeTrunkVal,
+		Prefix:                        prefixVal,
+		Ptp:                           ptpVal,
+		PtpProfile:                    ptpProfileVal,
+		PtpRole:                       ptpRoleVal,
+		PtpVlan:                       ptpVlanVal,
+		PvlanAllowedVlans:             pvlanAllowedVlansVal,
+		PvlanMode:                     pvlanModeVal,
+		PvlanNativeVlan:               pvlanNativeVlanVal,
+		Qos:                           qosVal,
+		QosPolicy:                     qosPolicyVal,
+		QueuingPolicy:                 queuingPolicyVal,
+		RoutingTag:                    routingTagVal,
+		SecurityGroupProxy:            securityGroupProxyVal,
+		Speed:                         speedVal,
+		StormControl:                  stormControlVal,
+		StormControlAction:            stormControlActionVal,
+		StormControlBroadcastLevel:    stormControlBroadcastLevelVal,
+		StormControlBroadcastLevelPps: stormControlBroadcastLevelPpsVal,
+		StormControlMulticastLevel:    stormControlMulticastLevelVal,
+		StormControlMulticastLevelPps: stormControlMulticastLevelPpsVal,
+		StormControlUnicastLevel:      stormControlUnicastLevelVal,
+		StormControlUnicastLevelPps:   stormControlUnicastLevelPpsVal,
+		SwitchId:                      switchIdVal,
+		SwitchRole:                    switchRoleVal,
+		TemplateConfig:                templateConfigVal,
+		TemplateName:                  templateNameVal,
+		UnicastBandwidthPercent:       unicastBandwidthPercentVal,
+		V6prefix:                      v6prefixVal,
+		VlanMapping:                   vlanMappingVal,
+		VlanMappingEntries:            vlanMappingEntriesVal,
+		VrfInterface:                  vrfInterfaceVal,
+		WanLink:                       wanLinkVal,
+		state:                         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -10059,515 +4757,427 @@ func (t InterfacesType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = InterfacesValue{}
 
 type InterfacesValue struct {
-	ConfigMode                          basetypes.StringValue  `tfsdk:"config_mode"`
-	ConfigNetworkOsType                 basetypes.StringValue  `tfsdk:"config_network_os_type"`
-	InterfaceName                       basetypes.StringValue  `tfsdk:"interface_name"`
-	InterfaceType                       basetypes.StringValue  `tfsdk:"interface_type"`
-	Meta                                basetypes.MapValue     `tfsdk:"meta"`
-	OperDataAdminStatus                 basetypes.StringValue  `tfsdk:"oper_data_admin_status"`
-	OperDataIpAddress                   basetypes.StringValue  `tfsdk:"oper_data_ip_address"`
-	OperDataMode                        basetypes.StringValue  `tfsdk:"oper_data_mode"`
-	OperDataMtu                         basetypes.Int64Value   `tfsdk:"oper_data_mtu"`
-	OperDataNeighbors                   basetypes.ListValue    `tfsdk:"oper_data_neighbors"`
-	OperDataOperationalDescription      basetypes.StringValue  `tfsdk:"oper_data_operational_description"`
-	OperDataOperationalStatus           basetypes.StringValue  `tfsdk:"oper_data_operational_status"`
-	OperDataPeerSwitchName              basetypes.StringValue  `tfsdk:"oper_data_peer_switch_name"`
-	OperDataPortChannelId               basetypes.Int64Value   `tfsdk:"oper_data_port_channel_id"`
-	OperDataSpeed                       basetypes.StringValue  `tfsdk:"oper_data_speed"`
-	OperDataSwitchName                  basetypes.StringValue  `tfsdk:"oper_data_switch_name"`
-	OperDataVlanRange                   basetypes.StringValue  `tfsdk:"oper_data_vlan_range"`
-	OperDataVrfName                     basetypes.StringValue  `tfsdk:"oper_data_vrf_name"`
-	PolicyAccessVlan                    basetypes.Int64Value   `tfsdk:"policy_access_vlan"`
-	PolicyAction                        basetypes.StringValue  `tfsdk:"policy_action"`
-	PolicyAdminState                    basetypes.BoolValue    `tfsdk:"policy_admin_state"`
-	PolicyAdvertiseLoopback             basetypes.BoolValue    `tfsdk:"policy_advertise_loopback"`
-	PolicyAdvertiseSubnetInUnderlay     basetypes.BoolValue    `tfsdk:"policy_advertise_subnet_in_underlay"`
-	PolicyAllowedVlans                  basetypes.StringValue  `tfsdk:"policy_allowed_vlans"`
-	PolicyAnycastInterfaceName          basetypes.StringValue  `tfsdk:"policy_anycast_interface_name"`
-	PolicyAssociationList               basetypes.ListValue    `tfsdk:"policy_association_list"`
-	PolicyAutoNegotiate                 basetypes.BoolValue    `tfsdk:"policy_auto_negotiate"`
-	PolicyBandwidth                     basetypes.Int64Value   `tfsdk:"policy_bandwidth"`
-	PolicyBandwidthCapacityPercent      basetypes.Int64Value   `tfsdk:"policy_bandwidth_capacity_percent"`
-	PolicyBfd                           basetypes.BoolValue    `tfsdk:"policy_bfd"`
-	PolicyBfdAuth                       basetypes.BoolValue    `tfsdk:"policy_bfd_auth"`
-	PolicyBfdAuthKey                    basetypes.StringValue  `tfsdk:"policy_bfd_auth_key"`
-	PolicyBfdAuthKeyId                  basetypes.Int64Value   `tfsdk:"policy_bfd_auth_key_id"`
-	PolicyBfdEchoDisable                basetypes.BoolValue    `tfsdk:"policy_bfd_echo_disable"`
-	PolicyBorderRouter                  basetypes.BoolValue    `tfsdk:"policy_border_router"`
-	PolicyBpduFilter                    basetypes.StringValue  `tfsdk:"policy_bpdu_filter"`
-	PolicyBpduGuard                     basetypes.StringValue  `tfsdk:"policy_bpdu_guard"`
-	PolicyCdp                           basetypes.BoolValue    `tfsdk:"policy_cdp"`
-	PolicyCopyDescription               basetypes.BoolValue    `tfsdk:"policy_copy_description"`
-	PolicyDciRoutingProtocol            basetypes.StringValue  `tfsdk:"policy_dci_routing_protocol"`
-	PolicyDciRoutingTag                 basetypes.StringValue  `tfsdk:"policy_dci_routing_tag"`
-	PolicyDebounceLinkupTimer           basetypes.Int64Value   `tfsdk:"policy_debounce_linkup_timer"`
-	PolicyDebounceTimer                 basetypes.Int64Value   `tfsdk:"policy_debounce_timer"`
-	PolicyDeployDciTracking             basetypes.BoolValue    `tfsdk:"policy_deploy_dci_tracking"`
-	PolicyDeployFabricTracking          basetypes.BoolValue    `tfsdk:"policy_deploy_fabric_tracking"`
-	PolicyDescription                   basetypes.StringValue  `tfsdk:"policy_description"`
-	PolicyDestinationPrefix             basetypes.StringValue  `tfsdk:"policy_destination_prefix"`
-	PolicyDeviceTrackingPolicy          basetypes.StringValue  `tfsdk:"policy_device_tracking_policy"`
-	PolicyDhcpServerAddress1            basetypes.StringValue  `tfsdk:"policy_dhcp_server_address_1"`
-	PolicyDhcpServerAddress2            basetypes.StringValue  `tfsdk:"policy_dhcp_server_address_2"`
-	PolicyDhcpServerAddress3            basetypes.StringValue  `tfsdk:"policy_dhcp_server_address_3"`
-	PolicyDhcpServers                   basetypes.ListValue    `tfsdk:"policy_dhcp_servers"`
-	PolicyDisableIpRedirects            basetypes.BoolValue    `tfsdk:"policy_disable_ip_redirects"`
-	PolicyDuplexMode                    basetypes.StringValue  `tfsdk:"policy_duplex_mode"`
-	PolicyEnablePim                     basetypes.BoolValue    `tfsdk:"policy_enable_pim"`
-	PolicyErrorDetectionAcl             basetypes.BoolValue    `tfsdk:"policy_error_detection_acl"`
-	PolicyExtraConfig                   basetypes.StringValue  `tfsdk:"policy_extra_config"`
-	PolicyFabricSubInterface            basetypes.BoolValue    `tfsdk:"policy_fabric_sub_interface"`
-	PolicyFabricType                    basetypes.StringValue  `tfsdk:"policy_fabric_type"`
-	PolicyFec                           basetypes.StringValue  `tfsdk:"policy_fec"`
-	PolicyFexId                         basetypes.Int64Value   `tfsdk:"policy_fex_id"`
-	PolicyFhrpPriority                  basetypes.Int64Value   `tfsdk:"policy_fhrp_priority"`
-	PolicyFlowFilterInward              basetypes.StringValue  `tfsdk:"policy_flow_filter_inward"`
-	PolicyFlowFilterOutward             basetypes.StringValue  `tfsdk:"policy_flow_filter_outward"`
-	PolicyFlowMonitors                  basetypes.ListValue    `tfsdk:"policy_flow_monitors"`
-	PolicyGuardMode                     basetypes.StringValue  `tfsdk:"policy_guard_mode"`
-	PolicyHsrp                          basetypes.BoolValue    `tfsdk:"policy_hsrp"`
-	PolicyHsrpGroup                     basetypes.Int64Value   `tfsdk:"policy_hsrp_group"`
-	PolicyHsrpGroupV6                   basetypes.Int64Value   `tfsdk:"policy_hsrp_group_v6"`
-	PolicyHsrpPriority                  basetypes.Int64Value   `tfsdk:"policy_hsrp_priority"`
-	PolicyHsrpVersion                   basetypes.Int64Value   `tfsdk:"policy_hsrp_version"`
-	PolicyHsrpVip                       basetypes.StringValue  `tfsdk:"policy_hsrp_vip"`
-	PolicyHsrpVipV6                     basetypes.StringValue  `tfsdk:"policy_hsrp_vip_v6"`
-	PolicyIfName                        basetypes.StringValue  `tfsdk:"policy_if_name"`
-	PolicyIgmpGroupRanges               basetypes.ListValue    `tfsdk:"policy_igmp_group_ranges"`
-	PolicyInheritBandwidth              basetypes.Int64Value   `tfsdk:"policy_inherit_bandwidth"`
-	PolicyInheritTtag                   basetypes.BoolValue    `tfsdk:"policy_inherit_ttag"`
-	PolicyIp                            basetypes.StringValue  `tfsdk:"policy_ip"`
-	PolicyIpMask                        basetypes.StringValue  `tfsdk:"policy_ip_mask"`
-	PolicyIpRedirects                   basetypes.BoolValue    `tfsdk:"policy_ip_redirects"`
-	PolicyIpv4Pim                       basetypes.BoolValue    `tfsdk:"policy_ipv4_pim"`
-	PolicyIpv6                          basetypes.StringValue  `tfsdk:"policy_ipv6"`
-	PolicyIpv6Mask                      basetypes.StringValue  `tfsdk:"policy_ipv6_mask"`
-	PolicyIpv6Pim                       basetypes.BoolValue    `tfsdk:"policy_ipv6_pim"`
-	PolicyIpv6Prefix                    basetypes.Int64Value   `tfsdk:"policy_ipv6_prefix"`
-	PolicyIpv6VirtualLinkLocalIp        basetypes.StringValue  `tfsdk:"policy_ipv6_virtual_link_local_ip"`
-	PolicyIsPortChannel                 basetypes.StringValue  `tfsdk:"policy_is_port_channel"`
-	PolicyIsServiceReflect              basetypes.BoolValue    `tfsdk:"policy_is_service_reflect"`
-	PolicyIsType                        basetypes.StringValue  `tfsdk:"policy_is_type"`
-	PolicyIsisAuthKeychainName          basetypes.StringValue  `tfsdk:"policy_isis_auth_keychain_name"`
-	PolicyIsisP2p                       basetypes.BoolValue    `tfsdk:"policy_isis_p2p"`
-	PolicyLacpPortPriority              basetypes.Int64Value   `tfsdk:"policy_lacp_port_priority"`
-	PolicyLacpRate                      basetypes.StringValue  `tfsdk:"policy_lacp_rate"`
-	PolicyLacpSuspend                   basetypes.BoolValue    `tfsdk:"policy_lacp_suspend"`
-	PolicyLacpVpcConvergence            basetypes.BoolValue    `tfsdk:"policy_lacp_vpc_convergence"`
-	PolicyLinkStateRouting              basetypes.StringValue  `tfsdk:"policy_link_state_routing"`
-	PolicyLinkStateRoutingTag           basetypes.StringValue  `tfsdk:"policy_link_state_routing_tag"`
-	PolicyLinkType                      basetypes.StringValue  `tfsdk:"policy_link_type"`
-	PolicyMac                           basetypes.StringValue  `tfsdk:"policy_mac"`
-	PolicyMappingList                   basetypes.ListValue    `tfsdk:"policy_mapping_list"`
-	PolicyMask                          basetypes.StringValue  `tfsdk:"policy_mask"`
-	PolicyMemberDescription             basetypes.StringValue  `tfsdk:"policy_member_description"`
-	PolicyMirrorConfig                  basetypes.BoolValue    `tfsdk:"policy_mirror_config"`
-	PolicyMonitor                       basetypes.BoolValue    `tfsdk:"policy_monitor"`
-	PolicyMplsFabric                    basetypes.StringValue  `tfsdk:"policy_mpls_fabric"`
-	PolicyMstPathCostList               basetypes.ListValue    `tfsdk:"policy_mst_path_cost_list"`
-	PolicyMstPortPrioList               basetypes.ListValue    `tfsdk:"policy_mst_port_prio_list"`
-	PolicyMtu                           basetypes.StringValue  `tfsdk:"policy_mtu"`
-	PolicyNativeVlan                    basetypes.Int64Value   `tfsdk:"policy_native_vlan"`
-	PolicyNbrInterfaceName              basetypes.StringValue  `tfsdk:"policy_nbr_interface_name"`
-	PolicyNbrSwitchId                   basetypes.StringValue  `tfsdk:"policy_nbr_switch_id"`
-	PolicyNegotiateAuto                 basetypes.BoolValue    `tfsdk:"policy_negotiate_auto"`
-	PolicyNetflow                       basetypes.BoolValue    `tfsdk:"policy_netflow"`
-	PolicyNetflowMonitor                basetypes.StringValue  `tfsdk:"policy_netflow_monitor"`
-	PolicyNetflowSampler                basetypes.StringValue  `tfsdk:"policy_netflow_sampler"`
-	PolicyNetworkName                   basetypes.StringValue  `tfsdk:"policy_network_name"`
-	PolicyOrphanPort                    basetypes.BoolValue    `tfsdk:"policy_orphan_port"`
-	PolicyOspfAreaId                    basetypes.StringValue  `tfsdk:"policy_ospf_area_id"`
-	PolicyOspfAuthKey                   basetypes.StringValue  `tfsdk:"policy_ospf_auth_key"`
-	PolicyOspfAuthKeyId                 basetypes.Int64Value   `tfsdk:"policy_ospf_auth_key_id"`
-	PolicyOutgoingInterfaceList         basetypes.StringValue  `tfsdk:"policy_outgoing_interface_list"`
-	PolicyPathCost                      basetypes.Int64Value   `tfsdk:"policy_path_cost"`
-	PolicyPeer1MemberPorts              basetypes.SetValue     `tfsdk:"policy_peer1_member_ports"`
-	PolicyPeer1PortChannelConfiguration basetypes.StringValue  `tfsdk:"policy_peer1_port_channel_configuration"`
-	PolicyPeer1PortChannelDescription   basetypes.StringValue  `tfsdk:"policy_peer1_port_channel_description"`
-	PolicyPeer1PortChannelId            basetypes.Int64Value   `tfsdk:"policy_peer1_port_channel_id"`
-	PolicyPeer2MemberPorts              basetypes.SetValue     `tfsdk:"policy_peer2_member_ports"`
-	PolicyPeer2PortChannelConfiguration basetypes.StringValue  `tfsdk:"policy_peer2_port_channel_configuration"`
-	PolicyPeer2PortChannelDescription   basetypes.StringValue  `tfsdk:"policy_peer2_port_channel_description"`
-	PolicyPeer2PortChannelId            basetypes.Int64Value   `tfsdk:"policy_peer2_port_channel_id"`
-	PolicyPeerSwitchId                  basetypes.StringValue  `tfsdk:"policy_peer_switch_id"`
-	PolicyPfc                           basetypes.BoolValue    `tfsdk:"policy_pfc"`
-	PolicyPfmSdBoundary                 basetypes.BoolValue    `tfsdk:"policy_pfm_sd_boundary"`
-	PolicyPimDrPriority                 basetypes.Int64Value   `tfsdk:"policy_pim_dr_priority"`
-	PolicyPimSparse                     basetypes.BoolValue    `tfsdk:"policy_pim_sparse"`
-	PolicyPortChannelConfiguration      basetypes.StringValue  `tfsdk:"policy_port_channel_configuration"`
-	PolicyPortChannelDescription        basetypes.StringValue  `tfsdk:"policy_port_channel_description"`
-	PolicyPortChannelId                 basetypes.StringValue  `tfsdk:"policy_port_channel_id"`
-	PolicyPortChannelMode               basetypes.StringValue  `tfsdk:"policy_port_channel_mode"`
-	PolicyPortTypeEdge                  basetypes.BoolValue    `tfsdk:"policy_port_type_edge"`
-	PolicyPortTypeEdgeTrunk             basetypes.BoolValue    `tfsdk:"policy_port_type_edge_trunk"`
-	PolicyPorts                         basetypes.SetValue     `tfsdk:"policy_ports"`
-	PolicyPreempt                       basetypes.BoolValue    `tfsdk:"policy_preempt"`
-	PolicyPrefix                        basetypes.StringValue  `tfsdk:"policy_prefix"`
-	PolicyPrefixV6                      basetypes.Int64Value   `tfsdk:"policy_prefix_v6"`
-	PolicyPrefixV6Lowercase             basetypes.Int64Value   `tfsdk:"policy_prefix_v6_lowercase"`
-	PolicyPrimaryInterface              basetypes.StringValue  `tfsdk:"policy_primary_interface"`
-	PolicyPrimaryIp                     basetypes.StringValue  `tfsdk:"policy_primary_ip"`
-	PolicyPtp                           basetypes.BoolValue    `tfsdk:"policy_ptp"`
-	PolicyPtpProfile                    basetypes.StringValue  `tfsdk:"policy_ptp_profile"`
-	PolicyPtpRole                       basetypes.BoolValue    `tfsdk:"policy_ptp_role"`
-	PolicyPtpVlan                       basetypes.Int64Value   `tfsdk:"policy_ptp_vlan"`
-	PolicyPvlanAllowedVlans             basetypes.StringValue  `tfsdk:"policy_pvlan_allowed_vlans"`
-	PolicyPvlanMode                     basetypes.StringValue  `tfsdk:"policy_pvlan_mode"`
-	PolicyPvlanNativeVlan               basetypes.Int64Value   `tfsdk:"policy_pvlan_native_vlan"`
-	PolicyQos                           basetypes.BoolValue    `tfsdk:"policy_qos"`
-	PolicyQosPolicy                     basetypes.StringValue  `tfsdk:"policy_qos_policy"`
-	PolicyQueuingPolicy                 basetypes.StringValue  `tfsdk:"policy_queuing_policy"`
-	PolicyReplication                   basetypes.Int64Value   `tfsdk:"policy_replication"`
-	PolicyReplicationMode               basetypes.StringValue  `tfsdk:"policy_replication_mode"`
-	PolicyRouteMapTag                   basetypes.Int64Value   `tfsdk:"policy_route_map_tag"`
-	PolicyRouterId                      basetypes.StringValue  `tfsdk:"policy_router_id"`
-	PolicyRoutingTag                    basetypes.StringValue  `tfsdk:"policy_routing_tag"`
-	PolicySecondaryIp                   basetypes.StringValue  `tfsdk:"policy_secondary_ip"`
-	PolicySecondaryIpList               basetypes.ListValue    `tfsdk:"policy_secondary_ip_list"`
-	PolicySecurityGroupProxy            basetypes.BoolValue    `tfsdk:"policy_security_group_proxy"`
-	PolicySourceInterfaceName           basetypes.StringValue  `tfsdk:"policy_source_interface_name"`
-	PolicySpeed                         basetypes.StringValue  `tfsdk:"policy_speed"`
-	PolicyStormControl                  basetypes.BoolValue    `tfsdk:"policy_storm_control"`
-	PolicyStormControlAction            basetypes.StringValue  `tfsdk:"policy_storm_control_action"`
-	PolicyStormControlBroadcastLevel    basetypes.Float64Value `tfsdk:"policy_storm_control_broadcast_level"`
-	PolicyStormControlBroadcastLevelPps basetypes.Int64Value   `tfsdk:"policy_storm_control_broadcast_level_pps"`
-	PolicyStormControlMulticastLevel    basetypes.Float64Value `tfsdk:"policy_storm_control_multicast_level"`
-	PolicyStormControlMulticastLevelPps basetypes.Int64Value   `tfsdk:"policy_storm_control_multicast_level_pps"`
-	PolicyStormControlUnicastLevel      basetypes.Float64Value `tfsdk:"policy_storm_control_unicast_level"`
-	PolicyStormControlUnicastLevelPps   basetypes.Int64Value   `tfsdk:"policy_storm_control_unicast_level_pps"`
-	PolicySubnetMask                    basetypes.StringValue  `tfsdk:"policy_subnet_mask"`
-	PolicySwitchPortMode                basetypes.StringValue  `tfsdk:"policy_switch_port_mode"`
-	PolicySwitchRole                    basetypes.StringValue  `tfsdk:"policy_switch_role"`
-	PolicyTag                           basetypes.Int64Value   `tfsdk:"policy_tag"`
-	PolicyTemplateConfig                basetypes.MapValue     `tfsdk:"policy_template_config"`
-	PolicyTemplateName                  basetypes.StringValue  `tfsdk:"policy_template_name"`
-	PolicyTrmEnabled                    basetypes.BoolValue    `tfsdk:"policy_trm_enabled"`
-	PolicyTrmV6Enabled                  basetypes.BoolValue    `tfsdk:"policy_trm_v6_enabled"`
-	PolicyType                          basetypes.StringValue  `tfsdk:"policy_type"`
-	PolicyUnicastBandwidthPercent       basetypes.Int64Value   `tfsdk:"policy_unicast_bandwidth_percent"`
-	PolicyV6prefix                      basetypes.Int64Value   `tfsdk:"policy_v6prefix"`
-	PolicyVlanId                        basetypes.Int64Value   `tfsdk:"policy_vlan_id"`
-	PolicyVlanMapping                   basetypes.BoolValue    `tfsdk:"policy_vlan_mapping"`
-	PolicyVlanMappingEntries            basetypes.ListValue    `tfsdk:"policy_vlan_mapping_entries"`
-	PolicyVlanName                      basetypes.StringValue  `tfsdk:"policy_vlan_name"`
-	PolicyVrfDhcp1                      basetypes.StringValue  `tfsdk:"policy_vrf_dhcp_1"`
-	PolicyVrfDhcp2                      basetypes.StringValue  `tfsdk:"policy_vrf_dhcp_2"`
-	PolicyVrfDhcp3                      basetypes.StringValue  `tfsdk:"policy_vrf_dhcp_3"`
-	PolicyVrfInterface                  basetypes.StringValue  `tfsdk:"policy_vrf_interface"`
-	PolicyVrrp                          basetypes.BoolValue    `tfsdk:"policy_vrrp"`
-	PolicyVrrpGroup                     basetypes.Int64Value   `tfsdk:"policy_vrrp_group"`
-	PolicyVrrpIp                        basetypes.StringValue  `tfsdk:"policy_vrrp_ip"`
-	PolicyVrrpIpV6                      basetypes.StringValue  `tfsdk:"policy_vrrp_ip_v6"`
-	PolicyWanLink                       basetypes.BoolValue    `tfsdk:"policy_wan_link"`
-	SwitchId                            basetypes.StringValue  `tfsdk:"switch_id"`
-	TunnelMode                          basetypes.StringValue  `tfsdk:"tunnel_mode"`
-	TunnelNetworkOsType                 basetypes.StringValue  `tfsdk:"tunnel_network_os_type"`
-	TunnelPolicyAdminState              basetypes.BoolValue    `tfsdk:"tunnel_policy_admin_state"`
-	TunnelPolicyCryptoProfileName       basetypes.StringValue  `tfsdk:"tunnel_policy_crypto_profile_name"`
-	TunnelPolicyDciInterface            basetypes.StringValue  `tfsdk:"tunnel_policy_dci_interface"`
-	TunnelPolicyDescription             basetypes.StringValue  `tfsdk:"tunnel_policy_description"`
-	TunnelPolicyDestIp                  basetypes.StringValue  `tfsdk:"tunnel_policy_dest_ip"`
-	TunnelPolicyExtraConfig             basetypes.StringValue  `tfsdk:"tunnel_policy_extra_config"`
-	TunnelPolicyIp                      basetypes.StringValue  `tfsdk:"tunnel_policy_ip"`
-	TunnelPolicyIpsecProfile            basetypes.StringValue  `tfsdk:"tunnel_policy_ipsec_profile"`
-	TunnelPolicyMss                     basetypes.Int64Value   `tfsdk:"tunnel_policy_mss"`
-	TunnelPolicyMtu                     basetypes.Int64Value   `tfsdk:"tunnel_policy_mtu"`
-	TunnelPolicyPeerSwitchId            basetypes.StringValue  `tfsdk:"tunnel_policy_peer_switch_id"`
-	TunnelPolicyRemoteTunnelIp          basetypes.StringValue  `tfsdk:"tunnel_policy_remote_tunnel_ip"`
-	TunnelPolicySrcInterface            basetypes.StringValue  `tfsdk:"tunnel_policy_src_interface"`
-	TunnelPolicySubnetMask              basetypes.StringValue  `tfsdk:"tunnel_policy_subnet_mask"`
-	TunnelPolicyTemplateConfig          basetypes.MapValue     `tfsdk:"tunnel_policy_template_config"`
-	TunnelPolicyTemplateName            basetypes.StringValue  `tfsdk:"tunnel_policy_template_name"`
-	TunnelPolicyTunnelIp                basetypes.StringValue  `tfsdk:"tunnel_policy_tunnel_ip"`
-	TunnelPolicyTunnelPrefix            basetypes.Int64Value   `tfsdk:"tunnel_policy_tunnel_prefix"`
-	TunnelPolicyType                    basetypes.StringValue  `tfsdk:"tunnel_policy_type"`
-	TunnelPolicyVrfInterface            basetypes.StringValue  `tfsdk:"tunnel_policy_vrf_interface"`
-	state                               attr.ValueState
+	AccessVlan                    basetypes.Int64Value   `tfsdk:"access_vlan"`
+	AdminState                    basetypes.BoolValue    `tfsdk:"admin_state"`
+	AllowedVlans                  basetypes.StringValue  `tfsdk:"allowed_vlans"`
+	AssociationList               basetypes.ListValue    `tfsdk:"association_list"`
+	Bandwidth                     basetypes.Int64Value   `tfsdk:"bandwidth"`
+	BandwidthCapacityPercent      basetypes.Int64Value   `tfsdk:"bandwidth_capacity_percent"`
+	BorderRouter                  basetypes.BoolValue    `tfsdk:"border_router"`
+	BpduFilter                    basetypes.StringValue  `tfsdk:"bpdu_filter"`
+	BpduGuard                     basetypes.StringValue  `tfsdk:"bpdu_guard"`
+	Cdp                           basetypes.BoolValue    `tfsdk:"cdp"`
+	CopyDescription               basetypes.BoolValue    `tfsdk:"copy_description"`
+	DebounceLinkupTimer           basetypes.Int64Value   `tfsdk:"debounce_linkup_timer"`
+	DebounceTimer                 basetypes.Int64Value   `tfsdk:"debounce_timer"`
+	Description                   basetypes.StringValue  `tfsdk:"description"`
+	DuplexMode                    basetypes.StringValue  `tfsdk:"duplex_mode"`
+	ErrorDetectionAcl             basetypes.BoolValue    `tfsdk:"error_detection_acl"`
+	ExtraConfig                   basetypes.StringValue  `tfsdk:"extra_config"`
+	Fec                           basetypes.StringValue  `tfsdk:"fec"`
+	FexId                         basetypes.Int64Value   `tfsdk:"fex_id"`
+	GuardMode                     basetypes.StringValue  `tfsdk:"guard_mode"`
+	IfName                        basetypes.StringValue  `tfsdk:"if_name"`
+	IgmpGroupRanges               basetypes.ListValue    `tfsdk:"igmp_group_ranges"`
+	InheritBandwidth              basetypes.Int64Value   `tfsdk:"inherit_bandwidth"`
+	InterfaceName                 basetypes.StringValue  `tfsdk:"interface_name"`
+	InterfaceType                 basetypes.StringValue  `tfsdk:"interface_type"`
+	Ip                            basetypes.StringValue  `tfsdk:"ip"`
+	IpRedirects                   basetypes.BoolValue    `tfsdk:"ip_redirects"`
+	Ipv6                          basetypes.StringValue  `tfsdk:"ipv6"`
+	Ipv6Prefix                    basetypes.Int64Value   `tfsdk:"ipv6_prefix"`
+	LacpPortPriority              basetypes.Int64Value   `tfsdk:"lacp_port_priority"`
+	LacpRate                      basetypes.StringValue  `tfsdk:"lacp_rate"`
+	LacpSuspend                   basetypes.BoolValue    `tfsdk:"lacp_suspend"`
+	LacpVpcConvergence            basetypes.BoolValue    `tfsdk:"lacp_vpc_convergence"`
+	LinkType                      basetypes.StringValue  `tfsdk:"link_type"`
+	MappingList                   basetypes.ListValue    `tfsdk:"mapping_list"`
+	Mask                          basetypes.StringValue  `tfsdk:"mask"`
+	MirrorConfig                  basetypes.BoolValue    `tfsdk:"mirror_config"`
+	Mode                          basetypes.StringValue  `tfsdk:"mode"`
+	Monitor                       basetypes.BoolValue    `tfsdk:"monitor"`
+	MstPathCostList               basetypes.ListValue    `tfsdk:"mst_path_cost_list"`
+	MstPortPrioList               basetypes.ListValue    `tfsdk:"mst_port_prio_list"`
+	Mtu                           basetypes.StringValue  `tfsdk:"mtu"`
+	NativeVlan                    basetypes.Int64Value   `tfsdk:"native_vlan"`
+	NbrInterfaceName              basetypes.StringValue  `tfsdk:"nbr_interface_name"`
+	NbrSwitchId                   basetypes.StringValue  `tfsdk:"nbr_switch_id"`
+	NegotiateAuto                 basetypes.BoolValue    `tfsdk:"negotiate_auto"`
+	Netflow                       basetypes.BoolValue    `tfsdk:"netflow"`
+	NetflowMonitor                basetypes.StringValue  `tfsdk:"netflow_monitor"`
+	NetflowSampler                basetypes.StringValue  `tfsdk:"netflow_sampler"`
+	NetworkOsType                 basetypes.StringValue  `tfsdk:"network_os_type"`
+	OrphanPort                    basetypes.BoolValue    `tfsdk:"orphan_port"`
+	PathCost                      basetypes.Int64Value   `tfsdk:"path_cost"`
+	Peer1MemberPorts              basetypes.SetValue     `tfsdk:"peer1_member_ports"`
+	Peer1PortChannelConfiguration basetypes.StringValue  `tfsdk:"peer1_port_channel_configuration"`
+	Peer1PortChannelDescription   basetypes.StringValue  `tfsdk:"peer1_port_channel_description"`
+	Peer1PortChannelId            basetypes.Int64Value   `tfsdk:"peer1_port_channel_id"`
+	Peer2MemberPorts              basetypes.SetValue     `tfsdk:"peer2_member_ports"`
+	Peer2PortChannelConfiguration basetypes.StringValue  `tfsdk:"peer2_port_channel_configuration"`
+	Peer2PortChannelDescription   basetypes.StringValue  `tfsdk:"peer2_port_channel_description"`
+	Peer2PortChannelId            basetypes.Int64Value   `tfsdk:"peer2_port_channel_id"`
+	PeerSwitchId                  basetypes.StringValue  `tfsdk:"peer_switch_id"`
+	Pfc                           basetypes.BoolValue    `tfsdk:"pfc"`
+	PimDrPriority                 basetypes.Int64Value   `tfsdk:"pim_dr_priority"`
+	PimSparse                     basetypes.BoolValue    `tfsdk:"pim_sparse"`
+	PolicyType                    basetypes.StringValue  `tfsdk:"policy_type"`
+	PortChannelConfiguration      basetypes.StringValue  `tfsdk:"port_channel_configuration"`
+	PortChannelDescription        basetypes.StringValue  `tfsdk:"port_channel_description"`
+	PortChannelId                 basetypes.StringValue  `tfsdk:"port_channel_id"`
+	PortChannelMode               basetypes.StringValue  `tfsdk:"port_channel_mode"`
+	PortTypeEdgeTrunk             basetypes.BoolValue    `tfsdk:"port_type_edge_trunk"`
+	Prefix                        basetypes.StringValue  `tfsdk:"prefix"`
+	Ptp                           basetypes.BoolValue    `tfsdk:"ptp"`
+	PtpProfile                    basetypes.StringValue  `tfsdk:"ptp_profile"`
+	PtpRole                       basetypes.BoolValue    `tfsdk:"ptp_role"`
+	PtpVlan                       basetypes.Int64Value   `tfsdk:"ptp_vlan"`
+	PvlanAllowedVlans             basetypes.StringValue  `tfsdk:"pvlan_allowed_vlans"`
+	PvlanMode                     basetypes.StringValue  `tfsdk:"pvlan_mode"`
+	PvlanNativeVlan               basetypes.Int64Value   `tfsdk:"pvlan_native_vlan"`
+	Qos                           basetypes.BoolValue    `tfsdk:"qos"`
+	QosPolicy                     basetypes.StringValue  `tfsdk:"qos_policy"`
+	QueuingPolicy                 basetypes.StringValue  `tfsdk:"queuing_policy"`
+	RoutingTag                    basetypes.StringValue  `tfsdk:"routing_tag"`
+	SecurityGroupProxy            basetypes.BoolValue    `tfsdk:"security_group_proxy"`
+	Speed                         basetypes.StringValue  `tfsdk:"speed"`
+	StormControl                  basetypes.BoolValue    `tfsdk:"storm_control"`
+	StormControlAction            basetypes.StringValue  `tfsdk:"storm_control_action"`
+	StormControlBroadcastLevel    basetypes.Float64Value `tfsdk:"storm_control_broadcast_level"`
+	StormControlBroadcastLevelPps basetypes.Int64Value   `tfsdk:"storm_control_broadcast_level_pps"`
+	StormControlMulticastLevel    basetypes.Float64Value `tfsdk:"storm_control_multicast_level"`
+	StormControlMulticastLevelPps basetypes.Int64Value   `tfsdk:"storm_control_multicast_level_pps"`
+	StormControlUnicastLevel      basetypes.Float64Value `tfsdk:"storm_control_unicast_level"`
+	StormControlUnicastLevelPps   basetypes.Int64Value   `tfsdk:"storm_control_unicast_level_pps"`
+	SwitchId                      basetypes.StringValue  `tfsdk:"switch_id"`
+	SwitchRole                    basetypes.StringValue  `tfsdk:"switch_role"`
+	TemplateConfig                basetypes.MapValue     `tfsdk:"template_config"`
+	TemplateName                  basetypes.StringValue  `tfsdk:"template_name"`
+	UnicastBandwidthPercent       basetypes.Int64Value   `tfsdk:"unicast_bandwidth_percent"`
+	V6prefix                      basetypes.Int64Value   `tfsdk:"v6prefix"`
+	VlanMapping                   basetypes.BoolValue    `tfsdk:"vlan_mapping"`
+	VlanMappingEntries            basetypes.ListValue    `tfsdk:"vlan_mapping_entries"`
+	VrfInterface                  basetypes.StringValue  `tfsdk:"vrf_interface"`
+	WanLink                       basetypes.BoolValue    `tfsdk:"wan_link"`
+	state                         attr.ValueState
 }
 
 func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 223)
+	attrTypes := make(map[string]tftypes.Type, 102)
 
 	var val tftypes.Value
 	var err error
 
-	attrTypes["config_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["config_network_os_type"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["access_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["admin_state"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["allowed_vlans"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["association_list"] = basetypes.ListType{
+		ElemType: AssociationListValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["bandwidth"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["bandwidth_capacity_percent"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["border_router"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["bpdu_filter"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["bpdu_guard"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["cdp"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["copy_description"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["debounce_linkup_timer"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["debounce_timer"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["duplex_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["error_detection_acl"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["extra_config"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["fec"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["fex_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["guard_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["if_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["igmp_group_ranges"] = basetypes.ListType{
+		ElemType: IgmpGroupRangesValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["inherit_bandwidth"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["interface_name"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["interface_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["meta"] = basetypes.MapType{
+	attrTypes["ip"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["ip_redirects"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["ipv6"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["ipv6_prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["lacp_port_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["lacp_rate"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["lacp_suspend"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["lacp_vpc_convergence"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["link_type"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["mapping_list"] = basetypes.ListType{
+		ElemType: MappingListValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["mask"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["mirror_config"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["monitor"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["mst_path_cost_list"] = basetypes.ListType{
+		ElemType: MstPathCostListValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["mst_port_prio_list"] = basetypes.ListType{
+		ElemType: MstPortPrioListValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["mtu"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["nbr_interface_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["nbr_switch_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["negotiate_auto"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["netflow"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["netflow_monitor"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["netflow_sampler"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["network_os_type"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["orphan_port"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["path_cost"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["peer1_member_ports"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["oper_data_admin_status"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_ip_address"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_mtu"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["oper_data_neighbors"] = basetypes.ListType{
-		ElemType: OperDataNeighborsValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["oper_data_operational_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_operational_status"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_peer_switch_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_port_channel_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["oper_data_speed"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_switch_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_vlan_range"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["oper_data_vrf_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_access_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_admin_state"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_advertise_loopback"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_advertise_subnet_in_underlay"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_allowed_vlans"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_anycast_interface_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_association_list"] = basetypes.ListType{
-		ElemType: PolicyAssociationListValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_auto_negotiate"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_bandwidth"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_bandwidth_capacity_percent"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_bfd"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_bfd_auth"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_bfd_auth_key"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_bfd_auth_key_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_bfd_echo_disable"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_border_router"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_bpdu_filter"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_bpdu_guard"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_cdp"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_copy_description"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_dci_routing_protocol"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_dci_routing_tag"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_debounce_linkup_timer"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_debounce_timer"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_deploy_dci_tracking"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_deploy_fabric_tracking"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_destination_prefix"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_device_tracking_policy"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_dhcp_server_address_1"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_dhcp_server_address_2"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_dhcp_server_address_3"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_dhcp_servers"] = basetypes.ListType{
-		ElemType: PolicyDhcpServersValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_disable_ip_redirects"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_duplex_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_enable_pim"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_error_detection_acl"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_extra_config"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_fabric_sub_interface"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_fabric_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_fec"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_fex_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_fhrp_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_flow_filter_inward"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_flow_filter_outward"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_flow_monitors"] = basetypes.ListType{
-		ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_guard_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_hsrp"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_group"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_group_v6"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_version"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_vip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_hsrp_vip_v6"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_if_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_igmp_group_ranges"] = basetypes.ListType{
-		ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_inherit_bandwidth"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_inherit_ttag"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ip_mask"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ip_redirects"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ipv4_pim"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ipv6"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ipv6_mask"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ipv6_pim"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ipv6_prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_ipv6_virtual_link_local_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_is_port_channel"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_is_service_reflect"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_is_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_isis_auth_keychain_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_isis_p2p"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_lacp_port_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_lacp_rate"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_lacp_suspend"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_lacp_vpc_convergence"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_link_state_routing"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_link_state_routing_tag"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_link_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_mac"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_mapping_list"] = basetypes.ListType{
-		ElemType: PolicyMappingListValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_mask"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_member_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_mirror_config"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_monitor"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_mpls_fabric"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_mst_path_cost_list"] = basetypes.ListType{
-		ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_mst_port_prio_list"] = basetypes.ListType{
-		ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_mtu"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_nbr_interface_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_nbr_switch_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_negotiate_auto"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_netflow"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_netflow_monitor"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_netflow_sampler"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_network_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_orphan_port"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ospf_area_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ospf_auth_key"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ospf_auth_key_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_outgoing_interface_list"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_path_cost"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_peer1_member_ports"] = basetypes.SetType{
+	attrTypes["peer1_port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["peer1_port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["peer1_port_channel_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["peer2_member_ports"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["policy_peer1_port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_peer1_port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_peer1_port_channel_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_peer2_member_ports"] = basetypes.SetType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
-	attrTypes["policy_peer2_port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_peer2_port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_peer2_port_channel_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_peer_switch_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_pfc"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_pfm_sd_boundary"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_pim_dr_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_pim_sparse"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_port_channel_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_port_channel_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_port_type_edge"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_port_type_edge_trunk"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ports"] = basetypes.SetType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
-	attrTypes["policy_preempt"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_prefix"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_prefix_v6"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_prefix_v6_lowercase"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_primary_interface"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_primary_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ptp"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ptp_profile"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_ptp_role"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_ptp_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_pvlan_allowed_vlans"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_pvlan_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_pvlan_native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_qos"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_qos_policy"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_queuing_policy"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_replication"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_replication_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_route_map_tag"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_router_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_routing_tag"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_secondary_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_secondary_ip_list"] = basetypes.ListType{
-		ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_security_group_proxy"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_source_interface_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_speed"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_storm_control"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_broadcast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_broadcast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_multicast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_multicast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_unicast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
-	attrTypes["policy_storm_control_unicast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_subnet_mask"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_switch_port_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_switch_role"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_tag"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_template_config"] = basetypes.MapType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
-	attrTypes["policy_template_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_trm_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_trm_v6_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["peer2_port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["peer2_port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["peer2_port_channel_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["peer_switch_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["pfc"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["pim_dr_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["pim_sparse"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["policy_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_unicast_bandwidth_percent"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_v6prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_vlan_id"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_vlan_mapping"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_vlan_mapping_entries"] = basetypes.ListType{
-		ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-	}.TerraformType(ctx)
-	attrTypes["policy_vlan_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrf_dhcp_1"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrf_dhcp_2"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrf_dhcp_3"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrf_interface"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrrp"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["policy_vrrp_group"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["policy_vrrp_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_vrrp_ip_v6"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["policy_wan_link"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["port_channel_configuration"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["port_channel_description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["port_channel_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["port_channel_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["port_type_edge_trunk"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["prefix"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["ptp"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["ptp_profile"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["ptp_role"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["ptp_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["pvlan_allowed_vlans"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["pvlan_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["pvlan_native_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["qos"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["qos_policy"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["queuing_policy"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["routing_tag"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["security_group_proxy"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["speed"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["storm_control"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["storm_control_action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["storm_control_broadcast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["storm_control_broadcast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["storm_control_multicast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["storm_control_multicast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["storm_control_unicast_level"] = basetypes.Float64Type{}.TerraformType(ctx)
+	attrTypes["storm_control_unicast_level_pps"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["switch_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_network_os_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_admin_state"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_crypto_profile_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_dci_interface"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_dest_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_extra_config"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_ipsec_profile"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_mss"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_mtu"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_peer_switch_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_remote_tunnel_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_src_interface"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_subnet_mask"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_template_config"] = basetypes.MapType{
+	attrTypes["switch_role"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["template_config"] = basetypes.MapType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["tunnel_policy_template_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_tunnel_ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_tunnel_prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["tunnel_policy_vrf_interface"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["template_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["unicast_bandwidth_percent"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["v6prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["vlan_mapping"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["vlan_mapping_entries"] = basetypes.ListType{
+		ElemType: VlanMappingEntriesValue{}.Type(ctx),
+	}.TerraformType(ctx)
+	attrTypes["vrf_interface"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["wan_link"] = basetypes.BoolType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 223)
+		vals := make(map[string]tftypes.Value, 102)
 
-		val, err = v.ConfigMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["config_mode"] = val
-
-		val, err = v.ConfigNetworkOsType.ToTerraformValue(ctx)
+		val, err = v.AccessVlan.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["config_network_os_type"] = val
+		vals["access_vlan"] = val
+
+		val, err = v.AdminState.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["admin_state"] = val
+
+		val, err = v.AllowedVlans.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["allowed_vlans"] = val
+
+		val, err = v.AssociationList.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["association_list"] = val
+
+		val, err = v.Bandwidth.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["bandwidth"] = val
+
+		val, err = v.BandwidthCapacityPercent.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["bandwidth_capacity_percent"] = val
+
+		val, err = v.BorderRouter.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["border_router"] = val
+
+		val, err = v.BpduFilter.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["bpdu_filter"] = val
+
+		val, err = v.BpduGuard.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["bpdu_guard"] = val
+
+		val, err = v.Cdp.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["cdp"] = val
+
+		val, err = v.CopyDescription.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["copy_description"] = val
+
+		val, err = v.DebounceLinkupTimer.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["debounce_linkup_timer"] = val
+
+		val, err = v.DebounceTimer.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["debounce_timer"] = val
+
+		val, err = v.Description.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["description"] = val
+
+		val, err = v.DuplexMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["duplex_mode"] = val
+
+		val, err = v.ErrorDetectionAcl.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["error_detection_acl"] = val
+
+		val, err = v.ExtraConfig.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["extra_config"] = val
+
+		val, err = v.Fec.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["fec"] = val
+
+		val, err = v.FexId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["fex_id"] = val
+
+		val, err = v.GuardMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["guard_mode"] = val
+
+		val, err = v.IfName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["if_name"] = val
+
+		val, err = v.IgmpGroupRanges.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["igmp_group_ranges"] = val
+
+		val, err = v.InheritBandwidth.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["inherit_bandwidth"] = val
 
 		val, err = v.InterfaceName.ToTerraformValue(ctx)
 
@@ -10585,1445 +5195,317 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["interface_type"] = val
 
-		val, err = v.Meta.ToTerraformValue(ctx)
+		val, err = v.Ip.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["meta"] = val
+		vals["ip"] = val
 
-		val, err = v.OperDataAdminStatus.ToTerraformValue(ctx)
+		val, err = v.IpRedirects.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_admin_status"] = val
+		vals["ip_redirects"] = val
 
-		val, err = v.OperDataIpAddress.ToTerraformValue(ctx)
+		val, err = v.Ipv6.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_ip_address"] = val
+		vals["ipv6"] = val
 
-		val, err = v.OperDataMode.ToTerraformValue(ctx)
+		val, err = v.Ipv6Prefix.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_mode"] = val
+		vals["ipv6_prefix"] = val
 
-		val, err = v.OperDataMtu.ToTerraformValue(ctx)
+		val, err = v.LacpPortPriority.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_mtu"] = val
+		vals["lacp_port_priority"] = val
 
-		val, err = v.OperDataNeighbors.ToTerraformValue(ctx)
+		val, err = v.LacpRate.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_neighbors"] = val
+		vals["lacp_rate"] = val
 
-		val, err = v.OperDataOperationalDescription.ToTerraformValue(ctx)
+		val, err = v.LacpSuspend.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_operational_description"] = val
+		vals["lacp_suspend"] = val
 
-		val, err = v.OperDataOperationalStatus.ToTerraformValue(ctx)
+		val, err = v.LacpVpcConvergence.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_operational_status"] = val
+		vals["lacp_vpc_convergence"] = val
 
-		val, err = v.OperDataPeerSwitchName.ToTerraformValue(ctx)
+		val, err = v.LinkType.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_peer_switch_name"] = val
+		vals["link_type"] = val
 
-		val, err = v.OperDataPortChannelId.ToTerraformValue(ctx)
+		val, err = v.MappingList.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_port_channel_id"] = val
+		vals["mapping_list"] = val
 
-		val, err = v.OperDataSpeed.ToTerraformValue(ctx)
+		val, err = v.Mask.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_speed"] = val
+		vals["mask"] = val
 
-		val, err = v.OperDataSwitchName.ToTerraformValue(ctx)
+		val, err = v.MirrorConfig.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_switch_name"] = val
+		vals["mirror_config"] = val
 
-		val, err = v.OperDataVlanRange.ToTerraformValue(ctx)
+		val, err = v.Mode.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_vlan_range"] = val
+		vals["mode"] = val
 
-		val, err = v.OperDataVrfName.ToTerraformValue(ctx)
+		val, err = v.Monitor.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["oper_data_vrf_name"] = val
+		vals["monitor"] = val
 
-		val, err = v.PolicyAccessVlan.ToTerraformValue(ctx)
+		val, err = v.MstPathCostList.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_access_vlan"] = val
+		vals["mst_path_cost_list"] = val
 
-		val, err = v.PolicyAction.ToTerraformValue(ctx)
+		val, err = v.MstPortPrioList.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_action"] = val
+		vals["mst_port_prio_list"] = val
 
-		val, err = v.PolicyAdminState.ToTerraformValue(ctx)
+		val, err = v.Mtu.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_admin_state"] = val
+		vals["mtu"] = val
 
-		val, err = v.PolicyAdvertiseLoopback.ToTerraformValue(ctx)
+		val, err = v.NativeVlan.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_advertise_loopback"] = val
+		vals["native_vlan"] = val
 
-		val, err = v.PolicyAdvertiseSubnetInUnderlay.ToTerraformValue(ctx)
+		val, err = v.NbrInterfaceName.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_advertise_subnet_in_underlay"] = val
+		vals["nbr_interface_name"] = val
 
-		val, err = v.PolicyAllowedVlans.ToTerraformValue(ctx)
+		val, err = v.NbrSwitchId.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_allowed_vlans"] = val
+		vals["nbr_switch_id"] = val
 
-		val, err = v.PolicyAnycastInterfaceName.ToTerraformValue(ctx)
+		val, err = v.NegotiateAuto.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_anycast_interface_name"] = val
+		vals["negotiate_auto"] = val
 
-		val, err = v.PolicyAssociationList.ToTerraformValue(ctx)
+		val, err = v.Netflow.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_association_list"] = val
+		vals["netflow"] = val
 
-		val, err = v.PolicyAutoNegotiate.ToTerraformValue(ctx)
+		val, err = v.NetflowMonitor.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_auto_negotiate"] = val
+		vals["netflow_monitor"] = val
 
-		val, err = v.PolicyBandwidth.ToTerraformValue(ctx)
+		val, err = v.NetflowSampler.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bandwidth"] = val
+		vals["netflow_sampler"] = val
 
-		val, err = v.PolicyBandwidthCapacityPercent.ToTerraformValue(ctx)
+		val, err = v.NetworkOsType.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bandwidth_capacity_percent"] = val
+		vals["network_os_type"] = val
 
-		val, err = v.PolicyBfd.ToTerraformValue(ctx)
+		val, err = v.OrphanPort.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bfd"] = val
+		vals["orphan_port"] = val
 
-		val, err = v.PolicyBfdAuth.ToTerraformValue(ctx)
+		val, err = v.PathCost.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bfd_auth"] = val
+		vals["path_cost"] = val
 
-		val, err = v.PolicyBfdAuthKey.ToTerraformValue(ctx)
+		val, err = v.Peer1MemberPorts.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bfd_auth_key"] = val
+		vals["peer1_member_ports"] = val
 
-		val, err = v.PolicyBfdAuthKeyId.ToTerraformValue(ctx)
+		val, err = v.Peer1PortChannelConfiguration.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bfd_auth_key_id"] = val
+		vals["peer1_port_channel_configuration"] = val
 
-		val, err = v.PolicyBfdEchoDisable.ToTerraformValue(ctx)
+		val, err = v.Peer1PortChannelDescription.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bfd_echo_disable"] = val
+		vals["peer1_port_channel_description"] = val
 
-		val, err = v.PolicyBorderRouter.ToTerraformValue(ctx)
+		val, err = v.Peer1PortChannelId.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_border_router"] = val
+		vals["peer1_port_channel_id"] = val
 
-		val, err = v.PolicyBpduFilter.ToTerraformValue(ctx)
+		val, err = v.Peer2MemberPorts.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bpdu_filter"] = val
+		vals["peer2_member_ports"] = val
 
-		val, err = v.PolicyBpduGuard.ToTerraformValue(ctx)
+		val, err = v.Peer2PortChannelConfiguration.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_bpdu_guard"] = val
+		vals["peer2_port_channel_configuration"] = val
 
-		val, err = v.PolicyCdp.ToTerraformValue(ctx)
+		val, err = v.Peer2PortChannelDescription.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_cdp"] = val
+		vals["peer2_port_channel_description"] = val
 
-		val, err = v.PolicyCopyDescription.ToTerraformValue(ctx)
+		val, err = v.Peer2PortChannelId.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_copy_description"] = val
+		vals["peer2_port_channel_id"] = val
 
-		val, err = v.PolicyDciRoutingProtocol.ToTerraformValue(ctx)
+		val, err = v.PeerSwitchId.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_dci_routing_protocol"] = val
+		vals["peer_switch_id"] = val
 
-		val, err = v.PolicyDciRoutingTag.ToTerraformValue(ctx)
+		val, err = v.Pfc.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_dci_routing_tag"] = val
+		vals["pfc"] = val
 
-		val, err = v.PolicyDebounceLinkupTimer.ToTerraformValue(ctx)
+		val, err = v.PimDrPriority.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_debounce_linkup_timer"] = val
+		vals["pim_dr_priority"] = val
 
-		val, err = v.PolicyDebounceTimer.ToTerraformValue(ctx)
+		val, err = v.PimSparse.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_debounce_timer"] = val
-
-		val, err = v.PolicyDeployDciTracking.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_deploy_dci_tracking"] = val
-
-		val, err = v.PolicyDeployFabricTracking.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_deploy_fabric_tracking"] = val
-
-		val, err = v.PolicyDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_description"] = val
-
-		val, err = v.PolicyDestinationPrefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_destination_prefix"] = val
-
-		val, err = v.PolicyDeviceTrackingPolicy.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_device_tracking_policy"] = val
-
-		val, err = v.PolicyDhcpServerAddress1.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_dhcp_server_address_1"] = val
-
-		val, err = v.PolicyDhcpServerAddress2.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_dhcp_server_address_2"] = val
-
-		val, err = v.PolicyDhcpServerAddress3.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_dhcp_server_address_3"] = val
-
-		val, err = v.PolicyDhcpServers.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_dhcp_servers"] = val
-
-		val, err = v.PolicyDisableIpRedirects.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_disable_ip_redirects"] = val
-
-		val, err = v.PolicyDuplexMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_duplex_mode"] = val
-
-		val, err = v.PolicyEnablePim.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_enable_pim"] = val
-
-		val, err = v.PolicyErrorDetectionAcl.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_error_detection_acl"] = val
-
-		val, err = v.PolicyExtraConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_extra_config"] = val
-
-		val, err = v.PolicyFabricSubInterface.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_fabric_sub_interface"] = val
-
-		val, err = v.PolicyFabricType.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_fabric_type"] = val
-
-		val, err = v.PolicyFec.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_fec"] = val
-
-		val, err = v.PolicyFexId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_fex_id"] = val
-
-		val, err = v.PolicyFhrpPriority.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_fhrp_priority"] = val
-
-		val, err = v.PolicyFlowFilterInward.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_flow_filter_inward"] = val
-
-		val, err = v.PolicyFlowFilterOutward.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_flow_filter_outward"] = val
-
-		val, err = v.PolicyFlowMonitors.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_flow_monitors"] = val
-
-		val, err = v.PolicyGuardMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_guard_mode"] = val
-
-		val, err = v.PolicyHsrp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp"] = val
-
-		val, err = v.PolicyHsrpGroup.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_group"] = val
-
-		val, err = v.PolicyHsrpGroupV6.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_group_v6"] = val
-
-		val, err = v.PolicyHsrpPriority.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_priority"] = val
-
-		val, err = v.PolicyHsrpVersion.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_version"] = val
-
-		val, err = v.PolicyHsrpVip.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_vip"] = val
-
-		val, err = v.PolicyHsrpVipV6.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_hsrp_vip_v6"] = val
-
-		val, err = v.PolicyIfName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_if_name"] = val
-
-		val, err = v.PolicyIgmpGroupRanges.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_igmp_group_ranges"] = val
-
-		val, err = v.PolicyInheritBandwidth.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_inherit_bandwidth"] = val
-
-		val, err = v.PolicyInheritTtag.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_inherit_ttag"] = val
-
-		val, err = v.PolicyIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ip"] = val
-
-		val, err = v.PolicyIpMask.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ip_mask"] = val
-
-		val, err = v.PolicyIpRedirects.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ip_redirects"] = val
-
-		val, err = v.PolicyIpv4Pim.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv4_pim"] = val
-
-		val, err = v.PolicyIpv6.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv6"] = val
-
-		val, err = v.PolicyIpv6Mask.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv6_mask"] = val
-
-		val, err = v.PolicyIpv6Pim.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv6_pim"] = val
-
-		val, err = v.PolicyIpv6Prefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv6_prefix"] = val
-
-		val, err = v.PolicyIpv6VirtualLinkLocalIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ipv6_virtual_link_local_ip"] = val
-
-		val, err = v.PolicyIsPortChannel.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_is_port_channel"] = val
-
-		val, err = v.PolicyIsServiceReflect.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_is_service_reflect"] = val
-
-		val, err = v.PolicyIsType.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_is_type"] = val
-
-		val, err = v.PolicyIsisAuthKeychainName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_isis_auth_keychain_name"] = val
-
-		val, err = v.PolicyIsisP2p.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_isis_p2p"] = val
-
-		val, err = v.PolicyLacpPortPriority.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_lacp_port_priority"] = val
-
-		val, err = v.PolicyLacpRate.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_lacp_rate"] = val
-
-		val, err = v.PolicyLacpSuspend.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_lacp_suspend"] = val
-
-		val, err = v.PolicyLacpVpcConvergence.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_lacp_vpc_convergence"] = val
-
-		val, err = v.PolicyLinkStateRouting.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_link_state_routing"] = val
-
-		val, err = v.PolicyLinkStateRoutingTag.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_link_state_routing_tag"] = val
-
-		val, err = v.PolicyLinkType.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_link_type"] = val
-
-		val, err = v.PolicyMac.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mac"] = val
-
-		val, err = v.PolicyMappingList.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mapping_list"] = val
-
-		val, err = v.PolicyMask.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mask"] = val
-
-		val, err = v.PolicyMemberDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_member_description"] = val
-
-		val, err = v.PolicyMirrorConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mirror_config"] = val
-
-		val, err = v.PolicyMonitor.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_monitor"] = val
-
-		val, err = v.PolicyMplsFabric.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mpls_fabric"] = val
-
-		val, err = v.PolicyMstPathCostList.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mst_path_cost_list"] = val
-
-		val, err = v.PolicyMstPortPrioList.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mst_port_prio_list"] = val
-
-		val, err = v.PolicyMtu.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_mtu"] = val
-
-		val, err = v.PolicyNativeVlan.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_native_vlan"] = val
-
-		val, err = v.PolicyNbrInterfaceName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_nbr_interface_name"] = val
-
-		val, err = v.PolicyNbrSwitchId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_nbr_switch_id"] = val
-
-		val, err = v.PolicyNegotiateAuto.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_negotiate_auto"] = val
-
-		val, err = v.PolicyNetflow.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_netflow"] = val
-
-		val, err = v.PolicyNetflowMonitor.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_netflow_monitor"] = val
-
-		val, err = v.PolicyNetflowSampler.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_netflow_sampler"] = val
-
-		val, err = v.PolicyNetworkName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_network_name"] = val
-
-		val, err = v.PolicyOrphanPort.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_orphan_port"] = val
-
-		val, err = v.PolicyOspfAreaId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ospf_area_id"] = val
-
-		val, err = v.PolicyOspfAuthKey.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ospf_auth_key"] = val
-
-		val, err = v.PolicyOspfAuthKeyId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ospf_auth_key_id"] = val
-
-		val, err = v.PolicyOutgoingInterfaceList.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_outgoing_interface_list"] = val
-
-		val, err = v.PolicyPathCost.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_path_cost"] = val
-
-		val, err = v.PolicyPeer1MemberPorts.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer1_member_ports"] = val
-
-		val, err = v.PolicyPeer1PortChannelConfiguration.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer1_port_channel_configuration"] = val
-
-		val, err = v.PolicyPeer1PortChannelDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer1_port_channel_description"] = val
-
-		val, err = v.PolicyPeer1PortChannelId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer1_port_channel_id"] = val
-
-		val, err = v.PolicyPeer2MemberPorts.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer2_member_ports"] = val
-
-		val, err = v.PolicyPeer2PortChannelConfiguration.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer2_port_channel_configuration"] = val
-
-		val, err = v.PolicyPeer2PortChannelDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer2_port_channel_description"] = val
-
-		val, err = v.PolicyPeer2PortChannelId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer2_port_channel_id"] = val
-
-		val, err = v.PolicyPeerSwitchId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_peer_switch_id"] = val
-
-		val, err = v.PolicyPfc.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pfc"] = val
-
-		val, err = v.PolicyPfmSdBoundary.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pfm_sd_boundary"] = val
-
-		val, err = v.PolicyPimDrPriority.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pim_dr_priority"] = val
-
-		val, err = v.PolicyPimSparse.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pim_sparse"] = val
-
-		val, err = v.PolicyPortChannelConfiguration.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_channel_configuration"] = val
-
-		val, err = v.PolicyPortChannelDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_channel_description"] = val
-
-		val, err = v.PolicyPortChannelId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_channel_id"] = val
-
-		val, err = v.PolicyPortChannelMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_channel_mode"] = val
-
-		val, err = v.PolicyPortTypeEdge.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_type_edge"] = val
-
-		val, err = v.PolicyPortTypeEdgeTrunk.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_port_type_edge_trunk"] = val
-
-		val, err = v.PolicyPorts.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ports"] = val
-
-		val, err = v.PolicyPreempt.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_preempt"] = val
-
-		val, err = v.PolicyPrefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_prefix"] = val
-
-		val, err = v.PolicyPrefixV6.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_prefix_v6"] = val
-
-		val, err = v.PolicyPrefixV6Lowercase.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_prefix_v6_lowercase"] = val
-
-		val, err = v.PolicyPrimaryInterface.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_primary_interface"] = val
-
-		val, err = v.PolicyPrimaryIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_primary_ip"] = val
-
-		val, err = v.PolicyPtp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ptp"] = val
-
-		val, err = v.PolicyPtpProfile.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ptp_profile"] = val
-
-		val, err = v.PolicyPtpRole.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ptp_role"] = val
-
-		val, err = v.PolicyPtpVlan.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_ptp_vlan"] = val
-
-		val, err = v.PolicyPvlanAllowedVlans.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pvlan_allowed_vlans"] = val
-
-		val, err = v.PolicyPvlanMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pvlan_mode"] = val
-
-		val, err = v.PolicyPvlanNativeVlan.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_pvlan_native_vlan"] = val
-
-		val, err = v.PolicyQos.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_qos"] = val
-
-		val, err = v.PolicyQosPolicy.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_qos_policy"] = val
-
-		val, err = v.PolicyQueuingPolicy.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_queuing_policy"] = val
-
-		val, err = v.PolicyReplication.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_replication"] = val
-
-		val, err = v.PolicyReplicationMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_replication_mode"] = val
-
-		val, err = v.PolicyRouteMapTag.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_route_map_tag"] = val
-
-		val, err = v.PolicyRouterId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_router_id"] = val
-
-		val, err = v.PolicyRoutingTag.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_routing_tag"] = val
-
-		val, err = v.PolicySecondaryIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_secondary_ip"] = val
-
-		val, err = v.PolicySecondaryIpList.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_secondary_ip_list"] = val
-
-		val, err = v.PolicySecurityGroupProxy.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_security_group_proxy"] = val
-
-		val, err = v.PolicySourceInterfaceName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_source_interface_name"] = val
-
-		val, err = v.PolicySpeed.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_speed"] = val
-
-		val, err = v.PolicyStormControl.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control"] = val
-
-		val, err = v.PolicyStormControlAction.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_action"] = val
-
-		val, err = v.PolicyStormControlBroadcastLevel.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_broadcast_level"] = val
-
-		val, err = v.PolicyStormControlBroadcastLevelPps.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_broadcast_level_pps"] = val
-
-		val, err = v.PolicyStormControlMulticastLevel.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_multicast_level"] = val
-
-		val, err = v.PolicyStormControlMulticastLevelPps.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_multicast_level_pps"] = val
-
-		val, err = v.PolicyStormControlUnicastLevel.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_unicast_level"] = val
-
-		val, err = v.PolicyStormControlUnicastLevelPps.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_storm_control_unicast_level_pps"] = val
-
-		val, err = v.PolicySubnetMask.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_subnet_mask"] = val
-
-		val, err = v.PolicySwitchPortMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_switch_port_mode"] = val
-
-		val, err = v.PolicySwitchRole.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_switch_role"] = val
-
-		val, err = v.PolicyTag.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_tag"] = val
-
-		val, err = v.PolicyTemplateConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_template_config"] = val
-
-		val, err = v.PolicyTemplateName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_template_name"] = val
-
-		val, err = v.PolicyTrmEnabled.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_trm_enabled"] = val
-
-		val, err = v.PolicyTrmV6Enabled.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_trm_v6_enabled"] = val
+		vals["pim_sparse"] = val
 
 		val, err = v.PolicyType.ToTerraformValue(ctx)
 
@@ -12033,125 +5515,221 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["policy_type"] = val
 
-		val, err = v.PolicyUnicastBandwidthPercent.ToTerraformValue(ctx)
+		val, err = v.PortChannelConfiguration.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_unicast_bandwidth_percent"] = val
+		vals["port_channel_configuration"] = val
 
-		val, err = v.PolicyV6prefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_v6prefix"] = val
-
-		val, err = v.PolicyVlanId.ToTerraformValue(ctx)
+		val, err = v.PortChannelDescription.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vlan_id"] = val
+		vals["port_channel_description"] = val
 
-		val, err = v.PolicyVlanMapping.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vlan_mapping"] = val
-
-		val, err = v.PolicyVlanMappingEntries.ToTerraformValue(ctx)
+		val, err = v.PortChannelId.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vlan_mapping_entries"] = val
+		vals["port_channel_id"] = val
 
-		val, err = v.PolicyVlanName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vlan_name"] = val
-
-		val, err = v.PolicyVrfDhcp1.ToTerraformValue(ctx)
+		val, err = v.PortChannelMode.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vrf_dhcp_1"] = val
+		vals["port_channel_mode"] = val
 
-		val, err = v.PolicyVrfDhcp2.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vrf_dhcp_2"] = val
-
-		val, err = v.PolicyVrfDhcp3.ToTerraformValue(ctx)
+		val, err = v.PortTypeEdgeTrunk.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vrf_dhcp_3"] = val
+		vals["port_type_edge_trunk"] = val
 
-		val, err = v.PolicyVrfInterface.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vrf_interface"] = val
-
-		val, err = v.PolicyVrrp.ToTerraformValue(ctx)
+		val, err = v.Prefix.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vrrp"] = val
+		vals["prefix"] = val
 
-		val, err = v.PolicyVrrpGroup.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vrrp_group"] = val
-
-		val, err = v.PolicyVrrpIp.ToTerraformValue(ctx)
+		val, err = v.Ptp.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_vrrp_ip"] = val
+		vals["ptp"] = val
 
-		val, err = v.PolicyVrrpIpV6.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["policy_vrrp_ip_v6"] = val
-
-		val, err = v.PolicyWanLink.ToTerraformValue(ctx)
+		val, err = v.PtpProfile.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["policy_wan_link"] = val
+		vals["ptp_profile"] = val
+
+		val, err = v.PtpRole.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["ptp_role"] = val
+
+		val, err = v.PtpVlan.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["ptp_vlan"] = val
+
+		val, err = v.PvlanAllowedVlans.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["pvlan_allowed_vlans"] = val
+
+		val, err = v.PvlanMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["pvlan_mode"] = val
+
+		val, err = v.PvlanNativeVlan.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["pvlan_native_vlan"] = val
+
+		val, err = v.Qos.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["qos"] = val
+
+		val, err = v.QosPolicy.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["qos_policy"] = val
+
+		val, err = v.QueuingPolicy.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["queuing_policy"] = val
+
+		val, err = v.RoutingTag.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["routing_tag"] = val
+
+		val, err = v.SecurityGroupProxy.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["security_group_proxy"] = val
+
+		val, err = v.Speed.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["speed"] = val
+
+		val, err = v.StormControl.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control"] = val
+
+		val, err = v.StormControlAction.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_action"] = val
+
+		val, err = v.StormControlBroadcastLevel.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_broadcast_level"] = val
+
+		val, err = v.StormControlBroadcastLevelPps.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_broadcast_level_pps"] = val
+
+		val, err = v.StormControlMulticastLevel.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_multicast_level"] = val
+
+		val, err = v.StormControlMulticastLevelPps.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_multicast_level_pps"] = val
+
+		val, err = v.StormControlUnicastLevel.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_unicast_level"] = val
+
+		val, err = v.StormControlUnicastLevelPps.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["storm_control_unicast_level_pps"] = val
 
 		val, err = v.SwitchId.ToTerraformValue(ctx)
 
@@ -12161,181 +5739,77 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["switch_id"] = val
 
-		val, err = v.TunnelMode.ToTerraformValue(ctx)
+		val, err = v.SwitchRole.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_mode"] = val
+		vals["switch_role"] = val
 
-		val, err = v.TunnelNetworkOsType.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_network_os_type"] = val
-
-		val, err = v.TunnelPolicyAdminState.ToTerraformValue(ctx)
+		val, err = v.TemplateConfig.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_admin_state"] = val
+		vals["template_config"] = val
 
-		val, err = v.TunnelPolicyCryptoProfileName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_crypto_profile_name"] = val
-
-		val, err = v.TunnelPolicyDciInterface.ToTerraformValue(ctx)
+		val, err = v.TemplateName.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_dci_interface"] = val
+		vals["template_name"] = val
 
-		val, err = v.TunnelPolicyDescription.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_description"] = val
-
-		val, err = v.TunnelPolicyDestIp.ToTerraformValue(ctx)
+		val, err = v.UnicastBandwidthPercent.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_dest_ip"] = val
+		vals["unicast_bandwidth_percent"] = val
 
-		val, err = v.TunnelPolicyExtraConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_extra_config"] = val
-
-		val, err = v.TunnelPolicyIp.ToTerraformValue(ctx)
+		val, err = v.V6prefix.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_ip"] = val
+		vals["v6prefix"] = val
 
-		val, err = v.TunnelPolicyIpsecProfile.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_ipsec_profile"] = val
-
-		val, err = v.TunnelPolicyMss.ToTerraformValue(ctx)
+		val, err = v.VlanMapping.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_mss"] = val
+		vals["vlan_mapping"] = val
 
-		val, err = v.TunnelPolicyMtu.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_mtu"] = val
-
-		val, err = v.TunnelPolicyPeerSwitchId.ToTerraformValue(ctx)
+		val, err = v.VlanMappingEntries.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_peer_switch_id"] = val
+		vals["vlan_mapping_entries"] = val
 
-		val, err = v.TunnelPolicyRemoteTunnelIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_remote_tunnel_ip"] = val
-
-		val, err = v.TunnelPolicySrcInterface.ToTerraformValue(ctx)
+		val, err = v.VrfInterface.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_src_interface"] = val
+		vals["vrf_interface"] = val
 
-		val, err = v.TunnelPolicySubnetMask.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_subnet_mask"] = val
-
-		val, err = v.TunnelPolicyTemplateConfig.ToTerraformValue(ctx)
+		val, err = v.WanLink.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["tunnel_policy_template_config"] = val
-
-		val, err = v.TunnelPolicyTemplateName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_template_name"] = val
-
-		val, err = v.TunnelPolicyTunnelIp.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_tunnel_ip"] = val
-
-		val, err = v.TunnelPolicyTunnelPrefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_tunnel_prefix"] = val
-
-		val, err = v.TunnelPolicyType.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_type"] = val
-
-		val, err = v.TunnelPolicyVrfInterface.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["tunnel_policy_vrf_interface"] = val
+		vals["wan_link"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -12366,2184 +5840,712 @@ func (v InterfacesValue) String() string {
 func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	operDataNeighbors := types.ListValueMust(
-		OperDataNeighborsType{
+	associationList := types.ListValueMust(
+		AssociationListType{
 			basetypes.ObjectType{
-				AttrTypes: OperDataNeighborsValue{}.AttributeTypes(ctx),
+				AttrTypes: AssociationListValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.OperDataNeighbors.Elements(),
+		v.AssociationList.Elements(),
 	)
 
-	if v.OperDataNeighbors.IsNull() {
-		operDataNeighbors = types.ListNull(
-			OperDataNeighborsType{
+	if v.AssociationList.IsNull() {
+		associationList = types.ListNull(
+			AssociationListType{
 				basetypes.ObjectType{
-					AttrTypes: OperDataNeighborsValue{}.AttributeTypes(ctx),
+					AttrTypes: AssociationListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.OperDataNeighbors.IsUnknown() {
-		operDataNeighbors = types.ListUnknown(
-			OperDataNeighborsType{
+	if v.AssociationList.IsUnknown() {
+		associationList = types.ListUnknown(
+			AssociationListType{
 				basetypes.ObjectType{
-					AttrTypes: OperDataNeighborsValue{}.AttributeTypes(ctx),
+					AttrTypes: AssociationListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyAssociationList := types.ListValueMust(
-		PolicyAssociationListType{
+	igmpGroupRanges := types.ListValueMust(
+		IgmpGroupRangesType{
 			basetypes.ObjectType{
-				AttrTypes: PolicyAssociationListValue{}.AttributeTypes(ctx),
+				AttrTypes: IgmpGroupRangesValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.PolicyAssociationList.Elements(),
+		v.IgmpGroupRanges.Elements(),
 	)
 
-	if v.PolicyAssociationList.IsNull() {
-		policyAssociationList = types.ListNull(
-			PolicyAssociationListType{
+	if v.IgmpGroupRanges.IsNull() {
+		igmpGroupRanges = types.ListNull(
+			IgmpGroupRangesType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyAssociationListValue{}.AttributeTypes(ctx),
+					AttrTypes: IgmpGroupRangesValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.PolicyAssociationList.IsUnknown() {
-		policyAssociationList = types.ListUnknown(
-			PolicyAssociationListType{
+	if v.IgmpGroupRanges.IsUnknown() {
+		igmpGroupRanges = types.ListUnknown(
+			IgmpGroupRangesType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyAssociationListValue{}.AttributeTypes(ctx),
+					AttrTypes: IgmpGroupRangesValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyDhcpServers := types.ListValueMust(
-		PolicyDhcpServersType{
+	mappingList := types.ListValueMust(
+		MappingListType{
 			basetypes.ObjectType{
-				AttrTypes: PolicyDhcpServersValue{}.AttributeTypes(ctx),
+				AttrTypes: MappingListValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.PolicyDhcpServers.Elements(),
+		v.MappingList.Elements(),
 	)
 
-	if v.PolicyDhcpServers.IsNull() {
-		policyDhcpServers = types.ListNull(
-			PolicyDhcpServersType{
+	if v.MappingList.IsNull() {
+		mappingList = types.ListNull(
+			MappingListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyDhcpServersValue{}.AttributeTypes(ctx),
+					AttrTypes: MappingListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.PolicyDhcpServers.IsUnknown() {
-		policyDhcpServers = types.ListUnknown(
-			PolicyDhcpServersType{
+	if v.MappingList.IsUnknown() {
+		mappingList = types.ListUnknown(
+			MappingListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyDhcpServersValue{}.AttributeTypes(ctx),
+					AttrTypes: MappingListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyFlowMonitors := types.ListValueMust(
-		PolicyFlowMonitorsType{
+	mstPathCostList := types.ListValueMust(
+		MstPathCostListType{
 			basetypes.ObjectType{
-				AttrTypes: PolicyFlowMonitorsValue{}.AttributeTypes(ctx),
+				AttrTypes: MstPathCostListValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.PolicyFlowMonitors.Elements(),
+		v.MstPathCostList.Elements(),
 	)
 
-	if v.PolicyFlowMonitors.IsNull() {
-		policyFlowMonitors = types.ListNull(
-			PolicyFlowMonitorsType{
+	if v.MstPathCostList.IsNull() {
+		mstPathCostList = types.ListNull(
+			MstPathCostListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyFlowMonitorsValue{}.AttributeTypes(ctx),
+					AttrTypes: MstPathCostListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.PolicyFlowMonitors.IsUnknown() {
-		policyFlowMonitors = types.ListUnknown(
-			PolicyFlowMonitorsType{
+	if v.MstPathCostList.IsUnknown() {
+		mstPathCostList = types.ListUnknown(
+			MstPathCostListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyFlowMonitorsValue{}.AttributeTypes(ctx),
+					AttrTypes: MstPathCostListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyIgmpGroupRanges := types.ListValueMust(
-		PolicyIgmpGroupRangesType{
+	mstPortPrioList := types.ListValueMust(
+		MstPortPrioListType{
 			basetypes.ObjectType{
-				AttrTypes: PolicyIgmpGroupRangesValue{}.AttributeTypes(ctx),
+				AttrTypes: MstPortPrioListValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.PolicyIgmpGroupRanges.Elements(),
+		v.MstPortPrioList.Elements(),
 	)
 
-	if v.PolicyIgmpGroupRanges.IsNull() {
-		policyIgmpGroupRanges = types.ListNull(
-			PolicyIgmpGroupRangesType{
+	if v.MstPortPrioList.IsNull() {
+		mstPortPrioList = types.ListNull(
+			MstPortPrioListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyIgmpGroupRangesValue{}.AttributeTypes(ctx),
+					AttrTypes: MstPortPrioListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.PolicyIgmpGroupRanges.IsUnknown() {
-		policyIgmpGroupRanges = types.ListUnknown(
-			PolicyIgmpGroupRangesType{
+	if v.MstPortPrioList.IsUnknown() {
+		mstPortPrioList = types.ListUnknown(
+			MstPortPrioListType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyIgmpGroupRangesValue{}.AttributeTypes(ctx),
+					AttrTypes: MstPortPrioListValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyMappingList := types.ListValueMust(
-		PolicyMappingListType{
+	vlanMappingEntries := types.ListValueMust(
+		VlanMappingEntriesType{
 			basetypes.ObjectType{
-				AttrTypes: PolicyMappingListValue{}.AttributeTypes(ctx),
+				AttrTypes: VlanMappingEntriesValue{}.AttributeTypes(ctx),
 			},
 		},
-		v.PolicyMappingList.Elements(),
+		v.VlanMappingEntries.Elements(),
 	)
 
-	if v.PolicyMappingList.IsNull() {
-		policyMappingList = types.ListNull(
-			PolicyMappingListType{
+	if v.VlanMappingEntries.IsNull() {
+		vlanMappingEntries = types.ListNull(
+			VlanMappingEntriesType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyMappingListValue{}.AttributeTypes(ctx),
+					AttrTypes: VlanMappingEntriesValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	if v.PolicyMappingList.IsUnknown() {
-		policyMappingList = types.ListUnknown(
-			PolicyMappingListType{
+	if v.VlanMappingEntries.IsUnknown() {
+		vlanMappingEntries = types.ListUnknown(
+			VlanMappingEntriesType{
 				basetypes.ObjectType{
-					AttrTypes: PolicyMappingListValue{}.AttributeTypes(ctx),
+					AttrTypes: VlanMappingEntriesValue{}.AttributeTypes(ctx),
 				},
 			},
 		)
 	}
 
-	policyMstPathCostList := types.ListValueMust(
-		PolicyMstPathCostListType{
-			basetypes.ObjectType{
-				AttrTypes: PolicyMstPathCostListValue{}.AttributeTypes(ctx),
-			},
-		},
-		v.PolicyMstPathCostList.Elements(),
-	)
-
-	if v.PolicyMstPathCostList.IsNull() {
-		policyMstPathCostList = types.ListNull(
-			PolicyMstPathCostListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyMstPathCostListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	if v.PolicyMstPathCostList.IsUnknown() {
-		policyMstPathCostList = types.ListUnknown(
-			PolicyMstPathCostListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyMstPathCostListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	policyMstPortPrioList := types.ListValueMust(
-		PolicyMstPortPrioListType{
-			basetypes.ObjectType{
-				AttrTypes: PolicyMstPortPrioListValue{}.AttributeTypes(ctx),
-			},
-		},
-		v.PolicyMstPortPrioList.Elements(),
-	)
-
-	if v.PolicyMstPortPrioList.IsNull() {
-		policyMstPortPrioList = types.ListNull(
-			PolicyMstPortPrioListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyMstPortPrioListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	if v.PolicyMstPortPrioList.IsUnknown() {
-		policyMstPortPrioList = types.ListUnknown(
-			PolicyMstPortPrioListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyMstPortPrioListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	policySecondaryIpList := types.ListValueMust(
-		PolicySecondaryIpListType{
-			basetypes.ObjectType{
-				AttrTypes: PolicySecondaryIpListValue{}.AttributeTypes(ctx),
-			},
-		},
-		v.PolicySecondaryIpList.Elements(),
-	)
-
-	if v.PolicySecondaryIpList.IsNull() {
-		policySecondaryIpList = types.ListNull(
-			PolicySecondaryIpListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicySecondaryIpListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	if v.PolicySecondaryIpList.IsUnknown() {
-		policySecondaryIpList = types.ListUnknown(
-			PolicySecondaryIpListType{
-				basetypes.ObjectType{
-					AttrTypes: PolicySecondaryIpListValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	policyVlanMappingEntries := types.ListValueMust(
-		PolicyVlanMappingEntriesType{
-			basetypes.ObjectType{
-				AttrTypes: PolicyVlanMappingEntriesValue{}.AttributeTypes(ctx),
-			},
-		},
-		v.PolicyVlanMappingEntries.Elements(),
-	)
-
-	if v.PolicyVlanMappingEntries.IsNull() {
-		policyVlanMappingEntries = types.ListNull(
-			PolicyVlanMappingEntriesType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyVlanMappingEntriesValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	if v.PolicyVlanMappingEntries.IsUnknown() {
-		policyVlanMappingEntries = types.ListUnknown(
-			PolicyVlanMappingEntriesType{
-				basetypes.ObjectType{
-					AttrTypes: PolicyVlanMappingEntriesValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	var metaVal basetypes.MapValue
+	var peer1MemberPortsVal basetypes.SetValue
 	switch {
-	case v.Meta.IsUnknown():
-		metaVal = types.MapUnknown(types.StringType)
-	case v.Meta.IsNull():
-		metaVal = types.MapNull(types.StringType)
+	case v.Peer1MemberPorts.IsUnknown():
+		peer1MemberPortsVal = types.SetUnknown(types.StringType)
+	case v.Peer1MemberPorts.IsNull():
+		peer1MemberPortsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		metaVal, d = types.MapValue(types.StringType, v.Meta.Elements())
+		peer1MemberPortsVal, d = types.SetValue(types.StringType, v.Peer1MemberPorts.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
+			"access_vlan":   basetypes.Int64Type{},
+			"admin_state":   basetypes.BoolType{},
+			"allowed_vlans": basetypes.StringType{},
+			"association_list": basetypes.ListType{
+				ElemType: AssociationListValue{}.Type(ctx),
+			},
+			"bandwidth":                  basetypes.Int64Type{},
+			"bandwidth_capacity_percent": basetypes.Int64Type{},
+			"border_router":              basetypes.BoolType{},
+			"bpdu_filter":                basetypes.StringType{},
+			"bpdu_guard":                 basetypes.StringType{},
+			"cdp":                        basetypes.BoolType{},
+			"copy_description":           basetypes.BoolType{},
+			"debounce_linkup_timer":      basetypes.Int64Type{},
+			"debounce_timer":             basetypes.Int64Type{},
+			"description":                basetypes.StringType{},
+			"duplex_mode":                basetypes.StringType{},
+			"error_detection_acl":        basetypes.BoolType{},
+			"extra_config":               basetypes.StringType{},
+			"fec":                        basetypes.StringType{},
+			"fex_id":                     basetypes.Int64Type{},
+			"guard_mode":                 basetypes.StringType{},
+			"if_name":                    basetypes.StringType{},
+			"igmp_group_ranges": basetypes.ListType{
+				ElemType: IgmpGroupRangesValue{}.Type(ctx),
+			},
+			"inherit_bandwidth":    basetypes.Int64Type{},
+			"interface_name":       basetypes.StringType{},
+			"interface_type":       basetypes.StringType{},
+			"ip":                   basetypes.StringType{},
+			"ip_redirects":         basetypes.BoolType{},
+			"ipv6":                 basetypes.StringType{},
+			"ipv6_prefix":          basetypes.Int64Type{},
+			"lacp_port_priority":   basetypes.Int64Type{},
+			"lacp_rate":            basetypes.StringType{},
+			"lacp_suspend":         basetypes.BoolType{},
+			"lacp_vpc_convergence": basetypes.BoolType{},
+			"link_type":            basetypes.StringType{},
+			"mapping_list": basetypes.ListType{
+				ElemType: MappingListValue{}.Type(ctx),
+			},
+			"mask":          basetypes.StringType{},
+			"mirror_config": basetypes.BoolType{},
+			"mode":          basetypes.StringType{},
+			"monitor":       basetypes.BoolType{},
+			"mst_path_cost_list": basetypes.ListType{
+				ElemType: MstPathCostListValue{}.Type(ctx),
+			},
+			"mst_port_prio_list": basetypes.ListType{
+				ElemType: MstPortPrioListValue{}.Type(ctx),
+			},
+			"mtu":                basetypes.StringType{},
+			"native_vlan":        basetypes.Int64Type{},
+			"nbr_interface_name": basetypes.StringType{},
+			"nbr_switch_id":      basetypes.StringType{},
+			"negotiate_auto":     basetypes.BoolType{},
+			"netflow":            basetypes.BoolType{},
+			"netflow_monitor":    basetypes.StringType{},
+			"netflow_sampler":    basetypes.StringType{},
+			"network_os_type":    basetypes.StringType{},
+			"orphan_port":        basetypes.BoolType{},
+			"path_cost":          basetypes.Int64Type{},
+			"peer1_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
+			"peer1_port_channel_configuration": basetypes.StringType{},
+			"peer1_port_channel_description":   basetypes.StringType{},
+			"peer1_port_channel_id":            basetypes.Int64Type{},
+			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
+			"peer2_port_channel_configuration":  basetypes.StringType{},
+			"peer2_port_channel_description":    basetypes.StringType{},
+			"peer2_port_channel_id":             basetypes.Int64Type{},
+			"peer_switch_id":                    basetypes.StringType{},
+			"pfc":                               basetypes.BoolType{},
+			"pim_dr_priority":                   basetypes.Int64Type{},
+			"pim_sparse":                        basetypes.BoolType{},
+			"policy_type":                       basetypes.StringType{},
+			"port_channel_configuration":        basetypes.StringType{},
+			"port_channel_description":          basetypes.StringType{},
+			"port_channel_id":                   basetypes.StringType{},
+			"port_channel_mode":                 basetypes.StringType{},
+			"port_type_edge_trunk":              basetypes.BoolType{},
+			"prefix":                            basetypes.StringType{},
+			"ptp":                               basetypes.BoolType{},
+			"ptp_profile":                       basetypes.StringType{},
+			"ptp_role":                          basetypes.BoolType{},
+			"ptp_vlan":                          basetypes.Int64Type{},
+			"pvlan_allowed_vlans":               basetypes.StringType{},
+			"pvlan_mode":                        basetypes.StringType{},
+			"pvlan_native_vlan":                 basetypes.Int64Type{},
+			"qos":                               basetypes.BoolType{},
+			"qos_policy":                        basetypes.StringType{},
+			"queuing_policy":                    basetypes.StringType{},
+			"routing_tag":                       basetypes.StringType{},
+			"security_group_proxy":              basetypes.BoolType{},
+			"speed":                             basetypes.StringType{},
+			"storm_control":                     basetypes.BoolType{},
+			"storm_control_action":              basetypes.StringType{},
+			"storm_control_broadcast_level":     basetypes.Float64Type{},
+			"storm_control_broadcast_level_pps": basetypes.Int64Type{},
+			"storm_control_multicast_level":     basetypes.Float64Type{},
+			"storm_control_multicast_level_pps": basetypes.Int64Type{},
+			"storm_control_unicast_level":       basetypes.Float64Type{},
+			"storm_control_unicast_level_pps":   basetypes.Int64Type{},
 			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
+			"switch_role":                       basetypes.StringType{},
+			"template_config": basetypes.MapType{
 				ElemType: types.StringType,
 			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
+			"template_name":             basetypes.StringType{},
+			"unicast_bandwidth_percent": basetypes.Int64Type{},
+			"v6prefix":                  basetypes.Int64Type{},
+			"vlan_mapping":              basetypes.BoolType{},
+			"vlan_mapping_entries": basetypes.ListType{
+				ElemType: VlanMappingEntriesValue{}.Type(ctx),
+			},
+			"vrf_interface": basetypes.StringType{},
+			"wan_link":      basetypes.BoolType{},
 		}), diags
 	}
 
-	var policyPeer1MemberPortsVal basetypes.SetValue
+	var peer2MemberPortsVal basetypes.SetValue
 	switch {
-	case v.PolicyPeer1MemberPorts.IsUnknown():
-		policyPeer1MemberPortsVal = types.SetUnknown(types.StringType)
-	case v.PolicyPeer1MemberPorts.IsNull():
-		policyPeer1MemberPortsVal = types.SetNull(types.StringType)
+	case v.Peer2MemberPorts.IsUnknown():
+		peer2MemberPortsVal = types.SetUnknown(types.StringType)
+	case v.Peer2MemberPorts.IsNull():
+		peer2MemberPortsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		policyPeer1MemberPortsVal, d = types.SetValue(types.StringType, v.PolicyPeer1MemberPorts.Elements())
+		peer2MemberPortsVal, d = types.SetValue(types.StringType, v.Peer2MemberPorts.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
+			"access_vlan":   basetypes.Int64Type{},
+			"admin_state":   basetypes.BoolType{},
+			"allowed_vlans": basetypes.StringType{},
+			"association_list": basetypes.ListType{
+				ElemType: AssociationListValue{}.Type(ctx),
+			},
+			"bandwidth":                  basetypes.Int64Type{},
+			"bandwidth_capacity_percent": basetypes.Int64Type{},
+			"border_router":              basetypes.BoolType{},
+			"bpdu_filter":                basetypes.StringType{},
+			"bpdu_guard":                 basetypes.StringType{},
+			"cdp":                        basetypes.BoolType{},
+			"copy_description":           basetypes.BoolType{},
+			"debounce_linkup_timer":      basetypes.Int64Type{},
+			"debounce_timer":             basetypes.Int64Type{},
+			"description":                basetypes.StringType{},
+			"duplex_mode":                basetypes.StringType{},
+			"error_detection_acl":        basetypes.BoolType{},
+			"extra_config":               basetypes.StringType{},
+			"fec":                        basetypes.StringType{},
+			"fex_id":                     basetypes.Int64Type{},
+			"guard_mode":                 basetypes.StringType{},
+			"if_name":                    basetypes.StringType{},
+			"igmp_group_ranges": basetypes.ListType{
+				ElemType: IgmpGroupRangesValue{}.Type(ctx),
+			},
+			"inherit_bandwidth":    basetypes.Int64Type{},
+			"interface_name":       basetypes.StringType{},
+			"interface_type":       basetypes.StringType{},
+			"ip":                   basetypes.StringType{},
+			"ip_redirects":         basetypes.BoolType{},
+			"ipv6":                 basetypes.StringType{},
+			"ipv6_prefix":          basetypes.Int64Type{},
+			"lacp_port_priority":   basetypes.Int64Type{},
+			"lacp_rate":            basetypes.StringType{},
+			"lacp_suspend":         basetypes.BoolType{},
+			"lacp_vpc_convergence": basetypes.BoolType{},
+			"link_type":            basetypes.StringType{},
+			"mapping_list": basetypes.ListType{
+				ElemType: MappingListValue{}.Type(ctx),
+			},
+			"mask":          basetypes.StringType{},
+			"mirror_config": basetypes.BoolType{},
+			"mode":          basetypes.StringType{},
+			"monitor":       basetypes.BoolType{},
+			"mst_path_cost_list": basetypes.ListType{
+				ElemType: MstPathCostListValue{}.Type(ctx),
+			},
+			"mst_port_prio_list": basetypes.ListType{
+				ElemType: MstPortPrioListValue{}.Type(ctx),
+			},
+			"mtu":                basetypes.StringType{},
+			"native_vlan":        basetypes.Int64Type{},
+			"nbr_interface_name": basetypes.StringType{},
+			"nbr_switch_id":      basetypes.StringType{},
+			"negotiate_auto":     basetypes.BoolType{},
+			"netflow":            basetypes.BoolType{},
+			"netflow_monitor":    basetypes.StringType{},
+			"netflow_sampler":    basetypes.StringType{},
+			"network_os_type":    basetypes.StringType{},
+			"orphan_port":        basetypes.BoolType{},
+			"path_cost":          basetypes.Int64Type{},
+			"peer1_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
+			"peer1_port_channel_configuration": basetypes.StringType{},
+			"peer1_port_channel_description":   basetypes.StringType{},
+			"peer1_port_channel_id":            basetypes.Int64Type{},
+			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
+			"peer2_port_channel_configuration":  basetypes.StringType{},
+			"peer2_port_channel_description":    basetypes.StringType{},
+			"peer2_port_channel_id":             basetypes.Int64Type{},
+			"peer_switch_id":                    basetypes.StringType{},
+			"pfc":                               basetypes.BoolType{},
+			"pim_dr_priority":                   basetypes.Int64Type{},
+			"pim_sparse":                        basetypes.BoolType{},
+			"policy_type":                       basetypes.StringType{},
+			"port_channel_configuration":        basetypes.StringType{},
+			"port_channel_description":          basetypes.StringType{},
+			"port_channel_id":                   basetypes.StringType{},
+			"port_channel_mode":                 basetypes.StringType{},
+			"port_type_edge_trunk":              basetypes.BoolType{},
+			"prefix":                            basetypes.StringType{},
+			"ptp":                               basetypes.BoolType{},
+			"ptp_profile":                       basetypes.StringType{},
+			"ptp_role":                          basetypes.BoolType{},
+			"ptp_vlan":                          basetypes.Int64Type{},
+			"pvlan_allowed_vlans":               basetypes.StringType{},
+			"pvlan_mode":                        basetypes.StringType{},
+			"pvlan_native_vlan":                 basetypes.Int64Type{},
+			"qos":                               basetypes.BoolType{},
+			"qos_policy":                        basetypes.StringType{},
+			"queuing_policy":                    basetypes.StringType{},
+			"routing_tag":                       basetypes.StringType{},
+			"security_group_proxy":              basetypes.BoolType{},
+			"speed":                             basetypes.StringType{},
+			"storm_control":                     basetypes.BoolType{},
+			"storm_control_action":              basetypes.StringType{},
+			"storm_control_broadcast_level":     basetypes.Float64Type{},
+			"storm_control_broadcast_level_pps": basetypes.Int64Type{},
+			"storm_control_multicast_level":     basetypes.Float64Type{},
+			"storm_control_multicast_level_pps": basetypes.Int64Type{},
+			"storm_control_unicast_level":       basetypes.Float64Type{},
+			"storm_control_unicast_level_pps":   basetypes.Int64Type{},
 			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
+			"switch_role":                       basetypes.StringType{},
+			"template_config": basetypes.MapType{
 				ElemType: types.StringType,
 			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
+			"template_name":             basetypes.StringType{},
+			"unicast_bandwidth_percent": basetypes.Int64Type{},
+			"v6prefix":                  basetypes.Int64Type{},
+			"vlan_mapping":              basetypes.BoolType{},
+			"vlan_mapping_entries": basetypes.ListType{
+				ElemType: VlanMappingEntriesValue{}.Type(ctx),
+			},
+			"vrf_interface": basetypes.StringType{},
+			"wan_link":      basetypes.BoolType{},
 		}), diags
 	}
 
-	var policyPeer2MemberPortsVal basetypes.SetValue
+	var templateConfigVal basetypes.MapValue
 	switch {
-	case v.PolicyPeer2MemberPorts.IsUnknown():
-		policyPeer2MemberPortsVal = types.SetUnknown(types.StringType)
-	case v.PolicyPeer2MemberPorts.IsNull():
-		policyPeer2MemberPortsVal = types.SetNull(types.StringType)
+	case v.TemplateConfig.IsUnknown():
+		templateConfigVal = types.MapUnknown(types.StringType)
+	case v.TemplateConfig.IsNull():
+		templateConfigVal = types.MapNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		policyPeer2MemberPortsVal, d = types.SetValue(types.StringType, v.PolicyPeer2MemberPorts.Elements())
+		templateConfigVal, d = types.MapValue(types.StringType, v.TemplateConfig.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
+			"access_vlan":   basetypes.Int64Type{},
+			"admin_state":   basetypes.BoolType{},
+			"allowed_vlans": basetypes.StringType{},
+			"association_list": basetypes.ListType{
+				ElemType: AssociationListValue{}.Type(ctx),
+			},
+			"bandwidth":                  basetypes.Int64Type{},
+			"bandwidth_capacity_percent": basetypes.Int64Type{},
+			"border_router":              basetypes.BoolType{},
+			"bpdu_filter":                basetypes.StringType{},
+			"bpdu_guard":                 basetypes.StringType{},
+			"cdp":                        basetypes.BoolType{},
+			"copy_description":           basetypes.BoolType{},
+			"debounce_linkup_timer":      basetypes.Int64Type{},
+			"debounce_timer":             basetypes.Int64Type{},
+			"description":                basetypes.StringType{},
+			"duplex_mode":                basetypes.StringType{},
+			"error_detection_acl":        basetypes.BoolType{},
+			"extra_config":               basetypes.StringType{},
+			"fec":                        basetypes.StringType{},
+			"fex_id":                     basetypes.Int64Type{},
+			"guard_mode":                 basetypes.StringType{},
+			"if_name":                    basetypes.StringType{},
+			"igmp_group_ranges": basetypes.ListType{
+				ElemType: IgmpGroupRangesValue{}.Type(ctx),
+			},
+			"inherit_bandwidth":    basetypes.Int64Type{},
+			"interface_name":       basetypes.StringType{},
+			"interface_type":       basetypes.StringType{},
+			"ip":                   basetypes.StringType{},
+			"ip_redirects":         basetypes.BoolType{},
+			"ipv6":                 basetypes.StringType{},
+			"ipv6_prefix":          basetypes.Int64Type{},
+			"lacp_port_priority":   basetypes.Int64Type{},
+			"lacp_rate":            basetypes.StringType{},
+			"lacp_suspend":         basetypes.BoolType{},
+			"lacp_vpc_convergence": basetypes.BoolType{},
+			"link_type":            basetypes.StringType{},
+			"mapping_list": basetypes.ListType{
+				ElemType: MappingListValue{}.Type(ctx),
+			},
+			"mask":          basetypes.StringType{},
+			"mirror_config": basetypes.BoolType{},
+			"mode":          basetypes.StringType{},
+			"monitor":       basetypes.BoolType{},
+			"mst_path_cost_list": basetypes.ListType{
+				ElemType: MstPathCostListValue{}.Type(ctx),
+			},
+			"mst_port_prio_list": basetypes.ListType{
+				ElemType: MstPortPrioListValue{}.Type(ctx),
+			},
+			"mtu":                basetypes.StringType{},
+			"native_vlan":        basetypes.Int64Type{},
+			"nbr_interface_name": basetypes.StringType{},
+			"nbr_switch_id":      basetypes.StringType{},
+			"negotiate_auto":     basetypes.BoolType{},
+			"netflow":            basetypes.BoolType{},
+			"netflow_monitor":    basetypes.StringType{},
+			"netflow_sampler":    basetypes.StringType{},
+			"network_os_type":    basetypes.StringType{},
+			"orphan_port":        basetypes.BoolType{},
+			"path_cost":          basetypes.Int64Type{},
+			"peer1_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
+			"peer1_port_channel_configuration": basetypes.StringType{},
+			"peer1_port_channel_description":   basetypes.StringType{},
+			"peer1_port_channel_id":            basetypes.Int64Type{},
+			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
+			"peer2_port_channel_configuration":  basetypes.StringType{},
+			"peer2_port_channel_description":    basetypes.StringType{},
+			"peer2_port_channel_id":             basetypes.Int64Type{},
+			"peer_switch_id":                    basetypes.StringType{},
+			"pfc":                               basetypes.BoolType{},
+			"pim_dr_priority":                   basetypes.Int64Type{},
+			"pim_sparse":                        basetypes.BoolType{},
+			"policy_type":                       basetypes.StringType{},
+			"port_channel_configuration":        basetypes.StringType{},
+			"port_channel_description":          basetypes.StringType{},
+			"port_channel_id":                   basetypes.StringType{},
+			"port_channel_mode":                 basetypes.StringType{},
+			"port_type_edge_trunk":              basetypes.BoolType{},
+			"prefix":                            basetypes.StringType{},
+			"ptp":                               basetypes.BoolType{},
+			"ptp_profile":                       basetypes.StringType{},
+			"ptp_role":                          basetypes.BoolType{},
+			"ptp_vlan":                          basetypes.Int64Type{},
+			"pvlan_allowed_vlans":               basetypes.StringType{},
+			"pvlan_mode":                        basetypes.StringType{},
+			"pvlan_native_vlan":                 basetypes.Int64Type{},
+			"qos":                               basetypes.BoolType{},
+			"qos_policy":                        basetypes.StringType{},
+			"queuing_policy":                    basetypes.StringType{},
+			"routing_tag":                       basetypes.StringType{},
+			"security_group_proxy":              basetypes.BoolType{},
+			"speed":                             basetypes.StringType{},
+			"storm_control":                     basetypes.BoolType{},
+			"storm_control_action":              basetypes.StringType{},
+			"storm_control_broadcast_level":     basetypes.Float64Type{},
+			"storm_control_broadcast_level_pps": basetypes.Int64Type{},
+			"storm_control_multicast_level":     basetypes.Float64Type{},
+			"storm_control_multicast_level_pps": basetypes.Int64Type{},
+			"storm_control_unicast_level":       basetypes.Float64Type{},
+			"storm_control_unicast_level_pps":   basetypes.Int64Type{},
 			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
+			"switch_role":                       basetypes.StringType{},
+			"template_config": basetypes.MapType{
 				ElemType: types.StringType,
 			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
-		}), diags
-	}
-
-	var policyPortsVal basetypes.SetValue
-	switch {
-	case v.PolicyPorts.IsUnknown():
-		policyPortsVal = types.SetUnknown(types.StringType)
-	case v.PolicyPorts.IsNull():
-		policyPortsVal = types.SetNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		policyPortsVal, d = types.SetValue(types.StringType, v.PolicyPorts.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
-				ElemType: types.StringType,
+			"template_name":             basetypes.StringType{},
+			"unicast_bandwidth_percent": basetypes.Int64Type{},
+			"v6prefix":                  basetypes.Int64Type{},
+			"vlan_mapping":              basetypes.BoolType{},
+			"vlan_mapping_entries": basetypes.ListType{
+				ElemType: VlanMappingEntriesValue{}.Type(ctx),
 			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
-			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
-		}), diags
-	}
-
-	var policyTemplateConfigVal basetypes.MapValue
-	switch {
-	case v.PolicyTemplateConfig.IsUnknown():
-		policyTemplateConfigVal = types.MapUnknown(types.StringType)
-	case v.PolicyTemplateConfig.IsNull():
-		policyTemplateConfigVal = types.MapNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		policyTemplateConfigVal, d = types.MapValue(types.StringType, v.PolicyTemplateConfig.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
-			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
-		}), diags
-	}
-
-	var tunnelPolicyTemplateConfigVal basetypes.MapValue
-	switch {
-	case v.TunnelPolicyTemplateConfig.IsUnknown():
-		tunnelPolicyTemplateConfigVal = types.MapUnknown(types.StringType)
-	case v.TunnelPolicyTemplateConfig.IsNull():
-		tunnelPolicyTemplateConfigVal = types.MapNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		tunnelPolicyTemplateConfigVal, d = types.MapValue(types.StringType, v.TunnelPolicyTemplateConfig.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"config_mode":            basetypes.StringType{},
-			"config_network_os_type": basetypes.StringType{},
-			"interface_name":         basetypes.StringType{},
-			"interface_type":         basetypes.StringType{},
-			"meta": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"oper_data_admin_status": basetypes.StringType{},
-			"oper_data_ip_address":   basetypes.StringType{},
-			"oper_data_mode":         basetypes.StringType{},
-			"oper_data_mtu":          basetypes.Int64Type{},
-			"oper_data_neighbors": basetypes.ListType{
-				ElemType: OperDataNeighborsValue{}.Type(ctx),
-			},
-			"oper_data_operational_description":   basetypes.StringType{},
-			"oper_data_operational_status":        basetypes.StringType{},
-			"oper_data_peer_switch_name":          basetypes.StringType{},
-			"oper_data_port_channel_id":           basetypes.Int64Type{},
-			"oper_data_speed":                     basetypes.StringType{},
-			"oper_data_switch_name":               basetypes.StringType{},
-			"oper_data_vlan_range":                basetypes.StringType{},
-			"oper_data_vrf_name":                  basetypes.StringType{},
-			"policy_access_vlan":                  basetypes.Int64Type{},
-			"policy_action":                       basetypes.StringType{},
-			"policy_admin_state":                  basetypes.BoolType{},
-			"policy_advertise_loopback":           basetypes.BoolType{},
-			"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-			"policy_allowed_vlans":                basetypes.StringType{},
-			"policy_anycast_interface_name":       basetypes.StringType{},
-			"policy_association_list": basetypes.ListType{
-				ElemType: PolicyAssociationListValue{}.Type(ctx),
-			},
-			"policy_auto_negotiate":             basetypes.BoolType{},
-			"policy_bandwidth":                  basetypes.Int64Type{},
-			"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-			"policy_bfd":                        basetypes.BoolType{},
-			"policy_bfd_auth":                   basetypes.BoolType{},
-			"policy_bfd_auth_key":               basetypes.StringType{},
-			"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-			"policy_bfd_echo_disable":           basetypes.BoolType{},
-			"policy_border_router":              basetypes.BoolType{},
-			"policy_bpdu_filter":                basetypes.StringType{},
-			"policy_bpdu_guard":                 basetypes.StringType{},
-			"policy_cdp":                        basetypes.BoolType{},
-			"policy_copy_description":           basetypes.BoolType{},
-			"policy_dci_routing_protocol":       basetypes.StringType{},
-			"policy_dci_routing_tag":            basetypes.StringType{},
-			"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-			"policy_debounce_timer":             basetypes.Int64Type{},
-			"policy_deploy_dci_tracking":        basetypes.BoolType{},
-			"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-			"policy_description":                basetypes.StringType{},
-			"policy_destination_prefix":         basetypes.StringType{},
-			"policy_device_tracking_policy":     basetypes.StringType{},
-			"policy_dhcp_server_address_1":      basetypes.StringType{},
-			"policy_dhcp_server_address_2":      basetypes.StringType{},
-			"policy_dhcp_server_address_3":      basetypes.StringType{},
-			"policy_dhcp_servers": basetypes.ListType{
-				ElemType: PolicyDhcpServersValue{}.Type(ctx),
-			},
-			"policy_disable_ip_redirects": basetypes.BoolType{},
-			"policy_duplex_mode":          basetypes.StringType{},
-			"policy_enable_pim":           basetypes.BoolType{},
-			"policy_error_detection_acl":  basetypes.BoolType{},
-			"policy_extra_config":         basetypes.StringType{},
-			"policy_fabric_sub_interface": basetypes.BoolType{},
-			"policy_fabric_type":          basetypes.StringType{},
-			"policy_fec":                  basetypes.StringType{},
-			"policy_fex_id":               basetypes.Int64Type{},
-			"policy_fhrp_priority":        basetypes.Int64Type{},
-			"policy_flow_filter_inward":   basetypes.StringType{},
-			"policy_flow_filter_outward":  basetypes.StringType{},
-			"policy_flow_monitors": basetypes.ListType{
-				ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-			},
-			"policy_guard_mode":    basetypes.StringType{},
-			"policy_hsrp":          basetypes.BoolType{},
-			"policy_hsrp_group":    basetypes.Int64Type{},
-			"policy_hsrp_group_v6": basetypes.Int64Type{},
-			"policy_hsrp_priority": basetypes.Int64Type{},
-			"policy_hsrp_version":  basetypes.Int64Type{},
-			"policy_hsrp_vip":      basetypes.StringType{},
-			"policy_hsrp_vip_v6":   basetypes.StringType{},
-			"policy_if_name":       basetypes.StringType{},
-			"policy_igmp_group_ranges": basetypes.ListType{
-				ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-			},
-			"policy_inherit_bandwidth":          basetypes.Int64Type{},
-			"policy_inherit_ttag":               basetypes.BoolType{},
-			"policy_ip":                         basetypes.StringType{},
-			"policy_ip_mask":                    basetypes.StringType{},
-			"policy_ip_redirects":               basetypes.BoolType{},
-			"policy_ipv4_pim":                   basetypes.BoolType{},
-			"policy_ipv6":                       basetypes.StringType{},
-			"policy_ipv6_mask":                  basetypes.StringType{},
-			"policy_ipv6_pim":                   basetypes.BoolType{},
-			"policy_ipv6_prefix":                basetypes.Int64Type{},
-			"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-			"policy_is_port_channel":            basetypes.StringType{},
-			"policy_is_service_reflect":         basetypes.BoolType{},
-			"policy_is_type":                    basetypes.StringType{},
-			"policy_isis_auth_keychain_name":    basetypes.StringType{},
-			"policy_isis_p2p":                   basetypes.BoolType{},
-			"policy_lacp_port_priority":         basetypes.Int64Type{},
-			"policy_lacp_rate":                  basetypes.StringType{},
-			"policy_lacp_suspend":               basetypes.BoolType{},
-			"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-			"policy_link_state_routing":         basetypes.StringType{},
-			"policy_link_state_routing_tag":     basetypes.StringType{},
-			"policy_link_type":                  basetypes.StringType{},
-			"policy_mac":                        basetypes.StringType{},
-			"policy_mapping_list": basetypes.ListType{
-				ElemType: PolicyMappingListValue{}.Type(ctx),
-			},
-			"policy_mask":               basetypes.StringType{},
-			"policy_member_description": basetypes.StringType{},
-			"policy_mirror_config":      basetypes.BoolType{},
-			"policy_monitor":            basetypes.BoolType{},
-			"policy_mpls_fabric":        basetypes.StringType{},
-			"policy_mst_path_cost_list": basetypes.ListType{
-				ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-			},
-			"policy_mst_port_prio_list": basetypes.ListType{
-				ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-			},
-			"policy_mtu":                     basetypes.StringType{},
-			"policy_native_vlan":             basetypes.Int64Type{},
-			"policy_nbr_interface_name":      basetypes.StringType{},
-			"policy_nbr_switch_id":           basetypes.StringType{},
-			"policy_negotiate_auto":          basetypes.BoolType{},
-			"policy_netflow":                 basetypes.BoolType{},
-			"policy_netflow_monitor":         basetypes.StringType{},
-			"policy_netflow_sampler":         basetypes.StringType{},
-			"policy_network_name":            basetypes.StringType{},
-			"policy_orphan_port":             basetypes.BoolType{},
-			"policy_ospf_area_id":            basetypes.StringType{},
-			"policy_ospf_auth_key":           basetypes.StringType{},
-			"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-			"policy_outgoing_interface_list": basetypes.StringType{},
-			"policy_path_cost":               basetypes.Int64Type{},
-			"policy_peer1_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer1_port_channel_configuration": basetypes.StringType{},
-			"policy_peer1_port_channel_description":   basetypes.StringType{},
-			"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer2_member_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_peer2_port_channel_configuration": basetypes.StringType{},
-			"policy_peer2_port_channel_description":   basetypes.StringType{},
-			"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-			"policy_peer_switch_id":                   basetypes.StringType{},
-			"policy_pfc":                              basetypes.BoolType{},
-			"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-			"policy_pim_dr_priority":                  basetypes.Int64Type{},
-			"policy_pim_sparse":                       basetypes.BoolType{},
-			"policy_port_channel_configuration":       basetypes.StringType{},
-			"policy_port_channel_description":         basetypes.StringType{},
-			"policy_port_channel_id":                  basetypes.StringType{},
-			"policy_port_channel_mode":                basetypes.StringType{},
-			"policy_port_type_edge":                   basetypes.BoolType{},
-			"policy_port_type_edge_trunk":             basetypes.BoolType{},
-			"policy_ports": basetypes.SetType{
-				ElemType: types.StringType,
-			},
-			"policy_preempt":             basetypes.BoolType{},
-			"policy_prefix":              basetypes.StringType{},
-			"policy_prefix_v6":           basetypes.Int64Type{},
-			"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-			"policy_primary_interface":   basetypes.StringType{},
-			"policy_primary_ip":          basetypes.StringType{},
-			"policy_ptp":                 basetypes.BoolType{},
-			"policy_ptp_profile":         basetypes.StringType{},
-			"policy_ptp_role":            basetypes.BoolType{},
-			"policy_ptp_vlan":            basetypes.Int64Type{},
-			"policy_pvlan_allowed_vlans": basetypes.StringType{},
-			"policy_pvlan_mode":          basetypes.StringType{},
-			"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-			"policy_qos":                 basetypes.BoolType{},
-			"policy_qos_policy":          basetypes.StringType{},
-			"policy_queuing_policy":      basetypes.StringType{},
-			"policy_replication":         basetypes.Int64Type{},
-			"policy_replication_mode":    basetypes.StringType{},
-			"policy_route_map_tag":       basetypes.Int64Type{},
-			"policy_router_id":           basetypes.StringType{},
-			"policy_routing_tag":         basetypes.StringType{},
-			"policy_secondary_ip":        basetypes.StringType{},
-			"policy_secondary_ip_list": basetypes.ListType{
-				ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-			},
-			"policy_security_group_proxy":              basetypes.BoolType{},
-			"policy_source_interface_name":             basetypes.StringType{},
-			"policy_speed":                             basetypes.StringType{},
-			"policy_storm_control":                     basetypes.BoolType{},
-			"policy_storm_control_action":              basetypes.StringType{},
-			"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-			"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-			"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-			"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-			"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-			"policy_subnet_mask":                       basetypes.StringType{},
-			"policy_switch_port_mode":                  basetypes.StringType{},
-			"policy_switch_role":                       basetypes.StringType{},
-			"policy_tag":                               basetypes.Int64Type{},
-			"policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"policy_template_name":             basetypes.StringType{},
-			"policy_trm_enabled":               basetypes.BoolType{},
-			"policy_trm_v6_enabled":            basetypes.BoolType{},
-			"policy_type":                      basetypes.StringType{},
-			"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-			"policy_v6prefix":                  basetypes.Int64Type{},
-			"policy_vlan_id":                   basetypes.Int64Type{},
-			"policy_vlan_mapping":              basetypes.BoolType{},
-			"policy_vlan_mapping_entries": basetypes.ListType{
-				ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-			},
-			"policy_vlan_name":                  basetypes.StringType{},
-			"policy_vrf_dhcp_1":                 basetypes.StringType{},
-			"policy_vrf_dhcp_2":                 basetypes.StringType{},
-			"policy_vrf_dhcp_3":                 basetypes.StringType{},
-			"policy_vrf_interface":              basetypes.StringType{},
-			"policy_vrrp":                       basetypes.BoolType{},
-			"policy_vrrp_group":                 basetypes.Int64Type{},
-			"policy_vrrp_ip":                    basetypes.StringType{},
-			"policy_vrrp_ip_v6":                 basetypes.StringType{},
-			"policy_wan_link":                   basetypes.BoolType{},
-			"switch_id":                         basetypes.StringType{},
-			"tunnel_mode":                       basetypes.StringType{},
-			"tunnel_network_os_type":            basetypes.StringType{},
-			"tunnel_policy_admin_state":         basetypes.BoolType{},
-			"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-			"tunnel_policy_dci_interface":       basetypes.StringType{},
-			"tunnel_policy_description":         basetypes.StringType{},
-			"tunnel_policy_dest_ip":             basetypes.StringType{},
-			"tunnel_policy_extra_config":        basetypes.StringType{},
-			"tunnel_policy_ip":                  basetypes.StringType{},
-			"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-			"tunnel_policy_mss":                 basetypes.Int64Type{},
-			"tunnel_policy_mtu":                 basetypes.Int64Type{},
-			"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-			"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-			"tunnel_policy_src_interface":       basetypes.StringType{},
-			"tunnel_policy_subnet_mask":         basetypes.StringType{},
-			"tunnel_policy_template_config": basetypes.MapType{
-				ElemType: types.StringType,
-			},
-			"tunnel_policy_template_name": basetypes.StringType{},
-			"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-			"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-			"tunnel_policy_type":          basetypes.StringType{},
-			"tunnel_policy_vrf_interface": basetypes.StringType{},
+			"vrf_interface": basetypes.StringType{},
+			"wan_link":      basetypes.BoolType{},
 		}), diags
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"config_mode":            basetypes.StringType{},
-		"config_network_os_type": basetypes.StringType{},
-		"interface_name":         basetypes.StringType{},
-		"interface_type":         basetypes.StringType{},
-		"meta": basetypes.MapType{
+		"access_vlan":   basetypes.Int64Type{},
+		"admin_state":   basetypes.BoolType{},
+		"allowed_vlans": basetypes.StringType{},
+		"association_list": basetypes.ListType{
+			ElemType: AssociationListValue{}.Type(ctx),
+		},
+		"bandwidth":                  basetypes.Int64Type{},
+		"bandwidth_capacity_percent": basetypes.Int64Type{},
+		"border_router":              basetypes.BoolType{},
+		"bpdu_filter":                basetypes.StringType{},
+		"bpdu_guard":                 basetypes.StringType{},
+		"cdp":                        basetypes.BoolType{},
+		"copy_description":           basetypes.BoolType{},
+		"debounce_linkup_timer":      basetypes.Int64Type{},
+		"debounce_timer":             basetypes.Int64Type{},
+		"description":                basetypes.StringType{},
+		"duplex_mode":                basetypes.StringType{},
+		"error_detection_acl":        basetypes.BoolType{},
+		"extra_config":               basetypes.StringType{},
+		"fec":                        basetypes.StringType{},
+		"fex_id":                     basetypes.Int64Type{},
+		"guard_mode":                 basetypes.StringType{},
+		"if_name":                    basetypes.StringType{},
+		"igmp_group_ranges": basetypes.ListType{
+			ElemType: IgmpGroupRangesValue{}.Type(ctx),
+		},
+		"inherit_bandwidth":    basetypes.Int64Type{},
+		"interface_name":       basetypes.StringType{},
+		"interface_type":       basetypes.StringType{},
+		"ip":                   basetypes.StringType{},
+		"ip_redirects":         basetypes.BoolType{},
+		"ipv6":                 basetypes.StringType{},
+		"ipv6_prefix":          basetypes.Int64Type{},
+		"lacp_port_priority":   basetypes.Int64Type{},
+		"lacp_rate":            basetypes.StringType{},
+		"lacp_suspend":         basetypes.BoolType{},
+		"lacp_vpc_convergence": basetypes.BoolType{},
+		"link_type":            basetypes.StringType{},
+		"mapping_list": basetypes.ListType{
+			ElemType: MappingListValue{}.Type(ctx),
+		},
+		"mask":          basetypes.StringType{},
+		"mirror_config": basetypes.BoolType{},
+		"mode":          basetypes.StringType{},
+		"monitor":       basetypes.BoolType{},
+		"mst_path_cost_list": basetypes.ListType{
+			ElemType: MstPathCostListValue{}.Type(ctx),
+		},
+		"mst_port_prio_list": basetypes.ListType{
+			ElemType: MstPortPrioListValue{}.Type(ctx),
+		},
+		"mtu":                basetypes.StringType{},
+		"native_vlan":        basetypes.Int64Type{},
+		"nbr_interface_name": basetypes.StringType{},
+		"nbr_switch_id":      basetypes.StringType{},
+		"negotiate_auto":     basetypes.BoolType{},
+		"netflow":            basetypes.BoolType{},
+		"netflow_monitor":    basetypes.StringType{},
+		"netflow_sampler":    basetypes.StringType{},
+		"network_os_type":    basetypes.StringType{},
+		"orphan_port":        basetypes.BoolType{},
+		"path_cost":          basetypes.Int64Type{},
+		"peer1_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"oper_data_admin_status": basetypes.StringType{},
-		"oper_data_ip_address":   basetypes.StringType{},
-		"oper_data_mode":         basetypes.StringType{},
-		"oper_data_mtu":          basetypes.Int64Type{},
-		"oper_data_neighbors": basetypes.ListType{
-			ElemType: OperDataNeighborsValue{}.Type(ctx),
-		},
-		"oper_data_operational_description":   basetypes.StringType{},
-		"oper_data_operational_status":        basetypes.StringType{},
-		"oper_data_peer_switch_name":          basetypes.StringType{},
-		"oper_data_port_channel_id":           basetypes.Int64Type{},
-		"oper_data_speed":                     basetypes.StringType{},
-		"oper_data_switch_name":               basetypes.StringType{},
-		"oper_data_vlan_range":                basetypes.StringType{},
-		"oper_data_vrf_name":                  basetypes.StringType{},
-		"policy_access_vlan":                  basetypes.Int64Type{},
-		"policy_action":                       basetypes.StringType{},
-		"policy_admin_state":                  basetypes.BoolType{},
-		"policy_advertise_loopback":           basetypes.BoolType{},
-		"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-		"policy_allowed_vlans":                basetypes.StringType{},
-		"policy_anycast_interface_name":       basetypes.StringType{},
-		"policy_association_list": basetypes.ListType{
-			ElemType: PolicyAssociationListValue{}.Type(ctx),
-		},
-		"policy_auto_negotiate":             basetypes.BoolType{},
-		"policy_bandwidth":                  basetypes.Int64Type{},
-		"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-		"policy_bfd":                        basetypes.BoolType{},
-		"policy_bfd_auth":                   basetypes.BoolType{},
-		"policy_bfd_auth_key":               basetypes.StringType{},
-		"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-		"policy_bfd_echo_disable":           basetypes.BoolType{},
-		"policy_border_router":              basetypes.BoolType{},
-		"policy_bpdu_filter":                basetypes.StringType{},
-		"policy_bpdu_guard":                 basetypes.StringType{},
-		"policy_cdp":                        basetypes.BoolType{},
-		"policy_copy_description":           basetypes.BoolType{},
-		"policy_dci_routing_protocol":       basetypes.StringType{},
-		"policy_dci_routing_tag":            basetypes.StringType{},
-		"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-		"policy_debounce_timer":             basetypes.Int64Type{},
-		"policy_deploy_dci_tracking":        basetypes.BoolType{},
-		"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-		"policy_description":                basetypes.StringType{},
-		"policy_destination_prefix":         basetypes.StringType{},
-		"policy_device_tracking_policy":     basetypes.StringType{},
-		"policy_dhcp_server_address_1":      basetypes.StringType{},
-		"policy_dhcp_server_address_2":      basetypes.StringType{},
-		"policy_dhcp_server_address_3":      basetypes.StringType{},
-		"policy_dhcp_servers": basetypes.ListType{
-			ElemType: PolicyDhcpServersValue{}.Type(ctx),
-		},
-		"policy_disable_ip_redirects": basetypes.BoolType{},
-		"policy_duplex_mode":          basetypes.StringType{},
-		"policy_enable_pim":           basetypes.BoolType{},
-		"policy_error_detection_acl":  basetypes.BoolType{},
-		"policy_extra_config":         basetypes.StringType{},
-		"policy_fabric_sub_interface": basetypes.BoolType{},
-		"policy_fabric_type":          basetypes.StringType{},
-		"policy_fec":                  basetypes.StringType{},
-		"policy_fex_id":               basetypes.Int64Type{},
-		"policy_fhrp_priority":        basetypes.Int64Type{},
-		"policy_flow_filter_inward":   basetypes.StringType{},
-		"policy_flow_filter_outward":  basetypes.StringType{},
-		"policy_flow_monitors": basetypes.ListType{
-			ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-		},
-		"policy_guard_mode":    basetypes.StringType{},
-		"policy_hsrp":          basetypes.BoolType{},
-		"policy_hsrp_group":    basetypes.Int64Type{},
-		"policy_hsrp_group_v6": basetypes.Int64Type{},
-		"policy_hsrp_priority": basetypes.Int64Type{},
-		"policy_hsrp_version":  basetypes.Int64Type{},
-		"policy_hsrp_vip":      basetypes.StringType{},
-		"policy_hsrp_vip_v6":   basetypes.StringType{},
-		"policy_if_name":       basetypes.StringType{},
-		"policy_igmp_group_ranges": basetypes.ListType{
-			ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-		},
-		"policy_inherit_bandwidth":          basetypes.Int64Type{},
-		"policy_inherit_ttag":               basetypes.BoolType{},
-		"policy_ip":                         basetypes.StringType{},
-		"policy_ip_mask":                    basetypes.StringType{},
-		"policy_ip_redirects":               basetypes.BoolType{},
-		"policy_ipv4_pim":                   basetypes.BoolType{},
-		"policy_ipv6":                       basetypes.StringType{},
-		"policy_ipv6_mask":                  basetypes.StringType{},
-		"policy_ipv6_pim":                   basetypes.BoolType{},
-		"policy_ipv6_prefix":                basetypes.Int64Type{},
-		"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-		"policy_is_port_channel":            basetypes.StringType{},
-		"policy_is_service_reflect":         basetypes.BoolType{},
-		"policy_is_type":                    basetypes.StringType{},
-		"policy_isis_auth_keychain_name":    basetypes.StringType{},
-		"policy_isis_p2p":                   basetypes.BoolType{},
-		"policy_lacp_port_priority":         basetypes.Int64Type{},
-		"policy_lacp_rate":                  basetypes.StringType{},
-		"policy_lacp_suspend":               basetypes.BoolType{},
-		"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-		"policy_link_state_routing":         basetypes.StringType{},
-		"policy_link_state_routing_tag":     basetypes.StringType{},
-		"policy_link_type":                  basetypes.StringType{},
-		"policy_mac":                        basetypes.StringType{},
-		"policy_mapping_list": basetypes.ListType{
-			ElemType: PolicyMappingListValue{}.Type(ctx),
-		},
-		"policy_mask":               basetypes.StringType{},
-		"policy_member_description": basetypes.StringType{},
-		"policy_mirror_config":      basetypes.BoolType{},
-		"policy_monitor":            basetypes.BoolType{},
-		"policy_mpls_fabric":        basetypes.StringType{},
-		"policy_mst_path_cost_list": basetypes.ListType{
-			ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-		},
-		"policy_mst_port_prio_list": basetypes.ListType{
-			ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-		},
-		"policy_mtu":                     basetypes.StringType{},
-		"policy_native_vlan":             basetypes.Int64Type{},
-		"policy_nbr_interface_name":      basetypes.StringType{},
-		"policy_nbr_switch_id":           basetypes.StringType{},
-		"policy_negotiate_auto":          basetypes.BoolType{},
-		"policy_netflow":                 basetypes.BoolType{},
-		"policy_netflow_monitor":         basetypes.StringType{},
-		"policy_netflow_sampler":         basetypes.StringType{},
-		"policy_network_name":            basetypes.StringType{},
-		"policy_orphan_port":             basetypes.BoolType{},
-		"policy_ospf_area_id":            basetypes.StringType{},
-		"policy_ospf_auth_key":           basetypes.StringType{},
-		"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-		"policy_outgoing_interface_list": basetypes.StringType{},
-		"policy_path_cost":               basetypes.Int64Type{},
-		"policy_peer1_member_ports": basetypes.SetType{
+		"peer1_port_channel_configuration": basetypes.StringType{},
+		"peer1_port_channel_description":   basetypes.StringType{},
+		"peer1_port_channel_id":            basetypes.Int64Type{},
+		"peer2_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"policy_peer1_port_channel_configuration": basetypes.StringType{},
-		"policy_peer1_port_channel_description":   basetypes.StringType{},
-		"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-		"policy_peer2_member_ports": basetypes.SetType{
-			ElemType: types.StringType,
-		},
-		"policy_peer2_port_channel_configuration": basetypes.StringType{},
-		"policy_peer2_port_channel_description":   basetypes.StringType{},
-		"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-		"policy_peer_switch_id":                   basetypes.StringType{},
-		"policy_pfc":                              basetypes.BoolType{},
-		"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-		"policy_pim_dr_priority":                  basetypes.Int64Type{},
-		"policy_pim_sparse":                       basetypes.BoolType{},
-		"policy_port_channel_configuration":       basetypes.StringType{},
-		"policy_port_channel_description":         basetypes.StringType{},
-		"policy_port_channel_id":                  basetypes.StringType{},
-		"policy_port_channel_mode":                basetypes.StringType{},
-		"policy_port_type_edge":                   basetypes.BoolType{},
-		"policy_port_type_edge_trunk":             basetypes.BoolType{},
-		"policy_ports": basetypes.SetType{
-			ElemType: types.StringType,
-		},
-		"policy_preempt":             basetypes.BoolType{},
-		"policy_prefix":              basetypes.StringType{},
-		"policy_prefix_v6":           basetypes.Int64Type{},
-		"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-		"policy_primary_interface":   basetypes.StringType{},
-		"policy_primary_ip":          basetypes.StringType{},
-		"policy_ptp":                 basetypes.BoolType{},
-		"policy_ptp_profile":         basetypes.StringType{},
-		"policy_ptp_role":            basetypes.BoolType{},
-		"policy_ptp_vlan":            basetypes.Int64Type{},
-		"policy_pvlan_allowed_vlans": basetypes.StringType{},
-		"policy_pvlan_mode":          basetypes.StringType{},
-		"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-		"policy_qos":                 basetypes.BoolType{},
-		"policy_qos_policy":          basetypes.StringType{},
-		"policy_queuing_policy":      basetypes.StringType{},
-		"policy_replication":         basetypes.Int64Type{},
-		"policy_replication_mode":    basetypes.StringType{},
-		"policy_route_map_tag":       basetypes.Int64Type{},
-		"policy_router_id":           basetypes.StringType{},
-		"policy_routing_tag":         basetypes.StringType{},
-		"policy_secondary_ip":        basetypes.StringType{},
-		"policy_secondary_ip_list": basetypes.ListType{
-			ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-		},
-		"policy_security_group_proxy":              basetypes.BoolType{},
-		"policy_source_interface_name":             basetypes.StringType{},
-		"policy_speed":                             basetypes.StringType{},
-		"policy_storm_control":                     basetypes.BoolType{},
-		"policy_storm_control_action":              basetypes.StringType{},
-		"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-		"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-		"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-		"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-		"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-		"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-		"policy_subnet_mask":                       basetypes.StringType{},
-		"policy_switch_port_mode":                  basetypes.StringType{},
-		"policy_switch_role":                       basetypes.StringType{},
-		"policy_tag":                               basetypes.Int64Type{},
-		"policy_template_config": basetypes.MapType{
-			ElemType: types.StringType,
-		},
-		"policy_template_name":             basetypes.StringType{},
-		"policy_trm_enabled":               basetypes.BoolType{},
-		"policy_trm_v6_enabled":            basetypes.BoolType{},
-		"policy_type":                      basetypes.StringType{},
-		"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-		"policy_v6prefix":                  basetypes.Int64Type{},
-		"policy_vlan_id":                   basetypes.Int64Type{},
-		"policy_vlan_mapping":              basetypes.BoolType{},
-		"policy_vlan_mapping_entries": basetypes.ListType{
-			ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-		},
-		"policy_vlan_name":                  basetypes.StringType{},
-		"policy_vrf_dhcp_1":                 basetypes.StringType{},
-		"policy_vrf_dhcp_2":                 basetypes.StringType{},
-		"policy_vrf_dhcp_3":                 basetypes.StringType{},
-		"policy_vrf_interface":              basetypes.StringType{},
-		"policy_vrrp":                       basetypes.BoolType{},
-		"policy_vrrp_group":                 basetypes.Int64Type{},
-		"policy_vrrp_ip":                    basetypes.StringType{},
-		"policy_vrrp_ip_v6":                 basetypes.StringType{},
-		"policy_wan_link":                   basetypes.BoolType{},
+		"peer2_port_channel_configuration":  basetypes.StringType{},
+		"peer2_port_channel_description":    basetypes.StringType{},
+		"peer2_port_channel_id":             basetypes.Int64Type{},
+		"peer_switch_id":                    basetypes.StringType{},
+		"pfc":                               basetypes.BoolType{},
+		"pim_dr_priority":                   basetypes.Int64Type{},
+		"pim_sparse":                        basetypes.BoolType{},
+		"policy_type":                       basetypes.StringType{},
+		"port_channel_configuration":        basetypes.StringType{},
+		"port_channel_description":          basetypes.StringType{},
+		"port_channel_id":                   basetypes.StringType{},
+		"port_channel_mode":                 basetypes.StringType{},
+		"port_type_edge_trunk":              basetypes.BoolType{},
+		"prefix":                            basetypes.StringType{},
+		"ptp":                               basetypes.BoolType{},
+		"ptp_profile":                       basetypes.StringType{},
+		"ptp_role":                          basetypes.BoolType{},
+		"ptp_vlan":                          basetypes.Int64Type{},
+		"pvlan_allowed_vlans":               basetypes.StringType{},
+		"pvlan_mode":                        basetypes.StringType{},
+		"pvlan_native_vlan":                 basetypes.Int64Type{},
+		"qos":                               basetypes.BoolType{},
+		"qos_policy":                        basetypes.StringType{},
+		"queuing_policy":                    basetypes.StringType{},
+		"routing_tag":                       basetypes.StringType{},
+		"security_group_proxy":              basetypes.BoolType{},
+		"speed":                             basetypes.StringType{},
+		"storm_control":                     basetypes.BoolType{},
+		"storm_control_action":              basetypes.StringType{},
+		"storm_control_broadcast_level":     basetypes.Float64Type{},
+		"storm_control_broadcast_level_pps": basetypes.Int64Type{},
+		"storm_control_multicast_level":     basetypes.Float64Type{},
+		"storm_control_multicast_level_pps": basetypes.Int64Type{},
+		"storm_control_unicast_level":       basetypes.Float64Type{},
+		"storm_control_unicast_level_pps":   basetypes.Int64Type{},
 		"switch_id":                         basetypes.StringType{},
-		"tunnel_mode":                       basetypes.StringType{},
-		"tunnel_network_os_type":            basetypes.StringType{},
-		"tunnel_policy_admin_state":         basetypes.BoolType{},
-		"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-		"tunnel_policy_dci_interface":       basetypes.StringType{},
-		"tunnel_policy_description":         basetypes.StringType{},
-		"tunnel_policy_dest_ip":             basetypes.StringType{},
-		"tunnel_policy_extra_config":        basetypes.StringType{},
-		"tunnel_policy_ip":                  basetypes.StringType{},
-		"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-		"tunnel_policy_mss":                 basetypes.Int64Type{},
-		"tunnel_policy_mtu":                 basetypes.Int64Type{},
-		"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-		"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-		"tunnel_policy_src_interface":       basetypes.StringType{},
-		"tunnel_policy_subnet_mask":         basetypes.StringType{},
-		"tunnel_policy_template_config": basetypes.MapType{
+		"switch_role":                       basetypes.StringType{},
+		"template_config": basetypes.MapType{
 			ElemType: types.StringType,
 		},
-		"tunnel_policy_template_name": basetypes.StringType{},
-		"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-		"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-		"tunnel_policy_type":          basetypes.StringType{},
-		"tunnel_policy_vrf_interface": basetypes.StringType{},
+		"template_name":             basetypes.StringType{},
+		"unicast_bandwidth_percent": basetypes.Int64Type{},
+		"v6prefix":                  basetypes.Int64Type{},
+		"vlan_mapping":              basetypes.BoolType{},
+		"vlan_mapping_entries": basetypes.ListType{
+			ElemType: VlanMappingEntriesValue{}.Type(ctx),
+		},
+		"vrf_interface": basetypes.StringType{},
+		"wan_link":      basetypes.BoolType{},
 	}
 
 	if v.IsNull() {
@@ -14557,229 +6559,108 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"config_mode":                              v.ConfigMode,
-			"config_network_os_type":                   v.ConfigNetworkOsType,
-			"interface_name":                           v.InterfaceName,
-			"interface_type":                           v.InterfaceType,
-			"meta":                                     metaVal,
-			"oper_data_admin_status":                   v.OperDataAdminStatus,
-			"oper_data_ip_address":                     v.OperDataIpAddress,
-			"oper_data_mode":                           v.OperDataMode,
-			"oper_data_mtu":                            v.OperDataMtu,
-			"oper_data_neighbors":                      operDataNeighbors,
-			"oper_data_operational_description":        v.OperDataOperationalDescription,
-			"oper_data_operational_status":             v.OperDataOperationalStatus,
-			"oper_data_peer_switch_name":               v.OperDataPeerSwitchName,
-			"oper_data_port_channel_id":                v.OperDataPortChannelId,
-			"oper_data_speed":                          v.OperDataSpeed,
-			"oper_data_switch_name":                    v.OperDataSwitchName,
-			"oper_data_vlan_range":                     v.OperDataVlanRange,
-			"oper_data_vrf_name":                       v.OperDataVrfName,
-			"policy_access_vlan":                       v.PolicyAccessVlan,
-			"policy_action":                            v.PolicyAction,
-			"policy_admin_state":                       v.PolicyAdminState,
-			"policy_advertise_loopback":                v.PolicyAdvertiseLoopback,
-			"policy_advertise_subnet_in_underlay":      v.PolicyAdvertiseSubnetInUnderlay,
-			"policy_allowed_vlans":                     v.PolicyAllowedVlans,
-			"policy_anycast_interface_name":            v.PolicyAnycastInterfaceName,
-			"policy_association_list":                  policyAssociationList,
-			"policy_auto_negotiate":                    v.PolicyAutoNegotiate,
-			"policy_bandwidth":                         v.PolicyBandwidth,
-			"policy_bandwidth_capacity_percent":        v.PolicyBandwidthCapacityPercent,
-			"policy_bfd":                               v.PolicyBfd,
-			"policy_bfd_auth":                          v.PolicyBfdAuth,
-			"policy_bfd_auth_key":                      v.PolicyBfdAuthKey,
-			"policy_bfd_auth_key_id":                   v.PolicyBfdAuthKeyId,
-			"policy_bfd_echo_disable":                  v.PolicyBfdEchoDisable,
-			"policy_border_router":                     v.PolicyBorderRouter,
-			"policy_bpdu_filter":                       v.PolicyBpduFilter,
-			"policy_bpdu_guard":                        v.PolicyBpduGuard,
-			"policy_cdp":                               v.PolicyCdp,
-			"policy_copy_description":                  v.PolicyCopyDescription,
-			"policy_dci_routing_protocol":              v.PolicyDciRoutingProtocol,
-			"policy_dci_routing_tag":                   v.PolicyDciRoutingTag,
-			"policy_debounce_linkup_timer":             v.PolicyDebounceLinkupTimer,
-			"policy_debounce_timer":                    v.PolicyDebounceTimer,
-			"policy_deploy_dci_tracking":               v.PolicyDeployDciTracking,
-			"policy_deploy_fabric_tracking":            v.PolicyDeployFabricTracking,
-			"policy_description":                       v.PolicyDescription,
-			"policy_destination_prefix":                v.PolicyDestinationPrefix,
-			"policy_device_tracking_policy":            v.PolicyDeviceTrackingPolicy,
-			"policy_dhcp_server_address_1":             v.PolicyDhcpServerAddress1,
-			"policy_dhcp_server_address_2":             v.PolicyDhcpServerAddress2,
-			"policy_dhcp_server_address_3":             v.PolicyDhcpServerAddress3,
-			"policy_dhcp_servers":                      policyDhcpServers,
-			"policy_disable_ip_redirects":              v.PolicyDisableIpRedirects,
-			"policy_duplex_mode":                       v.PolicyDuplexMode,
-			"policy_enable_pim":                        v.PolicyEnablePim,
-			"policy_error_detection_acl":               v.PolicyErrorDetectionAcl,
-			"policy_extra_config":                      v.PolicyExtraConfig,
-			"policy_fabric_sub_interface":              v.PolicyFabricSubInterface,
-			"policy_fabric_type":                       v.PolicyFabricType,
-			"policy_fec":                               v.PolicyFec,
-			"policy_fex_id":                            v.PolicyFexId,
-			"policy_fhrp_priority":                     v.PolicyFhrpPriority,
-			"policy_flow_filter_inward":                v.PolicyFlowFilterInward,
-			"policy_flow_filter_outward":               v.PolicyFlowFilterOutward,
-			"policy_flow_monitors":                     policyFlowMonitors,
-			"policy_guard_mode":                        v.PolicyGuardMode,
-			"policy_hsrp":                              v.PolicyHsrp,
-			"policy_hsrp_group":                        v.PolicyHsrpGroup,
-			"policy_hsrp_group_v6":                     v.PolicyHsrpGroupV6,
-			"policy_hsrp_priority":                     v.PolicyHsrpPriority,
-			"policy_hsrp_version":                      v.PolicyHsrpVersion,
-			"policy_hsrp_vip":                          v.PolicyHsrpVip,
-			"policy_hsrp_vip_v6":                       v.PolicyHsrpVipV6,
-			"policy_if_name":                           v.PolicyIfName,
-			"policy_igmp_group_ranges":                 policyIgmpGroupRanges,
-			"policy_inherit_bandwidth":                 v.PolicyInheritBandwidth,
-			"policy_inherit_ttag":                      v.PolicyInheritTtag,
-			"policy_ip":                                v.PolicyIp,
-			"policy_ip_mask":                           v.PolicyIpMask,
-			"policy_ip_redirects":                      v.PolicyIpRedirects,
-			"policy_ipv4_pim":                          v.PolicyIpv4Pim,
-			"policy_ipv6":                              v.PolicyIpv6,
-			"policy_ipv6_mask":                         v.PolicyIpv6Mask,
-			"policy_ipv6_pim":                          v.PolicyIpv6Pim,
-			"policy_ipv6_prefix":                       v.PolicyIpv6Prefix,
-			"policy_ipv6_virtual_link_local_ip":        v.PolicyIpv6VirtualLinkLocalIp,
-			"policy_is_port_channel":                   v.PolicyIsPortChannel,
-			"policy_is_service_reflect":                v.PolicyIsServiceReflect,
-			"policy_is_type":                           v.PolicyIsType,
-			"policy_isis_auth_keychain_name":           v.PolicyIsisAuthKeychainName,
-			"policy_isis_p2p":                          v.PolicyIsisP2p,
-			"policy_lacp_port_priority":                v.PolicyLacpPortPriority,
-			"policy_lacp_rate":                         v.PolicyLacpRate,
-			"policy_lacp_suspend":                      v.PolicyLacpSuspend,
-			"policy_lacp_vpc_convergence":              v.PolicyLacpVpcConvergence,
-			"policy_link_state_routing":                v.PolicyLinkStateRouting,
-			"policy_link_state_routing_tag":            v.PolicyLinkStateRoutingTag,
-			"policy_link_type":                         v.PolicyLinkType,
-			"policy_mac":                               v.PolicyMac,
-			"policy_mapping_list":                      policyMappingList,
-			"policy_mask":                              v.PolicyMask,
-			"policy_member_description":                v.PolicyMemberDescription,
-			"policy_mirror_config":                     v.PolicyMirrorConfig,
-			"policy_monitor":                           v.PolicyMonitor,
-			"policy_mpls_fabric":                       v.PolicyMplsFabric,
-			"policy_mst_path_cost_list":                policyMstPathCostList,
-			"policy_mst_port_prio_list":                policyMstPortPrioList,
-			"policy_mtu":                               v.PolicyMtu,
-			"policy_native_vlan":                       v.PolicyNativeVlan,
-			"policy_nbr_interface_name":                v.PolicyNbrInterfaceName,
-			"policy_nbr_switch_id":                     v.PolicyNbrSwitchId,
-			"policy_negotiate_auto":                    v.PolicyNegotiateAuto,
-			"policy_netflow":                           v.PolicyNetflow,
-			"policy_netflow_monitor":                   v.PolicyNetflowMonitor,
-			"policy_netflow_sampler":                   v.PolicyNetflowSampler,
-			"policy_network_name":                      v.PolicyNetworkName,
-			"policy_orphan_port":                       v.PolicyOrphanPort,
-			"policy_ospf_area_id":                      v.PolicyOspfAreaId,
-			"policy_ospf_auth_key":                     v.PolicyOspfAuthKey,
-			"policy_ospf_auth_key_id":                  v.PolicyOspfAuthKeyId,
-			"policy_outgoing_interface_list":           v.PolicyOutgoingInterfaceList,
-			"policy_path_cost":                         v.PolicyPathCost,
-			"policy_peer1_member_ports":                policyPeer1MemberPortsVal,
-			"policy_peer1_port_channel_configuration":  v.PolicyPeer1PortChannelConfiguration,
-			"policy_peer1_port_channel_description":    v.PolicyPeer1PortChannelDescription,
-			"policy_peer1_port_channel_id":             v.PolicyPeer1PortChannelId,
-			"policy_peer2_member_ports":                policyPeer2MemberPortsVal,
-			"policy_peer2_port_channel_configuration":  v.PolicyPeer2PortChannelConfiguration,
-			"policy_peer2_port_channel_description":    v.PolicyPeer2PortChannelDescription,
-			"policy_peer2_port_channel_id":             v.PolicyPeer2PortChannelId,
-			"policy_peer_switch_id":                    v.PolicyPeerSwitchId,
-			"policy_pfc":                               v.PolicyPfc,
-			"policy_pfm_sd_boundary":                   v.PolicyPfmSdBoundary,
-			"policy_pim_dr_priority":                   v.PolicyPimDrPriority,
-			"policy_pim_sparse":                        v.PolicyPimSparse,
-			"policy_port_channel_configuration":        v.PolicyPortChannelConfiguration,
-			"policy_port_channel_description":          v.PolicyPortChannelDescription,
-			"policy_port_channel_id":                   v.PolicyPortChannelId,
-			"policy_port_channel_mode":                 v.PolicyPortChannelMode,
-			"policy_port_type_edge":                    v.PolicyPortTypeEdge,
-			"policy_port_type_edge_trunk":              v.PolicyPortTypeEdgeTrunk,
-			"policy_ports":                             policyPortsVal,
-			"policy_preempt":                           v.PolicyPreempt,
-			"policy_prefix":                            v.PolicyPrefix,
-			"policy_prefix_v6":                         v.PolicyPrefixV6,
-			"policy_prefix_v6_lowercase":               v.PolicyPrefixV6Lowercase,
-			"policy_primary_interface":                 v.PolicyPrimaryInterface,
-			"policy_primary_ip":                        v.PolicyPrimaryIp,
-			"policy_ptp":                               v.PolicyPtp,
-			"policy_ptp_profile":                       v.PolicyPtpProfile,
-			"policy_ptp_role":                          v.PolicyPtpRole,
-			"policy_ptp_vlan":                          v.PolicyPtpVlan,
-			"policy_pvlan_allowed_vlans":               v.PolicyPvlanAllowedVlans,
-			"policy_pvlan_mode":                        v.PolicyPvlanMode,
-			"policy_pvlan_native_vlan":                 v.PolicyPvlanNativeVlan,
-			"policy_qos":                               v.PolicyQos,
-			"policy_qos_policy":                        v.PolicyQosPolicy,
-			"policy_queuing_policy":                    v.PolicyQueuingPolicy,
-			"policy_replication":                       v.PolicyReplication,
-			"policy_replication_mode":                  v.PolicyReplicationMode,
-			"policy_route_map_tag":                     v.PolicyRouteMapTag,
-			"policy_router_id":                         v.PolicyRouterId,
-			"policy_routing_tag":                       v.PolicyRoutingTag,
-			"policy_secondary_ip":                      v.PolicySecondaryIp,
-			"policy_secondary_ip_list":                 policySecondaryIpList,
-			"policy_security_group_proxy":              v.PolicySecurityGroupProxy,
-			"policy_source_interface_name":             v.PolicySourceInterfaceName,
-			"policy_speed":                             v.PolicySpeed,
-			"policy_storm_control":                     v.PolicyStormControl,
-			"policy_storm_control_action":              v.PolicyStormControlAction,
-			"policy_storm_control_broadcast_level":     v.PolicyStormControlBroadcastLevel,
-			"policy_storm_control_broadcast_level_pps": v.PolicyStormControlBroadcastLevelPps,
-			"policy_storm_control_multicast_level":     v.PolicyStormControlMulticastLevel,
-			"policy_storm_control_multicast_level_pps": v.PolicyStormControlMulticastLevelPps,
-			"policy_storm_control_unicast_level":       v.PolicyStormControlUnicastLevel,
-			"policy_storm_control_unicast_level_pps":   v.PolicyStormControlUnicastLevelPps,
-			"policy_subnet_mask":                       v.PolicySubnetMask,
-			"policy_switch_port_mode":                  v.PolicySwitchPortMode,
-			"policy_switch_role":                       v.PolicySwitchRole,
-			"policy_tag":                               v.PolicyTag,
-			"policy_template_config":                   policyTemplateConfigVal,
-			"policy_template_name":                     v.PolicyTemplateName,
-			"policy_trm_enabled":                       v.PolicyTrmEnabled,
-			"policy_trm_v6_enabled":                    v.PolicyTrmV6Enabled,
-			"policy_type":                              v.PolicyType,
-			"policy_unicast_bandwidth_percent":         v.PolicyUnicastBandwidthPercent,
-			"policy_v6prefix":                          v.PolicyV6prefix,
-			"policy_vlan_id":                           v.PolicyVlanId,
-			"policy_vlan_mapping":                      v.PolicyVlanMapping,
-			"policy_vlan_mapping_entries":              policyVlanMappingEntries,
-			"policy_vlan_name":                         v.PolicyVlanName,
-			"policy_vrf_dhcp_1":                        v.PolicyVrfDhcp1,
-			"policy_vrf_dhcp_2":                        v.PolicyVrfDhcp2,
-			"policy_vrf_dhcp_3":                        v.PolicyVrfDhcp3,
-			"policy_vrf_interface":                     v.PolicyVrfInterface,
-			"policy_vrrp":                              v.PolicyVrrp,
-			"policy_vrrp_group":                        v.PolicyVrrpGroup,
-			"policy_vrrp_ip":                           v.PolicyVrrpIp,
-			"policy_vrrp_ip_v6":                        v.PolicyVrrpIpV6,
-			"policy_wan_link":                          v.PolicyWanLink,
-			"switch_id":                                v.SwitchId,
-			"tunnel_mode":                              v.TunnelMode,
-			"tunnel_network_os_type":                   v.TunnelNetworkOsType,
-			"tunnel_policy_admin_state":                v.TunnelPolicyAdminState,
-			"tunnel_policy_crypto_profile_name":        v.TunnelPolicyCryptoProfileName,
-			"tunnel_policy_dci_interface":              v.TunnelPolicyDciInterface,
-			"tunnel_policy_description":                v.TunnelPolicyDescription,
-			"tunnel_policy_dest_ip":                    v.TunnelPolicyDestIp,
-			"tunnel_policy_extra_config":               v.TunnelPolicyExtraConfig,
-			"tunnel_policy_ip":                         v.TunnelPolicyIp,
-			"tunnel_policy_ipsec_profile":              v.TunnelPolicyIpsecProfile,
-			"tunnel_policy_mss":                        v.TunnelPolicyMss,
-			"tunnel_policy_mtu":                        v.TunnelPolicyMtu,
-			"tunnel_policy_peer_switch_id":             v.TunnelPolicyPeerSwitchId,
-			"tunnel_policy_remote_tunnel_ip":           v.TunnelPolicyRemoteTunnelIp,
-			"tunnel_policy_src_interface":              v.TunnelPolicySrcInterface,
-			"tunnel_policy_subnet_mask":                v.TunnelPolicySubnetMask,
-			"tunnel_policy_template_config":            tunnelPolicyTemplateConfigVal,
-			"tunnel_policy_template_name":              v.TunnelPolicyTemplateName,
-			"tunnel_policy_tunnel_ip":                  v.TunnelPolicyTunnelIp,
-			"tunnel_policy_tunnel_prefix":              v.TunnelPolicyTunnelPrefix,
-			"tunnel_policy_type":                       v.TunnelPolicyType,
-			"tunnel_policy_vrf_interface":              v.TunnelPolicyVrfInterface,
+			"access_vlan":                       v.AccessVlan,
+			"admin_state":                       v.AdminState,
+			"allowed_vlans":                     v.AllowedVlans,
+			"association_list":                  associationList,
+			"bandwidth":                         v.Bandwidth,
+			"bandwidth_capacity_percent":        v.BandwidthCapacityPercent,
+			"border_router":                     v.BorderRouter,
+			"bpdu_filter":                       v.BpduFilter,
+			"bpdu_guard":                        v.BpduGuard,
+			"cdp":                               v.Cdp,
+			"copy_description":                  v.CopyDescription,
+			"debounce_linkup_timer":             v.DebounceLinkupTimer,
+			"debounce_timer":                    v.DebounceTimer,
+			"description":                       v.Description,
+			"duplex_mode":                       v.DuplexMode,
+			"error_detection_acl":               v.ErrorDetectionAcl,
+			"extra_config":                      v.ExtraConfig,
+			"fec":                               v.Fec,
+			"fex_id":                            v.FexId,
+			"guard_mode":                        v.GuardMode,
+			"if_name":                           v.IfName,
+			"igmp_group_ranges":                 igmpGroupRanges,
+			"inherit_bandwidth":                 v.InheritBandwidth,
+			"interface_name":                    v.InterfaceName,
+			"interface_type":                    v.InterfaceType,
+			"ip":                                v.Ip,
+			"ip_redirects":                      v.IpRedirects,
+			"ipv6":                              v.Ipv6,
+			"ipv6_prefix":                       v.Ipv6Prefix,
+			"lacp_port_priority":                v.LacpPortPriority,
+			"lacp_rate":                         v.LacpRate,
+			"lacp_suspend":                      v.LacpSuspend,
+			"lacp_vpc_convergence":              v.LacpVpcConvergence,
+			"link_type":                         v.LinkType,
+			"mapping_list":                      mappingList,
+			"mask":                              v.Mask,
+			"mirror_config":                     v.MirrorConfig,
+			"mode":                              v.Mode,
+			"monitor":                           v.Monitor,
+			"mst_path_cost_list":                mstPathCostList,
+			"mst_port_prio_list":                mstPortPrioList,
+			"mtu":                               v.Mtu,
+			"native_vlan":                       v.NativeVlan,
+			"nbr_interface_name":                v.NbrInterfaceName,
+			"nbr_switch_id":                     v.NbrSwitchId,
+			"negotiate_auto":                    v.NegotiateAuto,
+			"netflow":                           v.Netflow,
+			"netflow_monitor":                   v.NetflowMonitor,
+			"netflow_sampler":                   v.NetflowSampler,
+			"network_os_type":                   v.NetworkOsType,
+			"orphan_port":                       v.OrphanPort,
+			"path_cost":                         v.PathCost,
+			"peer1_member_ports":                peer1MemberPortsVal,
+			"peer1_port_channel_configuration":  v.Peer1PortChannelConfiguration,
+			"peer1_port_channel_description":    v.Peer1PortChannelDescription,
+			"peer1_port_channel_id":             v.Peer1PortChannelId,
+			"peer2_member_ports":                peer2MemberPortsVal,
+			"peer2_port_channel_configuration":  v.Peer2PortChannelConfiguration,
+			"peer2_port_channel_description":    v.Peer2PortChannelDescription,
+			"peer2_port_channel_id":             v.Peer2PortChannelId,
+			"peer_switch_id":                    v.PeerSwitchId,
+			"pfc":                               v.Pfc,
+			"pim_dr_priority":                   v.PimDrPriority,
+			"pim_sparse":                        v.PimSparse,
+			"policy_type":                       v.PolicyType,
+			"port_channel_configuration":        v.PortChannelConfiguration,
+			"port_channel_description":          v.PortChannelDescription,
+			"port_channel_id":                   v.PortChannelId,
+			"port_channel_mode":                 v.PortChannelMode,
+			"port_type_edge_trunk":              v.PortTypeEdgeTrunk,
+			"prefix":                            v.Prefix,
+			"ptp":                               v.Ptp,
+			"ptp_profile":                       v.PtpProfile,
+			"ptp_role":                          v.PtpRole,
+			"ptp_vlan":                          v.PtpVlan,
+			"pvlan_allowed_vlans":               v.PvlanAllowedVlans,
+			"pvlan_mode":                        v.PvlanMode,
+			"pvlan_native_vlan":                 v.PvlanNativeVlan,
+			"qos":                               v.Qos,
+			"qos_policy":                        v.QosPolicy,
+			"queuing_policy":                    v.QueuingPolicy,
+			"routing_tag":                       v.RoutingTag,
+			"security_group_proxy":              v.SecurityGroupProxy,
+			"speed":                             v.Speed,
+			"storm_control":                     v.StormControl,
+			"storm_control_action":              v.StormControlAction,
+			"storm_control_broadcast_level":     v.StormControlBroadcastLevel,
+			"storm_control_broadcast_level_pps": v.StormControlBroadcastLevelPps,
+			"storm_control_multicast_level":     v.StormControlMulticastLevel,
+			"storm_control_multicast_level_pps": v.StormControlMulticastLevelPps,
+			"storm_control_unicast_level":       v.StormControlUnicastLevel,
+			"storm_control_unicast_level_pps":   v.StormControlUnicastLevelPps,
+			"switch_id":                         v.SwitchId,
+			"switch_role":                       v.SwitchRole,
+			"template_config":                   templateConfigVal,
+			"template_name":                     v.TemplateName,
+			"unicast_bandwidth_percent":         v.UnicastBandwidthPercent,
+			"v6prefix":                          v.V6prefix,
+			"vlan_mapping":                      v.VlanMapping,
+			"vlan_mapping_entries":              vlanMappingEntries,
+			"vrf_interface":                     v.VrfInterface,
+			"wan_link":                          v.WanLink,
 		})
 
 	return objVal, diags
@@ -14800,11 +6681,95 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return true
 	}
 
-	if !v.ConfigMode.Equal(other.ConfigMode) {
+	if !v.AccessVlan.Equal(other.AccessVlan) {
 		return false
 	}
 
-	if !v.ConfigNetworkOsType.Equal(other.ConfigNetworkOsType) {
+	if !v.AdminState.Equal(other.AdminState) {
+		return false
+	}
+
+	if !v.AllowedVlans.Equal(other.AllowedVlans) {
+		return false
+	}
+
+	if !v.AssociationList.Equal(other.AssociationList) {
+		return false
+	}
+
+	if !v.Bandwidth.Equal(other.Bandwidth) {
+		return false
+	}
+
+	if !v.BandwidthCapacityPercent.Equal(other.BandwidthCapacityPercent) {
+		return false
+	}
+
+	if !v.BorderRouter.Equal(other.BorderRouter) {
+		return false
+	}
+
+	if !v.BpduFilter.Equal(other.BpduFilter) {
+		return false
+	}
+
+	if !v.BpduGuard.Equal(other.BpduGuard) {
+		return false
+	}
+
+	if !v.Cdp.Equal(other.Cdp) {
+		return false
+	}
+
+	if !v.CopyDescription.Equal(other.CopyDescription) {
+		return false
+	}
+
+	if !v.DebounceLinkupTimer.Equal(other.DebounceLinkupTimer) {
+		return false
+	}
+
+	if !v.DebounceTimer.Equal(other.DebounceTimer) {
+		return false
+	}
+
+	if !v.Description.Equal(other.Description) {
+		return false
+	}
+
+	if !v.DuplexMode.Equal(other.DuplexMode) {
+		return false
+	}
+
+	if !v.ErrorDetectionAcl.Equal(other.ErrorDetectionAcl) {
+		return false
+	}
+
+	if !v.ExtraConfig.Equal(other.ExtraConfig) {
+		return false
+	}
+
+	if !v.Fec.Equal(other.Fec) {
+		return false
+	}
+
+	if !v.FexId.Equal(other.FexId) {
+		return false
+	}
+
+	if !v.GuardMode.Equal(other.GuardMode) {
+		return false
+	}
+
+	if !v.IfName.Equal(other.IfName) {
+		return false
+	}
+
+	if !v.IgmpGroupRanges.Equal(other.IgmpGroupRanges) {
+		return false
+	}
+
+	if !v.InheritBandwidth.Equal(other.InheritBandwidth) {
 		return false
 	}
 
@@ -14816,723 +6781,159 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.Meta.Equal(other.Meta) {
+	if !v.Ip.Equal(other.Ip) {
 		return false
 	}
 
-	if !v.OperDataAdminStatus.Equal(other.OperDataAdminStatus) {
+	if !v.IpRedirects.Equal(other.IpRedirects) {
 		return false
 	}
 
-	if !v.OperDataIpAddress.Equal(other.OperDataIpAddress) {
+	if !v.Ipv6.Equal(other.Ipv6) {
 		return false
 	}
 
-	if !v.OperDataMode.Equal(other.OperDataMode) {
+	if !v.Ipv6Prefix.Equal(other.Ipv6Prefix) {
 		return false
 	}
 
-	if !v.OperDataMtu.Equal(other.OperDataMtu) {
+	if !v.LacpPortPriority.Equal(other.LacpPortPriority) {
 		return false
 	}
 
-	if !v.OperDataNeighbors.Equal(other.OperDataNeighbors) {
+	if !v.LacpRate.Equal(other.LacpRate) {
 		return false
 	}
 
-	if !v.OperDataOperationalDescription.Equal(other.OperDataOperationalDescription) {
+	if !v.LacpSuspend.Equal(other.LacpSuspend) {
 		return false
 	}
 
-	if !v.OperDataOperationalStatus.Equal(other.OperDataOperationalStatus) {
+	if !v.LacpVpcConvergence.Equal(other.LacpVpcConvergence) {
 		return false
 	}
 
-	if !v.OperDataPeerSwitchName.Equal(other.OperDataPeerSwitchName) {
+	if !v.LinkType.Equal(other.LinkType) {
 		return false
 	}
 
-	if !v.OperDataPortChannelId.Equal(other.OperDataPortChannelId) {
+	if !v.MappingList.Equal(other.MappingList) {
 		return false
 	}
 
-	if !v.OperDataSpeed.Equal(other.OperDataSpeed) {
+	if !v.Mask.Equal(other.Mask) {
 		return false
 	}
 
-	if !v.OperDataSwitchName.Equal(other.OperDataSwitchName) {
+	if !v.MirrorConfig.Equal(other.MirrorConfig) {
 		return false
 	}
 
-	if !v.OperDataVlanRange.Equal(other.OperDataVlanRange) {
+	if !v.Mode.Equal(other.Mode) {
 		return false
 	}
 
-	if !v.OperDataVrfName.Equal(other.OperDataVrfName) {
+	if !v.Monitor.Equal(other.Monitor) {
 		return false
 	}
 
-	if !v.PolicyAccessVlan.Equal(other.PolicyAccessVlan) {
+	if !v.MstPathCostList.Equal(other.MstPathCostList) {
 		return false
 	}
 
-	if !v.PolicyAction.Equal(other.PolicyAction) {
+	if !v.MstPortPrioList.Equal(other.MstPortPrioList) {
 		return false
 	}
 
-	if !v.PolicyAdminState.Equal(other.PolicyAdminState) {
+	if !v.Mtu.Equal(other.Mtu) {
 		return false
 	}
 
-	if !v.PolicyAdvertiseLoopback.Equal(other.PolicyAdvertiseLoopback) {
+	if !v.NativeVlan.Equal(other.NativeVlan) {
 		return false
 	}
 
-	if !v.PolicyAdvertiseSubnetInUnderlay.Equal(other.PolicyAdvertiseSubnetInUnderlay) {
+	if !v.NbrInterfaceName.Equal(other.NbrInterfaceName) {
 		return false
 	}
 
-	if !v.PolicyAllowedVlans.Equal(other.PolicyAllowedVlans) {
+	if !v.NbrSwitchId.Equal(other.NbrSwitchId) {
 		return false
 	}
 
-	if !v.PolicyAnycastInterfaceName.Equal(other.PolicyAnycastInterfaceName) {
+	if !v.NegotiateAuto.Equal(other.NegotiateAuto) {
 		return false
 	}
 
-	if !v.PolicyAssociationList.Equal(other.PolicyAssociationList) {
+	if !v.Netflow.Equal(other.Netflow) {
 		return false
 	}
 
-	if !v.PolicyAutoNegotiate.Equal(other.PolicyAutoNegotiate) {
+	if !v.NetflowMonitor.Equal(other.NetflowMonitor) {
 		return false
 	}
 
-	if !v.PolicyBandwidth.Equal(other.PolicyBandwidth) {
+	if !v.NetflowSampler.Equal(other.NetflowSampler) {
 		return false
 	}
 
-	if !v.PolicyBandwidthCapacityPercent.Equal(other.PolicyBandwidthCapacityPercent) {
+	if !v.NetworkOsType.Equal(other.NetworkOsType) {
 		return false
 	}
 
-	if !v.PolicyBfd.Equal(other.PolicyBfd) {
+	if !v.OrphanPort.Equal(other.OrphanPort) {
 		return false
 	}
 
-	if !v.PolicyBfdAuth.Equal(other.PolicyBfdAuth) {
+	if !v.PathCost.Equal(other.PathCost) {
 		return false
 	}
 
-	if !v.PolicyBfdAuthKey.Equal(other.PolicyBfdAuthKey) {
+	if !v.Peer1MemberPorts.Equal(other.Peer1MemberPorts) {
 		return false
 	}
 
-	if !v.PolicyBfdAuthKeyId.Equal(other.PolicyBfdAuthKeyId) {
+	if !v.Peer1PortChannelConfiguration.Equal(other.Peer1PortChannelConfiguration) {
 		return false
 	}
 
-	if !v.PolicyBfdEchoDisable.Equal(other.PolicyBfdEchoDisable) {
+	if !v.Peer1PortChannelDescription.Equal(other.Peer1PortChannelDescription) {
 		return false
 	}
 
-	if !v.PolicyBorderRouter.Equal(other.PolicyBorderRouter) {
+	if !v.Peer1PortChannelId.Equal(other.Peer1PortChannelId) {
 		return false
 	}
 
-	if !v.PolicyBpduFilter.Equal(other.PolicyBpduFilter) {
+	if !v.Peer2MemberPorts.Equal(other.Peer2MemberPorts) {
 		return false
 	}
 
-	if !v.PolicyBpduGuard.Equal(other.PolicyBpduGuard) {
+	if !v.Peer2PortChannelConfiguration.Equal(other.Peer2PortChannelConfiguration) {
 		return false
 	}
 
-	if !v.PolicyCdp.Equal(other.PolicyCdp) {
+	if !v.Peer2PortChannelDescription.Equal(other.Peer2PortChannelDescription) {
 		return false
 	}
 
-	if !v.PolicyCopyDescription.Equal(other.PolicyCopyDescription) {
+	if !v.Peer2PortChannelId.Equal(other.Peer2PortChannelId) {
 		return false
 	}
 
-	if !v.PolicyDciRoutingProtocol.Equal(other.PolicyDciRoutingProtocol) {
+	if !v.PeerSwitchId.Equal(other.PeerSwitchId) {
 		return false
 	}
 
-	if !v.PolicyDciRoutingTag.Equal(other.PolicyDciRoutingTag) {
+	if !v.Pfc.Equal(other.Pfc) {
 		return false
 	}
 
-	if !v.PolicyDebounceLinkupTimer.Equal(other.PolicyDebounceLinkupTimer) {
+	if !v.PimDrPriority.Equal(other.PimDrPriority) {
 		return false
 	}
 
-	if !v.PolicyDebounceTimer.Equal(other.PolicyDebounceTimer) {
-		return false
-	}
-
-	if !v.PolicyDeployDciTracking.Equal(other.PolicyDeployDciTracking) {
-		return false
-	}
-
-	if !v.PolicyDeployFabricTracking.Equal(other.PolicyDeployFabricTracking) {
-		return false
-	}
-
-	if !v.PolicyDescription.Equal(other.PolicyDescription) {
-		return false
-	}
-
-	if !v.PolicyDestinationPrefix.Equal(other.PolicyDestinationPrefix) {
-		return false
-	}
-
-	if !v.PolicyDeviceTrackingPolicy.Equal(other.PolicyDeviceTrackingPolicy) {
-		return false
-	}
-
-	if !v.PolicyDhcpServerAddress1.Equal(other.PolicyDhcpServerAddress1) {
-		return false
-	}
-
-	if !v.PolicyDhcpServerAddress2.Equal(other.PolicyDhcpServerAddress2) {
-		return false
-	}
-
-	if !v.PolicyDhcpServerAddress3.Equal(other.PolicyDhcpServerAddress3) {
-		return false
-	}
-
-	if !v.PolicyDhcpServers.Equal(other.PolicyDhcpServers) {
-		return false
-	}
-
-	if !v.PolicyDisableIpRedirects.Equal(other.PolicyDisableIpRedirects) {
-		return false
-	}
-
-	if !v.PolicyDuplexMode.Equal(other.PolicyDuplexMode) {
-		return false
-	}
-
-	if !v.PolicyEnablePim.Equal(other.PolicyEnablePim) {
-		return false
-	}
-
-	if !v.PolicyErrorDetectionAcl.Equal(other.PolicyErrorDetectionAcl) {
-		return false
-	}
-
-	if !v.PolicyExtraConfig.Equal(other.PolicyExtraConfig) {
-		return false
-	}
-
-	if !v.PolicyFabricSubInterface.Equal(other.PolicyFabricSubInterface) {
-		return false
-	}
-
-	if !v.PolicyFabricType.Equal(other.PolicyFabricType) {
-		return false
-	}
-
-	if !v.PolicyFec.Equal(other.PolicyFec) {
-		return false
-	}
-
-	if !v.PolicyFexId.Equal(other.PolicyFexId) {
-		return false
-	}
-
-	if !v.PolicyFhrpPriority.Equal(other.PolicyFhrpPriority) {
-		return false
-	}
-
-	if !v.PolicyFlowFilterInward.Equal(other.PolicyFlowFilterInward) {
-		return false
-	}
-
-	if !v.PolicyFlowFilterOutward.Equal(other.PolicyFlowFilterOutward) {
-		return false
-	}
-
-	if !v.PolicyFlowMonitors.Equal(other.PolicyFlowMonitors) {
-		return false
-	}
-
-	if !v.PolicyGuardMode.Equal(other.PolicyGuardMode) {
-		return false
-	}
-
-	if !v.PolicyHsrp.Equal(other.PolicyHsrp) {
-		return false
-	}
-
-	if !v.PolicyHsrpGroup.Equal(other.PolicyHsrpGroup) {
-		return false
-	}
-
-	if !v.PolicyHsrpGroupV6.Equal(other.PolicyHsrpGroupV6) {
-		return false
-	}
-
-	if !v.PolicyHsrpPriority.Equal(other.PolicyHsrpPriority) {
-		return false
-	}
-
-	if !v.PolicyHsrpVersion.Equal(other.PolicyHsrpVersion) {
-		return false
-	}
-
-	if !v.PolicyHsrpVip.Equal(other.PolicyHsrpVip) {
-		return false
-	}
-
-	if !v.PolicyHsrpVipV6.Equal(other.PolicyHsrpVipV6) {
-		return false
-	}
-
-	if !v.PolicyIfName.Equal(other.PolicyIfName) {
-		return false
-	}
-
-	if !v.PolicyIgmpGroupRanges.Equal(other.PolicyIgmpGroupRanges) {
-		return false
-	}
-
-	if !v.PolicyInheritBandwidth.Equal(other.PolicyInheritBandwidth) {
-		return false
-	}
-
-	if !v.PolicyInheritTtag.Equal(other.PolicyInheritTtag) {
-		return false
-	}
-
-	if !v.PolicyIp.Equal(other.PolicyIp) {
-		return false
-	}
-
-	if !v.PolicyIpMask.Equal(other.PolicyIpMask) {
-		return false
-	}
-
-	if !v.PolicyIpRedirects.Equal(other.PolicyIpRedirects) {
-		return false
-	}
-
-	if !v.PolicyIpv4Pim.Equal(other.PolicyIpv4Pim) {
-		return false
-	}
-
-	if !v.PolicyIpv6.Equal(other.PolicyIpv6) {
-		return false
-	}
-
-	if !v.PolicyIpv6Mask.Equal(other.PolicyIpv6Mask) {
-		return false
-	}
-
-	if !v.PolicyIpv6Pim.Equal(other.PolicyIpv6Pim) {
-		return false
-	}
-
-	if !v.PolicyIpv6Prefix.Equal(other.PolicyIpv6Prefix) {
-		return false
-	}
-
-	if !v.PolicyIpv6VirtualLinkLocalIp.Equal(other.PolicyIpv6VirtualLinkLocalIp) {
-		return false
-	}
-
-	if !v.PolicyIsPortChannel.Equal(other.PolicyIsPortChannel) {
-		return false
-	}
-
-	if !v.PolicyIsServiceReflect.Equal(other.PolicyIsServiceReflect) {
-		return false
-	}
-
-	if !v.PolicyIsType.Equal(other.PolicyIsType) {
-		return false
-	}
-
-	if !v.PolicyIsisAuthKeychainName.Equal(other.PolicyIsisAuthKeychainName) {
-		return false
-	}
-
-	if !v.PolicyIsisP2p.Equal(other.PolicyIsisP2p) {
-		return false
-	}
-
-	if !v.PolicyLacpPortPriority.Equal(other.PolicyLacpPortPriority) {
-		return false
-	}
-
-	if !v.PolicyLacpRate.Equal(other.PolicyLacpRate) {
-		return false
-	}
-
-	if !v.PolicyLacpSuspend.Equal(other.PolicyLacpSuspend) {
-		return false
-	}
-
-	if !v.PolicyLacpVpcConvergence.Equal(other.PolicyLacpVpcConvergence) {
-		return false
-	}
-
-	if !v.PolicyLinkStateRouting.Equal(other.PolicyLinkStateRouting) {
-		return false
-	}
-
-	if !v.PolicyLinkStateRoutingTag.Equal(other.PolicyLinkStateRoutingTag) {
-		return false
-	}
-
-	if !v.PolicyLinkType.Equal(other.PolicyLinkType) {
-		return false
-	}
-
-	if !v.PolicyMac.Equal(other.PolicyMac) {
-		return false
-	}
-
-	if !v.PolicyMappingList.Equal(other.PolicyMappingList) {
-		return false
-	}
-
-	if !v.PolicyMask.Equal(other.PolicyMask) {
-		return false
-	}
-
-	if !v.PolicyMemberDescription.Equal(other.PolicyMemberDescription) {
-		return false
-	}
-
-	if !v.PolicyMirrorConfig.Equal(other.PolicyMirrorConfig) {
-		return false
-	}
-
-	if !v.PolicyMonitor.Equal(other.PolicyMonitor) {
-		return false
-	}
-
-	if !v.PolicyMplsFabric.Equal(other.PolicyMplsFabric) {
-		return false
-	}
-
-	if !v.PolicyMstPathCostList.Equal(other.PolicyMstPathCostList) {
-		return false
-	}
-
-	if !v.PolicyMstPortPrioList.Equal(other.PolicyMstPortPrioList) {
-		return false
-	}
-
-	if !v.PolicyMtu.Equal(other.PolicyMtu) {
-		return false
-	}
-
-	if !v.PolicyNativeVlan.Equal(other.PolicyNativeVlan) {
-		return false
-	}
-
-	if !v.PolicyNbrInterfaceName.Equal(other.PolicyNbrInterfaceName) {
-		return false
-	}
-
-	if !v.PolicyNbrSwitchId.Equal(other.PolicyNbrSwitchId) {
-		return false
-	}
-
-	if !v.PolicyNegotiateAuto.Equal(other.PolicyNegotiateAuto) {
-		return false
-	}
-
-	if !v.PolicyNetflow.Equal(other.PolicyNetflow) {
-		return false
-	}
-
-	if !v.PolicyNetflowMonitor.Equal(other.PolicyNetflowMonitor) {
-		return false
-	}
-
-	if !v.PolicyNetflowSampler.Equal(other.PolicyNetflowSampler) {
-		return false
-	}
-
-	if !v.PolicyNetworkName.Equal(other.PolicyNetworkName) {
-		return false
-	}
-
-	if !v.PolicyOrphanPort.Equal(other.PolicyOrphanPort) {
-		return false
-	}
-
-	if !v.PolicyOspfAreaId.Equal(other.PolicyOspfAreaId) {
-		return false
-	}
-
-	if !v.PolicyOspfAuthKey.Equal(other.PolicyOspfAuthKey) {
-		return false
-	}
-
-	if !v.PolicyOspfAuthKeyId.Equal(other.PolicyOspfAuthKeyId) {
-		return false
-	}
-
-	if !v.PolicyOutgoingInterfaceList.Equal(other.PolicyOutgoingInterfaceList) {
-		return false
-	}
-
-	if !v.PolicyPathCost.Equal(other.PolicyPathCost) {
-		return false
-	}
-
-	if !v.PolicyPeer1MemberPorts.Equal(other.PolicyPeer1MemberPorts) {
-		return false
-	}
-
-	if !v.PolicyPeer1PortChannelConfiguration.Equal(other.PolicyPeer1PortChannelConfiguration) {
-		return false
-	}
-
-	if !v.PolicyPeer1PortChannelDescription.Equal(other.PolicyPeer1PortChannelDescription) {
-		return false
-	}
-
-	if !v.PolicyPeer1PortChannelId.Equal(other.PolicyPeer1PortChannelId) {
-		return false
-	}
-
-	if !v.PolicyPeer2MemberPorts.Equal(other.PolicyPeer2MemberPorts) {
-		return false
-	}
-
-	if !v.PolicyPeer2PortChannelConfiguration.Equal(other.PolicyPeer2PortChannelConfiguration) {
-		return false
-	}
-
-	if !v.PolicyPeer2PortChannelDescription.Equal(other.PolicyPeer2PortChannelDescription) {
-		return false
-	}
-
-	if !v.PolicyPeer2PortChannelId.Equal(other.PolicyPeer2PortChannelId) {
-		return false
-	}
-
-	if !v.PolicyPeerSwitchId.Equal(other.PolicyPeerSwitchId) {
-		return false
-	}
-
-	if !v.PolicyPfc.Equal(other.PolicyPfc) {
-		return false
-	}
-
-	if !v.PolicyPfmSdBoundary.Equal(other.PolicyPfmSdBoundary) {
-		return false
-	}
-
-	if !v.PolicyPimDrPriority.Equal(other.PolicyPimDrPriority) {
-		return false
-	}
-
-	if !v.PolicyPimSparse.Equal(other.PolicyPimSparse) {
-		return false
-	}
-
-	if !v.PolicyPortChannelConfiguration.Equal(other.PolicyPortChannelConfiguration) {
-		return false
-	}
-
-	if !v.PolicyPortChannelDescription.Equal(other.PolicyPortChannelDescription) {
-		return false
-	}
-
-	if !v.PolicyPortChannelId.Equal(other.PolicyPortChannelId) {
-		return false
-	}
-
-	if !v.PolicyPortChannelMode.Equal(other.PolicyPortChannelMode) {
-		return false
-	}
-
-	if !v.PolicyPortTypeEdge.Equal(other.PolicyPortTypeEdge) {
-		return false
-	}
-
-	if !v.PolicyPortTypeEdgeTrunk.Equal(other.PolicyPortTypeEdgeTrunk) {
-		return false
-	}
-
-	if !v.PolicyPorts.Equal(other.PolicyPorts) {
-		return false
-	}
-
-	if !v.PolicyPreempt.Equal(other.PolicyPreempt) {
-		return false
-	}
-
-	if !v.PolicyPrefix.Equal(other.PolicyPrefix) {
-		return false
-	}
-
-	if !v.PolicyPrefixV6.Equal(other.PolicyPrefixV6) {
-		return false
-	}
-
-	if !v.PolicyPrefixV6Lowercase.Equal(other.PolicyPrefixV6Lowercase) {
-		return false
-	}
-
-	if !v.PolicyPrimaryInterface.Equal(other.PolicyPrimaryInterface) {
-		return false
-	}
-
-	if !v.PolicyPrimaryIp.Equal(other.PolicyPrimaryIp) {
-		return false
-	}
-
-	if !v.PolicyPtp.Equal(other.PolicyPtp) {
-		return false
-	}
-
-	if !v.PolicyPtpProfile.Equal(other.PolicyPtpProfile) {
-		return false
-	}
-
-	if !v.PolicyPtpRole.Equal(other.PolicyPtpRole) {
-		return false
-	}
-
-	if !v.PolicyPtpVlan.Equal(other.PolicyPtpVlan) {
-		return false
-	}
-
-	if !v.PolicyPvlanAllowedVlans.Equal(other.PolicyPvlanAllowedVlans) {
-		return false
-	}
-
-	if !v.PolicyPvlanMode.Equal(other.PolicyPvlanMode) {
-		return false
-	}
-
-	if !v.PolicyPvlanNativeVlan.Equal(other.PolicyPvlanNativeVlan) {
-		return false
-	}
-
-	if !v.PolicyQos.Equal(other.PolicyQos) {
-		return false
-	}
-
-	if !v.PolicyQosPolicy.Equal(other.PolicyQosPolicy) {
-		return false
-	}
-
-	if !v.PolicyQueuingPolicy.Equal(other.PolicyQueuingPolicy) {
-		return false
-	}
-
-	if !v.PolicyReplication.Equal(other.PolicyReplication) {
-		return false
-	}
-
-	if !v.PolicyReplicationMode.Equal(other.PolicyReplicationMode) {
-		return false
-	}
-
-	if !v.PolicyRouteMapTag.Equal(other.PolicyRouteMapTag) {
-		return false
-	}
-
-	if !v.PolicyRouterId.Equal(other.PolicyRouterId) {
-		return false
-	}
-
-	if !v.PolicyRoutingTag.Equal(other.PolicyRoutingTag) {
-		return false
-	}
-
-	if !v.PolicySecondaryIp.Equal(other.PolicySecondaryIp) {
-		return false
-	}
-
-	if !v.PolicySecondaryIpList.Equal(other.PolicySecondaryIpList) {
-		return false
-	}
-
-	if !v.PolicySecurityGroupProxy.Equal(other.PolicySecurityGroupProxy) {
-		return false
-	}
-
-	if !v.PolicySourceInterfaceName.Equal(other.PolicySourceInterfaceName) {
-		return false
-	}
-
-	if !v.PolicySpeed.Equal(other.PolicySpeed) {
-		return false
-	}
-
-	if !v.PolicyStormControl.Equal(other.PolicyStormControl) {
-		return false
-	}
-
-	if !v.PolicyStormControlAction.Equal(other.PolicyStormControlAction) {
-		return false
-	}
-
-	if !v.PolicyStormControlBroadcastLevel.Equal(other.PolicyStormControlBroadcastLevel) {
-		return false
-	}
-
-	if !v.PolicyStormControlBroadcastLevelPps.Equal(other.PolicyStormControlBroadcastLevelPps) {
-		return false
-	}
-
-	if !v.PolicyStormControlMulticastLevel.Equal(other.PolicyStormControlMulticastLevel) {
-		return false
-	}
-
-	if !v.PolicyStormControlMulticastLevelPps.Equal(other.PolicyStormControlMulticastLevelPps) {
-		return false
-	}
-
-	if !v.PolicyStormControlUnicastLevel.Equal(other.PolicyStormControlUnicastLevel) {
-		return false
-	}
-
-	if !v.PolicyStormControlUnicastLevelPps.Equal(other.PolicyStormControlUnicastLevelPps) {
-		return false
-	}
-
-	if !v.PolicySubnetMask.Equal(other.PolicySubnetMask) {
-		return false
-	}
-
-	if !v.PolicySwitchPortMode.Equal(other.PolicySwitchPortMode) {
-		return false
-	}
-
-	if !v.PolicySwitchRole.Equal(other.PolicySwitchRole) {
-		return false
-	}
-
-	if !v.PolicyTag.Equal(other.PolicyTag) {
-		return false
-	}
-
-	if !v.PolicyTemplateConfig.Equal(other.PolicyTemplateConfig) {
-		return false
-	}
-
-	if !v.PolicyTemplateName.Equal(other.PolicyTemplateName) {
-		return false
-	}
-
-	if !v.PolicyTrmEnabled.Equal(other.PolicyTrmEnabled) {
-		return false
-	}
-
-	if !v.PolicyTrmV6Enabled.Equal(other.PolicyTrmV6Enabled) {
+	if !v.PimSparse.Equal(other.PimSparse) {
 		return false
 	}
 
@@ -15540,63 +6941,111 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.PolicyUnicastBandwidthPercent.Equal(other.PolicyUnicastBandwidthPercent) {
+	if !v.PortChannelConfiguration.Equal(other.PortChannelConfiguration) {
 		return false
 	}
 
-	if !v.PolicyV6prefix.Equal(other.PolicyV6prefix) {
+	if !v.PortChannelDescription.Equal(other.PortChannelDescription) {
 		return false
 	}
 
-	if !v.PolicyVlanId.Equal(other.PolicyVlanId) {
+	if !v.PortChannelId.Equal(other.PortChannelId) {
 		return false
 	}
 
-	if !v.PolicyVlanMapping.Equal(other.PolicyVlanMapping) {
+	if !v.PortChannelMode.Equal(other.PortChannelMode) {
 		return false
 	}
 
-	if !v.PolicyVlanMappingEntries.Equal(other.PolicyVlanMappingEntries) {
+	if !v.PortTypeEdgeTrunk.Equal(other.PortTypeEdgeTrunk) {
 		return false
 	}
 
-	if !v.PolicyVlanName.Equal(other.PolicyVlanName) {
+	if !v.Prefix.Equal(other.Prefix) {
 		return false
 	}
 
-	if !v.PolicyVrfDhcp1.Equal(other.PolicyVrfDhcp1) {
+	if !v.Ptp.Equal(other.Ptp) {
 		return false
 	}
 
-	if !v.PolicyVrfDhcp2.Equal(other.PolicyVrfDhcp2) {
+	if !v.PtpProfile.Equal(other.PtpProfile) {
 		return false
 	}
 
-	if !v.PolicyVrfDhcp3.Equal(other.PolicyVrfDhcp3) {
+	if !v.PtpRole.Equal(other.PtpRole) {
 		return false
 	}
 
-	if !v.PolicyVrfInterface.Equal(other.PolicyVrfInterface) {
+	if !v.PtpVlan.Equal(other.PtpVlan) {
 		return false
 	}
 
-	if !v.PolicyVrrp.Equal(other.PolicyVrrp) {
+	if !v.PvlanAllowedVlans.Equal(other.PvlanAllowedVlans) {
 		return false
 	}
 
-	if !v.PolicyVrrpGroup.Equal(other.PolicyVrrpGroup) {
+	if !v.PvlanMode.Equal(other.PvlanMode) {
 		return false
 	}
 
-	if !v.PolicyVrrpIp.Equal(other.PolicyVrrpIp) {
+	if !v.PvlanNativeVlan.Equal(other.PvlanNativeVlan) {
 		return false
 	}
 
-	if !v.PolicyVrrpIpV6.Equal(other.PolicyVrrpIpV6) {
+	if !v.Qos.Equal(other.Qos) {
 		return false
 	}
 
-	if !v.PolicyWanLink.Equal(other.PolicyWanLink) {
+	if !v.QosPolicy.Equal(other.QosPolicy) {
+		return false
+	}
+
+	if !v.QueuingPolicy.Equal(other.QueuingPolicy) {
+		return false
+	}
+
+	if !v.RoutingTag.Equal(other.RoutingTag) {
+		return false
+	}
+
+	if !v.SecurityGroupProxy.Equal(other.SecurityGroupProxy) {
+		return false
+	}
+
+	if !v.Speed.Equal(other.Speed) {
+		return false
+	}
+
+	if !v.StormControl.Equal(other.StormControl) {
+		return false
+	}
+
+	if !v.StormControlAction.Equal(other.StormControlAction) {
+		return false
+	}
+
+	if !v.StormControlBroadcastLevel.Equal(other.StormControlBroadcastLevel) {
+		return false
+	}
+
+	if !v.StormControlBroadcastLevelPps.Equal(other.StormControlBroadcastLevelPps) {
+		return false
+	}
+
+	if !v.StormControlMulticastLevel.Equal(other.StormControlMulticastLevel) {
+		return false
+	}
+
+	if !v.StormControlMulticastLevelPps.Equal(other.StormControlMulticastLevelPps) {
+		return false
+	}
+
+	if !v.StormControlUnicastLevel.Equal(other.StormControlUnicastLevel) {
+		return false
+	}
+
+	if !v.StormControlUnicastLevelPps.Equal(other.StormControlUnicastLevelPps) {
 		return false
 	}
 
@@ -15604,91 +7053,39 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.TunnelMode.Equal(other.TunnelMode) {
+	if !v.SwitchRole.Equal(other.SwitchRole) {
 		return false
 	}
 
-	if !v.TunnelNetworkOsType.Equal(other.TunnelNetworkOsType) {
+	if !v.TemplateConfig.Equal(other.TemplateConfig) {
 		return false
 	}
 
-	if !v.TunnelPolicyAdminState.Equal(other.TunnelPolicyAdminState) {
+	if !v.TemplateName.Equal(other.TemplateName) {
 		return false
 	}
 
-	if !v.TunnelPolicyCryptoProfileName.Equal(other.TunnelPolicyCryptoProfileName) {
+	if !v.UnicastBandwidthPercent.Equal(other.UnicastBandwidthPercent) {
 		return false
 	}
 
-	if !v.TunnelPolicyDciInterface.Equal(other.TunnelPolicyDciInterface) {
+	if !v.V6prefix.Equal(other.V6prefix) {
 		return false
 	}
 
-	if !v.TunnelPolicyDescription.Equal(other.TunnelPolicyDescription) {
+	if !v.VlanMapping.Equal(other.VlanMapping) {
 		return false
 	}
 
-	if !v.TunnelPolicyDestIp.Equal(other.TunnelPolicyDestIp) {
+	if !v.VlanMappingEntries.Equal(other.VlanMappingEntries) {
 		return false
 	}
 
-	if !v.TunnelPolicyExtraConfig.Equal(other.TunnelPolicyExtraConfig) {
+	if !v.VrfInterface.Equal(other.VrfInterface) {
 		return false
 	}
 
-	if !v.TunnelPolicyIp.Equal(other.TunnelPolicyIp) {
-		return false
-	}
-
-	if !v.TunnelPolicyIpsecProfile.Equal(other.TunnelPolicyIpsecProfile) {
-		return false
-	}
-
-	if !v.TunnelPolicyMss.Equal(other.TunnelPolicyMss) {
-		return false
-	}
-
-	if !v.TunnelPolicyMtu.Equal(other.TunnelPolicyMtu) {
-		return false
-	}
-
-	if !v.TunnelPolicyPeerSwitchId.Equal(other.TunnelPolicyPeerSwitchId) {
-		return false
-	}
-
-	if !v.TunnelPolicyRemoteTunnelIp.Equal(other.TunnelPolicyRemoteTunnelIp) {
-		return false
-	}
-
-	if !v.TunnelPolicySrcInterface.Equal(other.TunnelPolicySrcInterface) {
-		return false
-	}
-
-	if !v.TunnelPolicySubnetMask.Equal(other.TunnelPolicySubnetMask) {
-		return false
-	}
-
-	if !v.TunnelPolicyTemplateConfig.Equal(other.TunnelPolicyTemplateConfig) {
-		return false
-	}
-
-	if !v.TunnelPolicyTemplateName.Equal(other.TunnelPolicyTemplateName) {
-		return false
-	}
-
-	if !v.TunnelPolicyTunnelIp.Equal(other.TunnelPolicyTunnelIp) {
-		return false
-	}
-
-	if !v.TunnelPolicyTunnelPrefix.Equal(other.TunnelPolicyTunnelPrefix) {
-		return false
-	}
-
-	if !v.TunnelPolicyType.Equal(other.TunnelPolicyType) {
-		return false
-	}
-
-	if !v.TunnelPolicyVrfInterface.Equal(other.TunnelPolicyVrfInterface) {
+	if !v.WanLink.Equal(other.WanLink) {
 		return false
 	}
 
@@ -15705,816 +7102,137 @@ func (v InterfacesValue) Type(ctx context.Context) attr.Type {
 
 func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"config_mode":            basetypes.StringType{},
-		"config_network_os_type": basetypes.StringType{},
-		"interface_name":         basetypes.StringType{},
-		"interface_type":         basetypes.StringType{},
-		"meta": basetypes.MapType{
+		"access_vlan":   basetypes.Int64Type{},
+		"admin_state":   basetypes.BoolType{},
+		"allowed_vlans": basetypes.StringType{},
+		"association_list": basetypes.ListType{
+			ElemType: AssociationListValue{}.Type(ctx),
+		},
+		"bandwidth":                  basetypes.Int64Type{},
+		"bandwidth_capacity_percent": basetypes.Int64Type{},
+		"border_router":              basetypes.BoolType{},
+		"bpdu_filter":                basetypes.StringType{},
+		"bpdu_guard":                 basetypes.StringType{},
+		"cdp":                        basetypes.BoolType{},
+		"copy_description":           basetypes.BoolType{},
+		"debounce_linkup_timer":      basetypes.Int64Type{},
+		"debounce_timer":             basetypes.Int64Type{},
+		"description":                basetypes.StringType{},
+		"duplex_mode":                basetypes.StringType{},
+		"error_detection_acl":        basetypes.BoolType{},
+		"extra_config":               basetypes.StringType{},
+		"fec":                        basetypes.StringType{},
+		"fex_id":                     basetypes.Int64Type{},
+		"guard_mode":                 basetypes.StringType{},
+		"if_name":                    basetypes.StringType{},
+		"igmp_group_ranges": basetypes.ListType{
+			ElemType: IgmpGroupRangesValue{}.Type(ctx),
+		},
+		"inherit_bandwidth":    basetypes.Int64Type{},
+		"interface_name":       basetypes.StringType{},
+		"interface_type":       basetypes.StringType{},
+		"ip":                   basetypes.StringType{},
+		"ip_redirects":         basetypes.BoolType{},
+		"ipv6":                 basetypes.StringType{},
+		"ipv6_prefix":          basetypes.Int64Type{},
+		"lacp_port_priority":   basetypes.Int64Type{},
+		"lacp_rate":            basetypes.StringType{},
+		"lacp_suspend":         basetypes.BoolType{},
+		"lacp_vpc_convergence": basetypes.BoolType{},
+		"link_type":            basetypes.StringType{},
+		"mapping_list": basetypes.ListType{
+			ElemType: MappingListValue{}.Type(ctx),
+		},
+		"mask":          basetypes.StringType{},
+		"mirror_config": basetypes.BoolType{},
+		"mode":          basetypes.StringType{},
+		"monitor":       basetypes.BoolType{},
+		"mst_path_cost_list": basetypes.ListType{
+			ElemType: MstPathCostListValue{}.Type(ctx),
+		},
+		"mst_port_prio_list": basetypes.ListType{
+			ElemType: MstPortPrioListValue{}.Type(ctx),
+		},
+		"mtu":                basetypes.StringType{},
+		"native_vlan":        basetypes.Int64Type{},
+		"nbr_interface_name": basetypes.StringType{},
+		"nbr_switch_id":      basetypes.StringType{},
+		"negotiate_auto":     basetypes.BoolType{},
+		"netflow":            basetypes.BoolType{},
+		"netflow_monitor":    basetypes.StringType{},
+		"netflow_sampler":    basetypes.StringType{},
+		"network_os_type":    basetypes.StringType{},
+		"orphan_port":        basetypes.BoolType{},
+		"path_cost":          basetypes.Int64Type{},
+		"peer1_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"oper_data_admin_status": basetypes.StringType{},
-		"oper_data_ip_address":   basetypes.StringType{},
-		"oper_data_mode":         basetypes.StringType{},
-		"oper_data_mtu":          basetypes.Int64Type{},
-		"oper_data_neighbors": basetypes.ListType{
-			ElemType: OperDataNeighborsValue{}.Type(ctx),
-		},
-		"oper_data_operational_description":   basetypes.StringType{},
-		"oper_data_operational_status":        basetypes.StringType{},
-		"oper_data_peer_switch_name":          basetypes.StringType{},
-		"oper_data_port_channel_id":           basetypes.Int64Type{},
-		"oper_data_speed":                     basetypes.StringType{},
-		"oper_data_switch_name":               basetypes.StringType{},
-		"oper_data_vlan_range":                basetypes.StringType{},
-		"oper_data_vrf_name":                  basetypes.StringType{},
-		"policy_access_vlan":                  basetypes.Int64Type{},
-		"policy_action":                       basetypes.StringType{},
-		"policy_admin_state":                  basetypes.BoolType{},
-		"policy_advertise_loopback":           basetypes.BoolType{},
-		"policy_advertise_subnet_in_underlay": basetypes.BoolType{},
-		"policy_allowed_vlans":                basetypes.StringType{},
-		"policy_anycast_interface_name":       basetypes.StringType{},
-		"policy_association_list": basetypes.ListType{
-			ElemType: PolicyAssociationListValue{}.Type(ctx),
-		},
-		"policy_auto_negotiate":             basetypes.BoolType{},
-		"policy_bandwidth":                  basetypes.Int64Type{},
-		"policy_bandwidth_capacity_percent": basetypes.Int64Type{},
-		"policy_bfd":                        basetypes.BoolType{},
-		"policy_bfd_auth":                   basetypes.BoolType{},
-		"policy_bfd_auth_key":               basetypes.StringType{},
-		"policy_bfd_auth_key_id":            basetypes.Int64Type{},
-		"policy_bfd_echo_disable":           basetypes.BoolType{},
-		"policy_border_router":              basetypes.BoolType{},
-		"policy_bpdu_filter":                basetypes.StringType{},
-		"policy_bpdu_guard":                 basetypes.StringType{},
-		"policy_cdp":                        basetypes.BoolType{},
-		"policy_copy_description":           basetypes.BoolType{},
-		"policy_dci_routing_protocol":       basetypes.StringType{},
-		"policy_dci_routing_tag":            basetypes.StringType{},
-		"policy_debounce_linkup_timer":      basetypes.Int64Type{},
-		"policy_debounce_timer":             basetypes.Int64Type{},
-		"policy_deploy_dci_tracking":        basetypes.BoolType{},
-		"policy_deploy_fabric_tracking":     basetypes.BoolType{},
-		"policy_description":                basetypes.StringType{},
-		"policy_destination_prefix":         basetypes.StringType{},
-		"policy_device_tracking_policy":     basetypes.StringType{},
-		"policy_dhcp_server_address_1":      basetypes.StringType{},
-		"policy_dhcp_server_address_2":      basetypes.StringType{},
-		"policy_dhcp_server_address_3":      basetypes.StringType{},
-		"policy_dhcp_servers": basetypes.ListType{
-			ElemType: PolicyDhcpServersValue{}.Type(ctx),
-		},
-		"policy_disable_ip_redirects": basetypes.BoolType{},
-		"policy_duplex_mode":          basetypes.StringType{},
-		"policy_enable_pim":           basetypes.BoolType{},
-		"policy_error_detection_acl":  basetypes.BoolType{},
-		"policy_extra_config":         basetypes.StringType{},
-		"policy_fabric_sub_interface": basetypes.BoolType{},
-		"policy_fabric_type":          basetypes.StringType{},
-		"policy_fec":                  basetypes.StringType{},
-		"policy_fex_id":               basetypes.Int64Type{},
-		"policy_fhrp_priority":        basetypes.Int64Type{},
-		"policy_flow_filter_inward":   basetypes.StringType{},
-		"policy_flow_filter_outward":  basetypes.StringType{},
-		"policy_flow_monitors": basetypes.ListType{
-			ElemType: PolicyFlowMonitorsValue{}.Type(ctx),
-		},
-		"policy_guard_mode":    basetypes.StringType{},
-		"policy_hsrp":          basetypes.BoolType{},
-		"policy_hsrp_group":    basetypes.Int64Type{},
-		"policy_hsrp_group_v6": basetypes.Int64Type{},
-		"policy_hsrp_priority": basetypes.Int64Type{},
-		"policy_hsrp_version":  basetypes.Int64Type{},
-		"policy_hsrp_vip":      basetypes.StringType{},
-		"policy_hsrp_vip_v6":   basetypes.StringType{},
-		"policy_if_name":       basetypes.StringType{},
-		"policy_igmp_group_ranges": basetypes.ListType{
-			ElemType: PolicyIgmpGroupRangesValue{}.Type(ctx),
-		},
-		"policy_inherit_bandwidth":          basetypes.Int64Type{},
-		"policy_inherit_ttag":               basetypes.BoolType{},
-		"policy_ip":                         basetypes.StringType{},
-		"policy_ip_mask":                    basetypes.StringType{},
-		"policy_ip_redirects":               basetypes.BoolType{},
-		"policy_ipv4_pim":                   basetypes.BoolType{},
-		"policy_ipv6":                       basetypes.StringType{},
-		"policy_ipv6_mask":                  basetypes.StringType{},
-		"policy_ipv6_pim":                   basetypes.BoolType{},
-		"policy_ipv6_prefix":                basetypes.Int64Type{},
-		"policy_ipv6_virtual_link_local_ip": basetypes.StringType{},
-		"policy_is_port_channel":            basetypes.StringType{},
-		"policy_is_service_reflect":         basetypes.BoolType{},
-		"policy_is_type":                    basetypes.StringType{},
-		"policy_isis_auth_keychain_name":    basetypes.StringType{},
-		"policy_isis_p2p":                   basetypes.BoolType{},
-		"policy_lacp_port_priority":         basetypes.Int64Type{},
-		"policy_lacp_rate":                  basetypes.StringType{},
-		"policy_lacp_suspend":               basetypes.BoolType{},
-		"policy_lacp_vpc_convergence":       basetypes.BoolType{},
-		"policy_link_state_routing":         basetypes.StringType{},
-		"policy_link_state_routing_tag":     basetypes.StringType{},
-		"policy_link_type":                  basetypes.StringType{},
-		"policy_mac":                        basetypes.StringType{},
-		"policy_mapping_list": basetypes.ListType{
-			ElemType: PolicyMappingListValue{}.Type(ctx),
-		},
-		"policy_mask":               basetypes.StringType{},
-		"policy_member_description": basetypes.StringType{},
-		"policy_mirror_config":      basetypes.BoolType{},
-		"policy_monitor":            basetypes.BoolType{},
-		"policy_mpls_fabric":        basetypes.StringType{},
-		"policy_mst_path_cost_list": basetypes.ListType{
-			ElemType: PolicyMstPathCostListValue{}.Type(ctx),
-		},
-		"policy_mst_port_prio_list": basetypes.ListType{
-			ElemType: PolicyMstPortPrioListValue{}.Type(ctx),
-		},
-		"policy_mtu":                     basetypes.StringType{},
-		"policy_native_vlan":             basetypes.Int64Type{},
-		"policy_nbr_interface_name":      basetypes.StringType{},
-		"policy_nbr_switch_id":           basetypes.StringType{},
-		"policy_negotiate_auto":          basetypes.BoolType{},
-		"policy_netflow":                 basetypes.BoolType{},
-		"policy_netflow_monitor":         basetypes.StringType{},
-		"policy_netflow_sampler":         basetypes.StringType{},
-		"policy_network_name":            basetypes.StringType{},
-		"policy_orphan_port":             basetypes.BoolType{},
-		"policy_ospf_area_id":            basetypes.StringType{},
-		"policy_ospf_auth_key":           basetypes.StringType{},
-		"policy_ospf_auth_key_id":        basetypes.Int64Type{},
-		"policy_outgoing_interface_list": basetypes.StringType{},
-		"policy_path_cost":               basetypes.Int64Type{},
-		"policy_peer1_member_ports": basetypes.SetType{
+		"peer1_port_channel_configuration": basetypes.StringType{},
+		"peer1_port_channel_description":   basetypes.StringType{},
+		"peer1_port_channel_id":            basetypes.Int64Type{},
+		"peer2_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"policy_peer1_port_channel_configuration": basetypes.StringType{},
-		"policy_peer1_port_channel_description":   basetypes.StringType{},
-		"policy_peer1_port_channel_id":            basetypes.Int64Type{},
-		"policy_peer2_member_ports": basetypes.SetType{
-			ElemType: types.StringType,
-		},
-		"policy_peer2_port_channel_configuration": basetypes.StringType{},
-		"policy_peer2_port_channel_description":   basetypes.StringType{},
-		"policy_peer2_port_channel_id":            basetypes.Int64Type{},
-		"policy_peer_switch_id":                   basetypes.StringType{},
-		"policy_pfc":                              basetypes.BoolType{},
-		"policy_pfm_sd_boundary":                  basetypes.BoolType{},
-		"policy_pim_dr_priority":                  basetypes.Int64Type{},
-		"policy_pim_sparse":                       basetypes.BoolType{},
-		"policy_port_channel_configuration":       basetypes.StringType{},
-		"policy_port_channel_description":         basetypes.StringType{},
-		"policy_port_channel_id":                  basetypes.StringType{},
-		"policy_port_channel_mode":                basetypes.StringType{},
-		"policy_port_type_edge":                   basetypes.BoolType{},
-		"policy_port_type_edge_trunk":             basetypes.BoolType{},
-		"policy_ports": basetypes.SetType{
-			ElemType: types.StringType,
-		},
-		"policy_preempt":             basetypes.BoolType{},
-		"policy_prefix":              basetypes.StringType{},
-		"policy_prefix_v6":           basetypes.Int64Type{},
-		"policy_prefix_v6_lowercase": basetypes.Int64Type{},
-		"policy_primary_interface":   basetypes.StringType{},
-		"policy_primary_ip":          basetypes.StringType{},
-		"policy_ptp":                 basetypes.BoolType{},
-		"policy_ptp_profile":         basetypes.StringType{},
-		"policy_ptp_role":            basetypes.BoolType{},
-		"policy_ptp_vlan":            basetypes.Int64Type{},
-		"policy_pvlan_allowed_vlans": basetypes.StringType{},
-		"policy_pvlan_mode":          basetypes.StringType{},
-		"policy_pvlan_native_vlan":   basetypes.Int64Type{},
-		"policy_qos":                 basetypes.BoolType{},
-		"policy_qos_policy":          basetypes.StringType{},
-		"policy_queuing_policy":      basetypes.StringType{},
-		"policy_replication":         basetypes.Int64Type{},
-		"policy_replication_mode":    basetypes.StringType{},
-		"policy_route_map_tag":       basetypes.Int64Type{},
-		"policy_router_id":           basetypes.StringType{},
-		"policy_routing_tag":         basetypes.StringType{},
-		"policy_secondary_ip":        basetypes.StringType{},
-		"policy_secondary_ip_list": basetypes.ListType{
-			ElemType: PolicySecondaryIpListValue{}.Type(ctx),
-		},
-		"policy_security_group_proxy":              basetypes.BoolType{},
-		"policy_source_interface_name":             basetypes.StringType{},
-		"policy_speed":                             basetypes.StringType{},
-		"policy_storm_control":                     basetypes.BoolType{},
-		"policy_storm_control_action":              basetypes.StringType{},
-		"policy_storm_control_broadcast_level":     basetypes.Float64Type{},
-		"policy_storm_control_broadcast_level_pps": basetypes.Int64Type{},
-		"policy_storm_control_multicast_level":     basetypes.Float64Type{},
-		"policy_storm_control_multicast_level_pps": basetypes.Int64Type{},
-		"policy_storm_control_unicast_level":       basetypes.Float64Type{},
-		"policy_storm_control_unicast_level_pps":   basetypes.Int64Type{},
-		"policy_subnet_mask":                       basetypes.StringType{},
-		"policy_switch_port_mode":                  basetypes.StringType{},
-		"policy_switch_role":                       basetypes.StringType{},
-		"policy_tag":                               basetypes.Int64Type{},
-		"policy_template_config": basetypes.MapType{
-			ElemType: types.StringType,
-		},
-		"policy_template_name":             basetypes.StringType{},
-		"policy_trm_enabled":               basetypes.BoolType{},
-		"policy_trm_v6_enabled":            basetypes.BoolType{},
-		"policy_type":                      basetypes.StringType{},
-		"policy_unicast_bandwidth_percent": basetypes.Int64Type{},
-		"policy_v6prefix":                  basetypes.Int64Type{},
-		"policy_vlan_id":                   basetypes.Int64Type{},
-		"policy_vlan_mapping":              basetypes.BoolType{},
-		"policy_vlan_mapping_entries": basetypes.ListType{
-			ElemType: PolicyVlanMappingEntriesValue{}.Type(ctx),
-		},
-		"policy_vlan_name":                  basetypes.StringType{},
-		"policy_vrf_dhcp_1":                 basetypes.StringType{},
-		"policy_vrf_dhcp_2":                 basetypes.StringType{},
-		"policy_vrf_dhcp_3":                 basetypes.StringType{},
-		"policy_vrf_interface":              basetypes.StringType{},
-		"policy_vrrp":                       basetypes.BoolType{},
-		"policy_vrrp_group":                 basetypes.Int64Type{},
-		"policy_vrrp_ip":                    basetypes.StringType{},
-		"policy_vrrp_ip_v6":                 basetypes.StringType{},
-		"policy_wan_link":                   basetypes.BoolType{},
+		"peer2_port_channel_configuration":  basetypes.StringType{},
+		"peer2_port_channel_description":    basetypes.StringType{},
+		"peer2_port_channel_id":             basetypes.Int64Type{},
+		"peer_switch_id":                    basetypes.StringType{},
+		"pfc":                               basetypes.BoolType{},
+		"pim_dr_priority":                   basetypes.Int64Type{},
+		"pim_sparse":                        basetypes.BoolType{},
+		"policy_type":                       basetypes.StringType{},
+		"port_channel_configuration":        basetypes.StringType{},
+		"port_channel_description":          basetypes.StringType{},
+		"port_channel_id":                   basetypes.StringType{},
+		"port_channel_mode":                 basetypes.StringType{},
+		"port_type_edge_trunk":              basetypes.BoolType{},
+		"prefix":                            basetypes.StringType{},
+		"ptp":                               basetypes.BoolType{},
+		"ptp_profile":                       basetypes.StringType{},
+		"ptp_role":                          basetypes.BoolType{},
+		"ptp_vlan":                          basetypes.Int64Type{},
+		"pvlan_allowed_vlans":               basetypes.StringType{},
+		"pvlan_mode":                        basetypes.StringType{},
+		"pvlan_native_vlan":                 basetypes.Int64Type{},
+		"qos":                               basetypes.BoolType{},
+		"qos_policy":                        basetypes.StringType{},
+		"queuing_policy":                    basetypes.StringType{},
+		"routing_tag":                       basetypes.StringType{},
+		"security_group_proxy":              basetypes.BoolType{},
+		"speed":                             basetypes.StringType{},
+		"storm_control":                     basetypes.BoolType{},
+		"storm_control_action":              basetypes.StringType{},
+		"storm_control_broadcast_level":     basetypes.Float64Type{},
+		"storm_control_broadcast_level_pps": basetypes.Int64Type{},
+		"storm_control_multicast_level":     basetypes.Float64Type{},
+		"storm_control_multicast_level_pps": basetypes.Int64Type{},
+		"storm_control_unicast_level":       basetypes.Float64Type{},
+		"storm_control_unicast_level_pps":   basetypes.Int64Type{},
 		"switch_id":                         basetypes.StringType{},
-		"tunnel_mode":                       basetypes.StringType{},
-		"tunnel_network_os_type":            basetypes.StringType{},
-		"tunnel_policy_admin_state":         basetypes.BoolType{},
-		"tunnel_policy_crypto_profile_name": basetypes.StringType{},
-		"tunnel_policy_dci_interface":       basetypes.StringType{},
-		"tunnel_policy_description":         basetypes.StringType{},
-		"tunnel_policy_dest_ip":             basetypes.StringType{},
-		"tunnel_policy_extra_config":        basetypes.StringType{},
-		"tunnel_policy_ip":                  basetypes.StringType{},
-		"tunnel_policy_ipsec_profile":       basetypes.StringType{},
-		"tunnel_policy_mss":                 basetypes.Int64Type{},
-		"tunnel_policy_mtu":                 basetypes.Int64Type{},
-		"tunnel_policy_peer_switch_id":      basetypes.StringType{},
-		"tunnel_policy_remote_tunnel_ip":    basetypes.StringType{},
-		"tunnel_policy_src_interface":       basetypes.StringType{},
-		"tunnel_policy_subnet_mask":         basetypes.StringType{},
-		"tunnel_policy_template_config": basetypes.MapType{
+		"switch_role":                       basetypes.StringType{},
+		"template_config": basetypes.MapType{
 			ElemType: types.StringType,
 		},
-		"tunnel_policy_template_name": basetypes.StringType{},
-		"tunnel_policy_tunnel_ip":     basetypes.StringType{},
-		"tunnel_policy_tunnel_prefix": basetypes.Int64Type{},
-		"tunnel_policy_type":          basetypes.StringType{},
-		"tunnel_policy_vrf_interface": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = OperDataNeighborsType{}
-
-type OperDataNeighborsType struct {
-	basetypes.ObjectType
-}
-
-func (t OperDataNeighborsType) Equal(o attr.Type) bool {
-	other, ok := o.(OperDataNeighborsType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t OperDataNeighborsType) String() string {
-	return "OperDataNeighborsType"
-}
-
-func (t OperDataNeighborsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	discoveredAttribute, ok := attributes["discovered"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`discovered is missing from object`)
-
-		return nil, diags
-	}
-
-	discoveredVal, ok := discoveredAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`discovered expected to be basetypes.BoolValue, was: %T`, discoveredAttribute))
-	}
-
-	fabricNameAttribute, ok := attributes["fabric_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`fabric_name is missing from object`)
-
-		return nil, diags
-	}
-
-	fabricNameVal, ok := fabricNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`fabric_name expected to be basetypes.StringValue, was: %T`, fabricNameAttribute))
-	}
-
-	interfaceNameAttribute, ok := attributes["interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`interface_name is missing from object`)
-
-		return nil, diags
-	}
-
-	interfaceNameVal, ok := interfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`interface_name expected to be basetypes.StringValue, was: %T`, interfaceNameAttribute))
-	}
-
-	switchIdAttribute, ok := attributes["switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`switch_id is missing from object`)
-
-		return nil, diags
-	}
-
-	switchIdVal, ok := switchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`switch_id expected to be basetypes.StringValue, was: %T`, switchIdAttribute))
-	}
-
-	switchNameAttribute, ok := attributes["switch_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`switch_name is missing from object`)
-
-		return nil, diags
-	}
-
-	switchNameVal, ok := switchNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`switch_name expected to be basetypes.StringValue, was: %T`, switchNameAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return OperDataNeighborsValue{
-		Discovered:    discoveredVal,
-		FabricName:    fabricNameVal,
-		InterfaceName: interfaceNameVal,
-		SwitchId:      switchIdVal,
-		SwitchName:    switchNameVal,
-		state:         attr.ValueStateKnown,
-	}, diags
-}
-
-func NewOperDataNeighborsValueNull() OperDataNeighborsValue {
-	return OperDataNeighborsValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewOperDataNeighborsValueUnknown() OperDataNeighborsValue {
-	return OperDataNeighborsValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewOperDataNeighborsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (OperDataNeighborsValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing OperDataNeighborsValue Attribute Value",
-				"While creating a OperDataNeighborsValue value, a missing attribute value was detected. "+
-					"A OperDataNeighborsValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("OperDataNeighborsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid OperDataNeighborsValue Attribute Type",
-				"While creating a OperDataNeighborsValue value, an invalid attribute value was detected. "+
-					"A OperDataNeighborsValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("OperDataNeighborsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("OperDataNeighborsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra OperDataNeighborsValue Attribute Value",
-				"While creating a OperDataNeighborsValue value, an extra attribute value was detected. "+
-					"A OperDataNeighborsValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra OperDataNeighborsValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	discoveredAttribute, ok := attributes["discovered"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`discovered is missing from object`)
-
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	discoveredVal, ok := discoveredAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`discovered expected to be basetypes.BoolValue, was: %T`, discoveredAttribute))
-	}
-
-	fabricNameAttribute, ok := attributes["fabric_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`fabric_name is missing from object`)
-
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	fabricNameVal, ok := fabricNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`fabric_name expected to be basetypes.StringValue, was: %T`, fabricNameAttribute))
-	}
-
-	interfaceNameAttribute, ok := attributes["interface_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`interface_name is missing from object`)
-
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	interfaceNameVal, ok := interfaceNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`interface_name expected to be basetypes.StringValue, was: %T`, interfaceNameAttribute))
-	}
-
-	switchIdAttribute, ok := attributes["switch_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`switch_id is missing from object`)
-
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	switchIdVal, ok := switchIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`switch_id expected to be basetypes.StringValue, was: %T`, switchIdAttribute))
-	}
-
-	switchNameAttribute, ok := attributes["switch_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`switch_name is missing from object`)
-
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	switchNameVal, ok := switchNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`switch_name expected to be basetypes.StringValue, was: %T`, switchNameAttribute))
-	}
-
-	if diags.HasError() {
-		return NewOperDataNeighborsValueUnknown(), diags
-	}
-
-	return OperDataNeighborsValue{
-		Discovered:    discoveredVal,
-		FabricName:    fabricNameVal,
-		InterfaceName: interfaceNameVal,
-		SwitchId:      switchIdVal,
-		SwitchName:    switchNameVal,
-		state:         attr.ValueStateKnown,
-	}, diags
-}
-
-func NewOperDataNeighborsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) OperDataNeighborsValue {
-	object, diags := NewOperDataNeighborsValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewOperDataNeighborsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t OperDataNeighborsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewOperDataNeighborsValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewOperDataNeighborsValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewOperDataNeighborsValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewOperDataNeighborsValueMust(OperDataNeighborsValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t OperDataNeighborsType) ValueType(ctx context.Context) attr.Value {
-	return OperDataNeighborsValue{}
-}
-
-var _ basetypes.ObjectValuable = OperDataNeighborsValue{}
-
-type OperDataNeighborsValue struct {
-	Discovered    basetypes.BoolValue   `tfsdk:"discovered"`
-	FabricName    basetypes.StringValue `tfsdk:"fabric_name"`
-	InterfaceName basetypes.StringValue `tfsdk:"interface_name"`
-	SwitchId      basetypes.StringValue `tfsdk:"switch_id"`
-	SwitchName    basetypes.StringValue `tfsdk:"switch_name"`
-	state         attr.ValueState
-}
-
-func (v OperDataNeighborsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 5)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["discovered"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["fabric_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["interface_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["switch_id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["switch_name"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 5)
-
-		val, err = v.Discovered.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["discovered"] = val
-
-		val, err = v.FabricName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["fabric_name"] = val
-
-		val, err = v.InterfaceName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["interface_name"] = val
-
-		val, err = v.SwitchId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["switch_id"] = val
-
-		val, err = v.SwitchName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["switch_name"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v OperDataNeighborsValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v OperDataNeighborsValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v OperDataNeighborsValue) String() string {
-	return "OperDataNeighborsValue"
-}
-
-func (v OperDataNeighborsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"discovered":     basetypes.BoolType{},
-		"fabric_name":    basetypes.StringType{},
-		"interface_name": basetypes.StringType{},
-		"switch_id":      basetypes.StringType{},
-		"switch_name":    basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"discovered":     v.Discovered,
-			"fabric_name":    v.FabricName,
-			"interface_name": v.InterfaceName,
-			"switch_id":      v.SwitchId,
-			"switch_name":    v.SwitchName,
-		})
-
-	return objVal, diags
-}
-
-func (v OperDataNeighborsValue) Equal(o attr.Value) bool {
-	other, ok := o.(OperDataNeighborsValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Discovered.Equal(other.Discovered) {
-		return false
-	}
-
-	if !v.FabricName.Equal(other.FabricName) {
-		return false
-	}
-
-	if !v.InterfaceName.Equal(other.InterfaceName) {
-		return false
-	}
-
-	if !v.SwitchId.Equal(other.SwitchId) {
-		return false
-	}
-
-	if !v.SwitchName.Equal(other.SwitchName) {
-		return false
-	}
-
-	return true
-}
-
-func (v OperDataNeighborsValue) Type(ctx context.Context) attr.Type {
-	return OperDataNeighborsType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
+		"template_name":             basetypes.StringType{},
+		"unicast_bandwidth_percent": basetypes.Int64Type{},
+		"v6prefix":                  basetypes.Int64Type{},
+		"vlan_mapping":              basetypes.BoolType{},
+		"vlan_mapping_entries": basetypes.ListType{
+			ElemType: VlanMappingEntriesValue{}.Type(ctx),
 		},
+		"vrf_interface": basetypes.StringType{},
+		"wan_link":      basetypes.BoolType{},
 	}
 }
 
-func (v OperDataNeighborsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"discovered":     basetypes.BoolType{},
-		"fabric_name":    basetypes.StringType{},
-		"interface_name": basetypes.StringType{},
-		"switch_id":      basetypes.StringType{},
-		"switch_name":    basetypes.StringType{},
-	}
-}
+var _ basetypes.ObjectTypable = AssociationListType{}
 
-var _ basetypes.ObjectTypable = PolicyAssociationListType{}
-
-type PolicyAssociationListType struct {
+type AssociationListType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicyAssociationListType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyAssociationListType)
+func (t AssociationListType) Equal(o attr.Type) bool {
+	other, ok := o.(AssociationListType)
 
 	if !ok {
 		return false
@@ -16523,11 +7241,11 @@ func (t PolicyAssociationListType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicyAssociationListType) String() string {
-	return "PolicyAssociationListType"
+func (t AssociationListType) String() string {
+	return "AssociationListType"
 }
 
-func (t PolicyAssociationListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t AssociationListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -16572,26 +7290,26 @@ func (t PolicyAssociationListType) ValueFromObject(ctx context.Context, in baset
 		return nil, diags
 	}
 
-	return PolicyAssociationListValue{
+	return AssociationListValue{
 		PVlan: pVlanVal,
 		SVlan: sVlanVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyAssociationListValueNull() PolicyAssociationListValue {
-	return PolicyAssociationListValue{
+func NewAssociationListValueNull() AssociationListValue {
+	return AssociationListValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyAssociationListValueUnknown() PolicyAssociationListValue {
-	return PolicyAssociationListValue{
+func NewAssociationListValueUnknown() AssociationListValue {
+	return AssociationListValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyAssociationListValue, diag.Diagnostics) {
+func NewAssociationListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AssociationListValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -16602,11 +7320,11 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyAssociationListValue Attribute Value",
-				"While creating a PolicyAssociationListValue value, a missing attribute value was detected. "+
-					"A PolicyAssociationListValue must contain values for all attributes, even if null or unknown. "+
+				"Missing AssociationListValue Attribute Value",
+				"While creating a AssociationListValue value, a missing attribute value was detected. "+
+					"A AssociationListValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyAssociationListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("AssociationListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -16614,12 +7332,12 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyAssociationListValue Attribute Type",
-				"While creating a PolicyAssociationListValue value, an invalid attribute value was detected. "+
-					"A PolicyAssociationListValue must use a matching attribute type for the value. "+
+				"Invalid AssociationListValue Attribute Type",
+				"While creating a AssociationListValue value, an invalid attribute value was detected. "+
+					"A AssociationListValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyAssociationListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyAssociationListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("AssociationListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("AssociationListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -16629,17 +7347,17 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyAssociationListValue Attribute Value",
-				"While creating a PolicyAssociationListValue value, an extra attribute value was detected. "+
-					"A PolicyAssociationListValue must not contain values beyond the expected attribute types. "+
+				"Extra AssociationListValue Attribute Value",
+				"While creating a AssociationListValue value, an extra attribute value was detected. "+
+					"A AssociationListValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyAssociationListValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra AssociationListValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyAssociationListValueUnknown(), diags
+		return NewAssociationListValueUnknown(), diags
 	}
 
 	pVlanAttribute, ok := attributes["p_vlan"]
@@ -16649,7 +7367,7 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`p_vlan is missing from object`)
 
-		return NewPolicyAssociationListValueUnknown(), diags
+		return NewAssociationListValueUnknown(), diags
 	}
 
 	pVlanVal, ok := pVlanAttribute.(basetypes.Int64Value)
@@ -16667,7 +7385,7 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`s_vlan is missing from object`)
 
-		return NewPolicyAssociationListValueUnknown(), diags
+		return NewAssociationListValueUnknown(), diags
 	}
 
 	sVlanVal, ok := sVlanAttribute.(basetypes.Int64Value)
@@ -16679,18 +7397,18 @@ func NewPolicyAssociationListValue(attributeTypes map[string]attr.Type, attribut
 	}
 
 	if diags.HasError() {
-		return NewPolicyAssociationListValueUnknown(), diags
+		return NewAssociationListValueUnknown(), diags
 	}
 
-	return PolicyAssociationListValue{
+	return AssociationListValue{
 		PVlan: pVlanVal,
 		SVlan: sVlanVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyAssociationListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyAssociationListValue {
-	object, diags := NewPolicyAssociationListValue(attributeTypes, attributes)
+func NewAssociationListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AssociationListValue {
+	object, diags := NewAssociationListValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -16704,15 +7422,15 @@ func NewPolicyAssociationListValueMust(attributeTypes map[string]attr.Type, attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyAssociationListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewAssociationListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyAssociationListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t AssociationListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyAssociationListValueNull(), nil
+		return NewAssociationListValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -16720,11 +7438,11 @@ func (t PolicyAssociationListType) ValueFromTerraform(ctx context.Context, in tf
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyAssociationListValueUnknown(), nil
+		return NewAssociationListValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyAssociationListValueNull(), nil
+		return NewAssociationListValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -16747,22 +7465,22 @@ func (t PolicyAssociationListType) ValueFromTerraform(ctx context.Context, in tf
 		attributes[k] = a
 	}
 
-	return NewPolicyAssociationListValueMust(PolicyAssociationListValue{}.AttributeTypes(ctx), attributes), nil
+	return NewAssociationListValueMust(AssociationListValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyAssociationListType) ValueType(ctx context.Context) attr.Value {
-	return PolicyAssociationListValue{}
+func (t AssociationListType) ValueType(ctx context.Context) attr.Value {
+	return AssociationListValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyAssociationListValue{}
+var _ basetypes.ObjectValuable = AssociationListValue{}
 
-type PolicyAssociationListValue struct {
+type AssociationListValue struct {
 	PVlan basetypes.Int64Value `tfsdk:"p_vlan"`
 	SVlan basetypes.Int64Value `tfsdk:"s_vlan"`
 	state attr.ValueState
 }
 
-func (v PolicyAssociationListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v AssociationListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -16807,19 +7525,19 @@ func (v PolicyAssociationListValue) ToTerraformValue(ctx context.Context) (tftyp
 	}
 }
 
-func (v PolicyAssociationListValue) IsNull() bool {
+func (v AssociationListValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyAssociationListValue) IsUnknown() bool {
+func (v AssociationListValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyAssociationListValue) String() string {
-	return "PolicyAssociationListValue"
+func (v AssociationListValue) String() string {
+	return "AssociationListValue"
 }
 
-func (v PolicyAssociationListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v AssociationListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -16845,8 +7563,8 @@ func (v PolicyAssociationListValue) ToObjectValue(ctx context.Context) (basetype
 	return objVal, diags
 }
 
-func (v PolicyAssociationListValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyAssociationListValue)
+func (v AssociationListValue) Equal(o attr.Value) bool {
+	other, ok := o.(AssociationListValue)
 
 	if !ok {
 		return false
@@ -16871,29 +7589,29 @@ func (v PolicyAssociationListValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyAssociationListValue) Type(ctx context.Context) attr.Type {
-	return PolicyAssociationListType{
+func (v AssociationListValue) Type(ctx context.Context) attr.Type {
+	return AssociationListType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyAssociationListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v AssociationListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"p_vlan": basetypes.Int64Type{},
 		"s_vlan": basetypes.Int64Type{},
 	}
 }
 
-var _ basetypes.ObjectTypable = PolicyDhcpServersType{}
+var _ basetypes.ObjectTypable = IgmpGroupRangesType{}
 
-type PolicyDhcpServersType struct {
+type IgmpGroupRangesType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicyDhcpServersType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyDhcpServersType)
+func (t IgmpGroupRangesType) Equal(o attr.Type) bool {
+	other, ok := o.(IgmpGroupRangesType)
 
 	if !ok {
 		return false
@@ -16902,824 +7620,11 @@ func (t PolicyDhcpServersType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicyDhcpServersType) String() string {
-	return "PolicyDhcpServersType"
+func (t IgmpGroupRangesType) String() string {
+	return "IgmpGroupRangesType"
 }
 
-func (t PolicyDhcpServersType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	serverIpAddressAttribute, ok := attributes["server_ip_address"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`server_ip_address is missing from object`)
-
-		return nil, diags
-	}
-
-	serverIpAddressVal, ok := serverIpAddressAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`server_ip_address expected to be basetypes.StringValue, was: %T`, serverIpAddressAttribute))
-	}
-
-	serverVrfAttribute, ok := attributes["server_vrf"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`server_vrf is missing from object`)
-
-		return nil, diags
-	}
-
-	serverVrfVal, ok := serverVrfAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`server_vrf expected to be basetypes.StringValue, was: %T`, serverVrfAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PolicyDhcpServersValue{
-		ServerIpAddress: serverIpAddressVal,
-		ServerVrf:       serverVrfVal,
-		state:           attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyDhcpServersValueNull() PolicyDhcpServersValue {
-	return PolicyDhcpServersValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPolicyDhcpServersValueUnknown() PolicyDhcpServersValue {
-	return PolicyDhcpServersValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPolicyDhcpServersValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyDhcpServersValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PolicyDhcpServersValue Attribute Value",
-				"While creating a PolicyDhcpServersValue value, a missing attribute value was detected. "+
-					"A PolicyDhcpServersValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyDhcpServersValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PolicyDhcpServersValue Attribute Type",
-				"While creating a PolicyDhcpServersValue value, an invalid attribute value was detected. "+
-					"A PolicyDhcpServersValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyDhcpServersValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyDhcpServersValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PolicyDhcpServersValue Attribute Value",
-				"While creating a PolicyDhcpServersValue value, an extra attribute value was detected. "+
-					"A PolicyDhcpServersValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyDhcpServersValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPolicyDhcpServersValueUnknown(), diags
-	}
-
-	serverIpAddressAttribute, ok := attributes["server_ip_address"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`server_ip_address is missing from object`)
-
-		return NewPolicyDhcpServersValueUnknown(), diags
-	}
-
-	serverIpAddressVal, ok := serverIpAddressAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`server_ip_address expected to be basetypes.StringValue, was: %T`, serverIpAddressAttribute))
-	}
-
-	serverVrfAttribute, ok := attributes["server_vrf"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`server_vrf is missing from object`)
-
-		return NewPolicyDhcpServersValueUnknown(), diags
-	}
-
-	serverVrfVal, ok := serverVrfAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`server_vrf expected to be basetypes.StringValue, was: %T`, serverVrfAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPolicyDhcpServersValueUnknown(), diags
-	}
-
-	return PolicyDhcpServersValue{
-		ServerIpAddress: serverIpAddressVal,
-		ServerVrf:       serverVrfVal,
-		state:           attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyDhcpServersValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyDhcpServersValue {
-	object, diags := NewPolicyDhcpServersValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPolicyDhcpServersValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PolicyDhcpServersType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPolicyDhcpServersValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPolicyDhcpServersValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPolicyDhcpServersValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPolicyDhcpServersValueMust(PolicyDhcpServersValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PolicyDhcpServersType) ValueType(ctx context.Context) attr.Value {
-	return PolicyDhcpServersValue{}
-}
-
-var _ basetypes.ObjectValuable = PolicyDhcpServersValue{}
-
-type PolicyDhcpServersValue struct {
-	ServerIpAddress basetypes.StringValue `tfsdk:"server_ip_address"`
-	ServerVrf       basetypes.StringValue `tfsdk:"server_vrf"`
-	state           attr.ValueState
-}
-
-func (v PolicyDhcpServersValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["server_ip_address"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["server_vrf"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.ServerIpAddress.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["server_ip_address"] = val
-
-		val, err = v.ServerVrf.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["server_vrf"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PolicyDhcpServersValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PolicyDhcpServersValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PolicyDhcpServersValue) String() string {
-	return "PolicyDhcpServersValue"
-}
-
-func (v PolicyDhcpServersValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"server_ip_address": basetypes.StringType{},
-		"server_vrf":        basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"server_ip_address": v.ServerIpAddress,
-			"server_vrf":        v.ServerVrf,
-		})
-
-	return objVal, diags
-}
-
-func (v PolicyDhcpServersValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyDhcpServersValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.ServerIpAddress.Equal(other.ServerIpAddress) {
-		return false
-	}
-
-	if !v.ServerVrf.Equal(other.ServerVrf) {
-		return false
-	}
-
-	return true
-}
-
-func (v PolicyDhcpServersValue) Type(ctx context.Context) attr.Type {
-	return PolicyDhcpServersType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PolicyDhcpServersValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"server_ip_address": basetypes.StringType{},
-		"server_vrf":        basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PolicyFlowMonitorsType{}
-
-type PolicyFlowMonitorsType struct {
-	basetypes.ObjectType
-}
-
-func (t PolicyFlowMonitorsType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyFlowMonitorsType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PolicyFlowMonitorsType) String() string {
-	return "PolicyFlowMonitorsType"
-}
-
-func (t PolicyFlowMonitorsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	directionAttribute, ok := attributes["direction"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`direction is missing from object`)
-
-		return nil, diags
-	}
-
-	directionVal, ok := directionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`direction expected to be basetypes.StringValue, was: %T`, directionAttribute))
-	}
-
-	ipVersionAttribute, ok := attributes["ip_version"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ip_version is missing from object`)
-
-		return nil, diags
-	}
-
-	ipVersionVal, ok := ipVersionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ip_version expected to be basetypes.StringValue, was: %T`, ipVersionAttribute))
-	}
-
-	monitorNameAttribute, ok := attributes["monitor_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`monitor_name is missing from object`)
-
-		return nil, diags
-	}
-
-	monitorNameVal, ok := monitorNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`monitor_name expected to be basetypes.StringValue, was: %T`, monitorNameAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PolicyFlowMonitorsValue{
-		Direction:   directionVal,
-		IpVersion:   ipVersionVal,
-		MonitorName: monitorNameVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyFlowMonitorsValueNull() PolicyFlowMonitorsValue {
-	return PolicyFlowMonitorsValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPolicyFlowMonitorsValueUnknown() PolicyFlowMonitorsValue {
-	return PolicyFlowMonitorsValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPolicyFlowMonitorsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyFlowMonitorsValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PolicyFlowMonitorsValue Attribute Value",
-				"While creating a PolicyFlowMonitorsValue value, a missing attribute value was detected. "+
-					"A PolicyFlowMonitorsValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyFlowMonitorsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PolicyFlowMonitorsValue Attribute Type",
-				"While creating a PolicyFlowMonitorsValue value, an invalid attribute value was detected. "+
-					"A PolicyFlowMonitorsValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyFlowMonitorsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyFlowMonitorsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PolicyFlowMonitorsValue Attribute Value",
-				"While creating a PolicyFlowMonitorsValue value, an extra attribute value was detected. "+
-					"A PolicyFlowMonitorsValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyFlowMonitorsValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPolicyFlowMonitorsValueUnknown(), diags
-	}
-
-	directionAttribute, ok := attributes["direction"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`direction is missing from object`)
-
-		return NewPolicyFlowMonitorsValueUnknown(), diags
-	}
-
-	directionVal, ok := directionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`direction expected to be basetypes.StringValue, was: %T`, directionAttribute))
-	}
-
-	ipVersionAttribute, ok := attributes["ip_version"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ip_version is missing from object`)
-
-		return NewPolicyFlowMonitorsValueUnknown(), diags
-	}
-
-	ipVersionVal, ok := ipVersionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ip_version expected to be basetypes.StringValue, was: %T`, ipVersionAttribute))
-	}
-
-	monitorNameAttribute, ok := attributes["monitor_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`monitor_name is missing from object`)
-
-		return NewPolicyFlowMonitorsValueUnknown(), diags
-	}
-
-	monitorNameVal, ok := monitorNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`monitor_name expected to be basetypes.StringValue, was: %T`, monitorNameAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPolicyFlowMonitorsValueUnknown(), diags
-	}
-
-	return PolicyFlowMonitorsValue{
-		Direction:   directionVal,
-		IpVersion:   ipVersionVal,
-		MonitorName: monitorNameVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyFlowMonitorsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyFlowMonitorsValue {
-	object, diags := NewPolicyFlowMonitorsValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPolicyFlowMonitorsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PolicyFlowMonitorsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPolicyFlowMonitorsValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPolicyFlowMonitorsValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPolicyFlowMonitorsValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPolicyFlowMonitorsValueMust(PolicyFlowMonitorsValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PolicyFlowMonitorsType) ValueType(ctx context.Context) attr.Value {
-	return PolicyFlowMonitorsValue{}
-}
-
-var _ basetypes.ObjectValuable = PolicyFlowMonitorsValue{}
-
-type PolicyFlowMonitorsValue struct {
-	Direction   basetypes.StringValue `tfsdk:"direction"`
-	IpVersion   basetypes.StringValue `tfsdk:"ip_version"`
-	MonitorName basetypes.StringValue `tfsdk:"monitor_name"`
-	state       attr.ValueState
-}
-
-func (v PolicyFlowMonitorsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["direction"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["ip_version"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["monitor_name"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
-
-		val, err = v.Direction.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["direction"] = val
-
-		val, err = v.IpVersion.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["ip_version"] = val
-
-		val, err = v.MonitorName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["monitor_name"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PolicyFlowMonitorsValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PolicyFlowMonitorsValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PolicyFlowMonitorsValue) String() string {
-	return "PolicyFlowMonitorsValue"
-}
-
-func (v PolicyFlowMonitorsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"direction":    basetypes.StringType{},
-		"ip_version":   basetypes.StringType{},
-		"monitor_name": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"direction":    v.Direction,
-			"ip_version":   v.IpVersion,
-			"monitor_name": v.MonitorName,
-		})
-
-	return objVal, diags
-}
-
-func (v PolicyFlowMonitorsValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyFlowMonitorsValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Direction.Equal(other.Direction) {
-		return false
-	}
-
-	if !v.IpVersion.Equal(other.IpVersion) {
-		return false
-	}
-
-	if !v.MonitorName.Equal(other.MonitorName) {
-		return false
-	}
-
-	return true
-}
-
-func (v PolicyFlowMonitorsValue) Type(ctx context.Context) attr.Type {
-	return PolicyFlowMonitorsType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PolicyFlowMonitorsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"direction":    basetypes.StringType{},
-		"ip_version":   basetypes.StringType{},
-		"monitor_name": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PolicyIgmpGroupRangesType{}
-
-type PolicyIgmpGroupRangesType struct {
-	basetypes.ObjectType
-}
-
-func (t PolicyIgmpGroupRangesType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyIgmpGroupRangesType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PolicyIgmpGroupRangesType) String() string {
-	return "PolicyIgmpGroupRangesType"
-}
-
-func (t PolicyIgmpGroupRangesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t IgmpGroupRangesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -17764,26 +7669,26 @@ func (t PolicyIgmpGroupRangesType) ValueFromObject(ctx context.Context, in baset
 		return nil, diags
 	}
 
-	return PolicyIgmpGroupRangesValue{
+	return IgmpGroupRangesValue{
 		GroupAddress: groupAddressVal,
 		Prefix:       prefixVal,
 		state:        attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyIgmpGroupRangesValueNull() PolicyIgmpGroupRangesValue {
-	return PolicyIgmpGroupRangesValue{
+func NewIgmpGroupRangesValueNull() IgmpGroupRangesValue {
+	return IgmpGroupRangesValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyIgmpGroupRangesValueUnknown() PolicyIgmpGroupRangesValue {
-	return PolicyIgmpGroupRangesValue{
+func NewIgmpGroupRangesValueUnknown() IgmpGroupRangesValue {
+	return IgmpGroupRangesValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyIgmpGroupRangesValue, diag.Diagnostics) {
+func NewIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (IgmpGroupRangesValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -17794,11 +7699,11 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyIgmpGroupRangesValue Attribute Value",
-				"While creating a PolicyIgmpGroupRangesValue value, a missing attribute value was detected. "+
-					"A PolicyIgmpGroupRangesValue must contain values for all attributes, even if null or unknown. "+
+				"Missing IgmpGroupRangesValue Attribute Value",
+				"While creating a IgmpGroupRangesValue value, a missing attribute value was detected. "+
+					"A IgmpGroupRangesValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyIgmpGroupRangesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("IgmpGroupRangesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -17806,12 +7711,12 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyIgmpGroupRangesValue Attribute Type",
-				"While creating a PolicyIgmpGroupRangesValue value, an invalid attribute value was detected. "+
-					"A PolicyIgmpGroupRangesValue must use a matching attribute type for the value. "+
+				"Invalid IgmpGroupRangesValue Attribute Type",
+				"While creating a IgmpGroupRangesValue value, an invalid attribute value was detected. "+
+					"A IgmpGroupRangesValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyIgmpGroupRangesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyIgmpGroupRangesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("IgmpGroupRangesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("IgmpGroupRangesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -17821,17 +7726,17 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyIgmpGroupRangesValue Attribute Value",
-				"While creating a PolicyIgmpGroupRangesValue value, an extra attribute value was detected. "+
-					"A PolicyIgmpGroupRangesValue must not contain values beyond the expected attribute types. "+
+				"Extra IgmpGroupRangesValue Attribute Value",
+				"While creating a IgmpGroupRangesValue value, an extra attribute value was detected. "+
+					"A IgmpGroupRangesValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyIgmpGroupRangesValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra IgmpGroupRangesValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyIgmpGroupRangesValueUnknown(), diags
+		return NewIgmpGroupRangesValueUnknown(), diags
 	}
 
 	groupAddressAttribute, ok := attributes["group_address"]
@@ -17841,7 +7746,7 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`group_address is missing from object`)
 
-		return NewPolicyIgmpGroupRangesValueUnknown(), diags
+		return NewIgmpGroupRangesValueUnknown(), diags
 	}
 
 	groupAddressVal, ok := groupAddressAttribute.(basetypes.StringValue)
@@ -17859,7 +7764,7 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`prefix is missing from object`)
 
-		return NewPolicyIgmpGroupRangesValueUnknown(), diags
+		return NewIgmpGroupRangesValueUnknown(), diags
 	}
 
 	prefixVal, ok := prefixAttribute.(basetypes.Int64Value)
@@ -17871,18 +7776,18 @@ func NewPolicyIgmpGroupRangesValue(attributeTypes map[string]attr.Type, attribut
 	}
 
 	if diags.HasError() {
-		return NewPolicyIgmpGroupRangesValueUnknown(), diags
+		return NewIgmpGroupRangesValueUnknown(), diags
 	}
 
-	return PolicyIgmpGroupRangesValue{
+	return IgmpGroupRangesValue{
 		GroupAddress: groupAddressVal,
 		Prefix:       prefixVal,
 		state:        attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyIgmpGroupRangesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyIgmpGroupRangesValue {
-	object, diags := NewPolicyIgmpGroupRangesValue(attributeTypes, attributes)
+func NewIgmpGroupRangesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) IgmpGroupRangesValue {
+	object, diags := NewIgmpGroupRangesValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -17896,15 +7801,15 @@ func NewPolicyIgmpGroupRangesValueMust(attributeTypes map[string]attr.Type, attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyIgmpGroupRangesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewIgmpGroupRangesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyIgmpGroupRangesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t IgmpGroupRangesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyIgmpGroupRangesValueNull(), nil
+		return NewIgmpGroupRangesValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -17912,11 +7817,11 @@ func (t PolicyIgmpGroupRangesType) ValueFromTerraform(ctx context.Context, in tf
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyIgmpGroupRangesValueUnknown(), nil
+		return NewIgmpGroupRangesValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyIgmpGroupRangesValueNull(), nil
+		return NewIgmpGroupRangesValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -17939,22 +7844,22 @@ func (t PolicyIgmpGroupRangesType) ValueFromTerraform(ctx context.Context, in tf
 		attributes[k] = a
 	}
 
-	return NewPolicyIgmpGroupRangesValueMust(PolicyIgmpGroupRangesValue{}.AttributeTypes(ctx), attributes), nil
+	return NewIgmpGroupRangesValueMust(IgmpGroupRangesValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyIgmpGroupRangesType) ValueType(ctx context.Context) attr.Value {
-	return PolicyIgmpGroupRangesValue{}
+func (t IgmpGroupRangesType) ValueType(ctx context.Context) attr.Value {
+	return IgmpGroupRangesValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyIgmpGroupRangesValue{}
+var _ basetypes.ObjectValuable = IgmpGroupRangesValue{}
 
-type PolicyIgmpGroupRangesValue struct {
+type IgmpGroupRangesValue struct {
 	GroupAddress basetypes.StringValue `tfsdk:"group_address"`
 	Prefix       basetypes.Int64Value  `tfsdk:"prefix"`
 	state        attr.ValueState
 }
 
-func (v PolicyIgmpGroupRangesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v IgmpGroupRangesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -17999,19 +7904,19 @@ func (v PolicyIgmpGroupRangesValue) ToTerraformValue(ctx context.Context) (tftyp
 	}
 }
 
-func (v PolicyIgmpGroupRangesValue) IsNull() bool {
+func (v IgmpGroupRangesValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyIgmpGroupRangesValue) IsUnknown() bool {
+func (v IgmpGroupRangesValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyIgmpGroupRangesValue) String() string {
-	return "PolicyIgmpGroupRangesValue"
+func (v IgmpGroupRangesValue) String() string {
+	return "IgmpGroupRangesValue"
 }
 
-func (v PolicyIgmpGroupRangesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v IgmpGroupRangesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -18037,8 +7942,8 @@ func (v PolicyIgmpGroupRangesValue) ToObjectValue(ctx context.Context) (basetype
 	return objVal, diags
 }
 
-func (v PolicyIgmpGroupRangesValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyIgmpGroupRangesValue)
+func (v IgmpGroupRangesValue) Equal(o attr.Value) bool {
+	other, ok := o.(IgmpGroupRangesValue)
 
 	if !ok {
 		return false
@@ -18063,29 +7968,29 @@ func (v PolicyIgmpGroupRangesValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyIgmpGroupRangesValue) Type(ctx context.Context) attr.Type {
-	return PolicyIgmpGroupRangesType{
+func (v IgmpGroupRangesValue) Type(ctx context.Context) attr.Type {
+	return IgmpGroupRangesType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyIgmpGroupRangesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v IgmpGroupRangesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"group_address": basetypes.StringType{},
 		"prefix":        basetypes.Int64Type{},
 	}
 }
 
-var _ basetypes.ObjectTypable = PolicyMappingListType{}
+var _ basetypes.ObjectTypable = MappingListType{}
 
-type PolicyMappingListType struct {
+type MappingListType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicyMappingListType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyMappingListType)
+func (t MappingListType) Equal(o attr.Type) bool {
+	other, ok := o.(MappingListType)
 
 	if !ok {
 		return false
@@ -18094,11 +7999,11 @@ func (t PolicyMappingListType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicyMappingListType) String() string {
-	return "PolicyMappingListType"
+func (t MappingListType) String() string {
+	return "MappingListType"
 }
 
-func (t PolicyMappingListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t MappingListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -18143,26 +8048,26 @@ func (t PolicyMappingListType) ValueFromObject(ctx context.Context, in basetypes
 		return nil, diags
 	}
 
-	return PolicyMappingListValue{
+	return MappingListValue{
 		PVlan: pVlanVal,
 		SVlan: sVlanVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMappingListValueNull() PolicyMappingListValue {
-	return PolicyMappingListValue{
+func NewMappingListValueNull() MappingListValue {
+	return MappingListValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyMappingListValueUnknown() PolicyMappingListValue {
-	return PolicyMappingListValue{
+func NewMappingListValueUnknown() MappingListValue {
+	return MappingListValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyMappingListValue, diag.Diagnostics) {
+func NewMappingListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MappingListValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -18173,11 +8078,11 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyMappingListValue Attribute Value",
-				"While creating a PolicyMappingListValue value, a missing attribute value was detected. "+
-					"A PolicyMappingListValue must contain values for all attributes, even if null or unknown. "+
+				"Missing MappingListValue Attribute Value",
+				"While creating a MappingListValue value, a missing attribute value was detected. "+
+					"A MappingListValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMappingListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("MappingListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -18185,12 +8090,12 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyMappingListValue Attribute Type",
-				"While creating a PolicyMappingListValue value, an invalid attribute value was detected. "+
-					"A PolicyMappingListValue must use a matching attribute type for the value. "+
+				"Invalid MappingListValue Attribute Type",
+				"While creating a MappingListValue value, an invalid attribute value was detected. "+
+					"A MappingListValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMappingListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyMappingListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("MappingListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("MappingListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -18200,17 +8105,17 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyMappingListValue Attribute Value",
-				"While creating a PolicyMappingListValue value, an extra attribute value was detected. "+
-					"A PolicyMappingListValue must not contain values beyond the expected attribute types. "+
+				"Extra MappingListValue Attribute Value",
+				"While creating a MappingListValue value, an extra attribute value was detected. "+
+					"A MappingListValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyMappingListValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra MappingListValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyMappingListValueUnknown(), diags
+		return NewMappingListValueUnknown(), diags
 	}
 
 	pVlanAttribute, ok := attributes["p_vlan"]
@@ -18220,7 +8125,7 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 			"Attribute Missing",
 			`p_vlan is missing from object`)
 
-		return NewPolicyMappingListValueUnknown(), diags
+		return NewMappingListValueUnknown(), diags
 	}
 
 	pVlanVal, ok := pVlanAttribute.(basetypes.Int64Value)
@@ -18238,7 +8143,7 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 			"Attribute Missing",
 			`s_vlan is missing from object`)
 
-		return NewPolicyMappingListValueUnknown(), diags
+		return NewMappingListValueUnknown(), diags
 	}
 
 	sVlanVal, ok := sVlanAttribute.(basetypes.Int64Value)
@@ -18250,18 +8155,18 @@ func NewPolicyMappingListValue(attributeTypes map[string]attr.Type, attributes m
 	}
 
 	if diags.HasError() {
-		return NewPolicyMappingListValueUnknown(), diags
+		return NewMappingListValueUnknown(), diags
 	}
 
-	return PolicyMappingListValue{
+	return MappingListValue{
 		PVlan: pVlanVal,
 		SVlan: sVlanVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMappingListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyMappingListValue {
-	object, diags := NewPolicyMappingListValue(attributeTypes, attributes)
+func NewMappingListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MappingListValue {
+	object, diags := NewMappingListValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -18275,15 +8180,15 @@ func NewPolicyMappingListValueMust(attributeTypes map[string]attr.Type, attribut
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyMappingListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewMappingListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyMappingListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t MappingListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyMappingListValueNull(), nil
+		return NewMappingListValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -18291,11 +8196,11 @@ func (t PolicyMappingListType) ValueFromTerraform(ctx context.Context, in tftype
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyMappingListValueUnknown(), nil
+		return NewMappingListValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyMappingListValueNull(), nil
+		return NewMappingListValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -18318,22 +8223,22 @@ func (t PolicyMappingListType) ValueFromTerraform(ctx context.Context, in tftype
 		attributes[k] = a
 	}
 
-	return NewPolicyMappingListValueMust(PolicyMappingListValue{}.AttributeTypes(ctx), attributes), nil
+	return NewMappingListValueMust(MappingListValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyMappingListType) ValueType(ctx context.Context) attr.Value {
-	return PolicyMappingListValue{}
+func (t MappingListType) ValueType(ctx context.Context) attr.Value {
+	return MappingListValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyMappingListValue{}
+var _ basetypes.ObjectValuable = MappingListValue{}
 
-type PolicyMappingListValue struct {
+type MappingListValue struct {
 	PVlan basetypes.Int64Value `tfsdk:"p_vlan"`
 	SVlan basetypes.Int64Value `tfsdk:"s_vlan"`
 	state attr.ValueState
 }
 
-func (v PolicyMappingListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v MappingListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -18378,19 +8283,19 @@ func (v PolicyMappingListValue) ToTerraformValue(ctx context.Context) (tftypes.V
 	}
 }
 
-func (v PolicyMappingListValue) IsNull() bool {
+func (v MappingListValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyMappingListValue) IsUnknown() bool {
+func (v MappingListValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyMappingListValue) String() string {
-	return "PolicyMappingListValue"
+func (v MappingListValue) String() string {
+	return "MappingListValue"
 }
 
-func (v PolicyMappingListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v MappingListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -18416,8 +8321,8 @@ func (v PolicyMappingListValue) ToObjectValue(ctx context.Context) (basetypes.Ob
 	return objVal, diags
 }
 
-func (v PolicyMappingListValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyMappingListValue)
+func (v MappingListValue) Equal(o attr.Value) bool {
+	other, ok := o.(MappingListValue)
 
 	if !ok {
 		return false
@@ -18442,29 +8347,29 @@ func (v PolicyMappingListValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyMappingListValue) Type(ctx context.Context) attr.Type {
-	return PolicyMappingListType{
+func (v MappingListValue) Type(ctx context.Context) attr.Type {
+	return MappingListType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyMappingListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v MappingListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"p_vlan": basetypes.Int64Type{},
 		"s_vlan": basetypes.Int64Type{},
 	}
 }
 
-var _ basetypes.ObjectTypable = PolicyMstPathCostListType{}
+var _ basetypes.ObjectTypable = MstPathCostListType{}
 
-type PolicyMstPathCostListType struct {
+type MstPathCostListType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicyMstPathCostListType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyMstPathCostListType)
+func (t MstPathCostListType) Equal(o attr.Type) bool {
+	other, ok := o.(MstPathCostListType)
 
 	if !ok {
 		return false
@@ -18473,11 +8378,11 @@ func (t PolicyMstPathCostListType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicyMstPathCostListType) String() string {
-	return "PolicyMstPathCostListType"
+func (t MstPathCostListType) String() string {
+	return "MstPathCostListType"
 }
 
-func (t PolicyMstPathCostListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t MstPathCostListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -18522,26 +8427,26 @@ func (t PolicyMstPathCostListType) ValueFromObject(ctx context.Context, in baset
 		return nil, diags
 	}
 
-	return PolicyMstPathCostListValue{
+	return MstPathCostListValue{
 		MstInstanceList: mstInstanceListVal,
 		PathCost:        pathCostVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMstPathCostListValueNull() PolicyMstPathCostListValue {
-	return PolicyMstPathCostListValue{
+func NewMstPathCostListValueNull() MstPathCostListValue {
+	return MstPathCostListValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyMstPathCostListValueUnknown() PolicyMstPathCostListValue {
-	return PolicyMstPathCostListValue{
+func NewMstPathCostListValueUnknown() MstPathCostListValue {
+	return MstPathCostListValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyMstPathCostListValue, diag.Diagnostics) {
+func NewMstPathCostListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MstPathCostListValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -18552,11 +8457,11 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyMstPathCostListValue Attribute Value",
-				"While creating a PolicyMstPathCostListValue value, a missing attribute value was detected. "+
-					"A PolicyMstPathCostListValue must contain values for all attributes, even if null or unknown. "+
+				"Missing MstPathCostListValue Attribute Value",
+				"While creating a MstPathCostListValue value, a missing attribute value was detected. "+
+					"A MstPathCostListValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMstPathCostListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("MstPathCostListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -18564,12 +8469,12 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyMstPathCostListValue Attribute Type",
-				"While creating a PolicyMstPathCostListValue value, an invalid attribute value was detected. "+
-					"A PolicyMstPathCostListValue must use a matching attribute type for the value. "+
+				"Invalid MstPathCostListValue Attribute Type",
+				"While creating a MstPathCostListValue value, an invalid attribute value was detected. "+
+					"A MstPathCostListValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMstPathCostListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyMstPathCostListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("MstPathCostListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("MstPathCostListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -18579,17 +8484,17 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyMstPathCostListValue Attribute Value",
-				"While creating a PolicyMstPathCostListValue value, an extra attribute value was detected. "+
-					"A PolicyMstPathCostListValue must not contain values beyond the expected attribute types. "+
+				"Extra MstPathCostListValue Attribute Value",
+				"While creating a MstPathCostListValue value, an extra attribute value was detected. "+
+					"A MstPathCostListValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyMstPathCostListValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra MstPathCostListValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyMstPathCostListValueUnknown(), diags
+		return NewMstPathCostListValueUnknown(), diags
 	}
 
 	mstInstanceListAttribute, ok := attributes["mst_instance_list"]
@@ -18599,7 +8504,7 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`mst_instance_list is missing from object`)
 
-		return NewPolicyMstPathCostListValueUnknown(), diags
+		return NewMstPathCostListValueUnknown(), diags
 	}
 
 	mstInstanceListVal, ok := mstInstanceListAttribute.(basetypes.SetValue)
@@ -18617,7 +8522,7 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`path_cost is missing from object`)
 
-		return NewPolicyMstPathCostListValueUnknown(), diags
+		return NewMstPathCostListValueUnknown(), diags
 	}
 
 	pathCostVal, ok := pathCostAttribute.(basetypes.Int64Value)
@@ -18629,18 +8534,18 @@ func NewPolicyMstPathCostListValue(attributeTypes map[string]attr.Type, attribut
 	}
 
 	if diags.HasError() {
-		return NewPolicyMstPathCostListValueUnknown(), diags
+		return NewMstPathCostListValueUnknown(), diags
 	}
 
-	return PolicyMstPathCostListValue{
+	return MstPathCostListValue{
 		MstInstanceList: mstInstanceListVal,
 		PathCost:        pathCostVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMstPathCostListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyMstPathCostListValue {
-	object, diags := NewPolicyMstPathCostListValue(attributeTypes, attributes)
+func NewMstPathCostListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MstPathCostListValue {
+	object, diags := NewMstPathCostListValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -18654,15 +8559,15 @@ func NewPolicyMstPathCostListValueMust(attributeTypes map[string]attr.Type, attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyMstPathCostListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewMstPathCostListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyMstPathCostListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t MstPathCostListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyMstPathCostListValueNull(), nil
+		return NewMstPathCostListValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -18670,11 +8575,11 @@ func (t PolicyMstPathCostListType) ValueFromTerraform(ctx context.Context, in tf
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyMstPathCostListValueUnknown(), nil
+		return NewMstPathCostListValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyMstPathCostListValueNull(), nil
+		return NewMstPathCostListValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -18697,22 +8602,22 @@ func (t PolicyMstPathCostListType) ValueFromTerraform(ctx context.Context, in tf
 		attributes[k] = a
 	}
 
-	return NewPolicyMstPathCostListValueMust(PolicyMstPathCostListValue{}.AttributeTypes(ctx), attributes), nil
+	return NewMstPathCostListValueMust(MstPathCostListValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyMstPathCostListType) ValueType(ctx context.Context) attr.Value {
-	return PolicyMstPathCostListValue{}
+func (t MstPathCostListType) ValueType(ctx context.Context) attr.Value {
+	return MstPathCostListValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyMstPathCostListValue{}
+var _ basetypes.ObjectValuable = MstPathCostListValue{}
 
-type PolicyMstPathCostListValue struct {
+type MstPathCostListValue struct {
 	MstInstanceList basetypes.SetValue   `tfsdk:"mst_instance_list"`
 	PathCost        basetypes.Int64Value `tfsdk:"path_cost"`
 	state           attr.ValueState
 }
 
-func (v PolicyMstPathCostListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v MstPathCostListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -18759,19 +8664,19 @@ func (v PolicyMstPathCostListValue) ToTerraformValue(ctx context.Context) (tftyp
 	}
 }
 
-func (v PolicyMstPathCostListValue) IsNull() bool {
+func (v MstPathCostListValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyMstPathCostListValue) IsUnknown() bool {
+func (v MstPathCostListValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyMstPathCostListValue) String() string {
-	return "PolicyMstPathCostListValue"
+func (v MstPathCostListValue) String() string {
+	return "MstPathCostListValue"
 }
 
-func (v PolicyMstPathCostListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v MstPathCostListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var mstInstanceListVal basetypes.SetValue
@@ -18820,8 +8725,8 @@ func (v PolicyMstPathCostListValue) ToObjectValue(ctx context.Context) (basetype
 	return objVal, diags
 }
 
-func (v PolicyMstPathCostListValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyMstPathCostListValue)
+func (v MstPathCostListValue) Equal(o attr.Value) bool {
+	other, ok := o.(MstPathCostListValue)
 
 	if !ok {
 		return false
@@ -18846,15 +8751,15 @@ func (v PolicyMstPathCostListValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyMstPathCostListValue) Type(ctx context.Context) attr.Type {
-	return PolicyMstPathCostListType{
+func (v MstPathCostListValue) Type(ctx context.Context) attr.Type {
+	return MstPathCostListType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyMstPathCostListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v MstPathCostListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"mst_instance_list": basetypes.SetType{
 			ElemType: types.StringType,
@@ -18863,14 +8768,14 @@ func (v PolicyMstPathCostListValue) AttributeTypes(ctx context.Context) map[stri
 	}
 }
 
-var _ basetypes.ObjectTypable = PolicyMstPortPrioListType{}
+var _ basetypes.ObjectTypable = MstPortPrioListType{}
 
-type PolicyMstPortPrioListType struct {
+type MstPortPrioListType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicyMstPortPrioListType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyMstPortPrioListType)
+func (t MstPortPrioListType) Equal(o attr.Type) bool {
+	other, ok := o.(MstPortPrioListType)
 
 	if !ok {
 		return false
@@ -18879,11 +8784,11 @@ func (t PolicyMstPortPrioListType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicyMstPortPrioListType) String() string {
-	return "PolicyMstPortPrioListType"
+func (t MstPortPrioListType) String() string {
+	return "MstPortPrioListType"
 }
 
-func (t PolicyMstPortPrioListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t MstPortPrioListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -18928,26 +8833,26 @@ func (t PolicyMstPortPrioListType) ValueFromObject(ctx context.Context, in baset
 		return nil, diags
 	}
 
-	return PolicyMstPortPrioListValue{
+	return MstPortPrioListValue{
 		MstInstanceList: mstInstanceListVal,
 		PortPriority:    portPriorityVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMstPortPrioListValueNull() PolicyMstPortPrioListValue {
-	return PolicyMstPortPrioListValue{
+func NewMstPortPrioListValueNull() MstPortPrioListValue {
+	return MstPortPrioListValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyMstPortPrioListValueUnknown() PolicyMstPortPrioListValue {
-	return PolicyMstPortPrioListValue{
+func NewMstPortPrioListValueUnknown() MstPortPrioListValue {
+	return MstPortPrioListValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyMstPortPrioListValue, diag.Diagnostics) {
+func NewMstPortPrioListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (MstPortPrioListValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -18958,11 +8863,11 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyMstPortPrioListValue Attribute Value",
-				"While creating a PolicyMstPortPrioListValue value, a missing attribute value was detected. "+
-					"A PolicyMstPortPrioListValue must contain values for all attributes, even if null or unknown. "+
+				"Missing MstPortPrioListValue Attribute Value",
+				"While creating a MstPortPrioListValue value, a missing attribute value was detected. "+
+					"A MstPortPrioListValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMstPortPrioListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("MstPortPrioListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -18970,12 +8875,12 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyMstPortPrioListValue Attribute Type",
-				"While creating a PolicyMstPortPrioListValue value, an invalid attribute value was detected. "+
-					"A PolicyMstPortPrioListValue must use a matching attribute type for the value. "+
+				"Invalid MstPortPrioListValue Attribute Type",
+				"While creating a MstPortPrioListValue value, an invalid attribute value was detected. "+
+					"A MstPortPrioListValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyMstPortPrioListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyMstPortPrioListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("MstPortPrioListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("MstPortPrioListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -18985,17 +8890,17 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyMstPortPrioListValue Attribute Value",
-				"While creating a PolicyMstPortPrioListValue value, an extra attribute value was detected. "+
-					"A PolicyMstPortPrioListValue must not contain values beyond the expected attribute types. "+
+				"Extra MstPortPrioListValue Attribute Value",
+				"While creating a MstPortPrioListValue value, an extra attribute value was detected. "+
+					"A MstPortPrioListValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyMstPortPrioListValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra MstPortPrioListValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyMstPortPrioListValueUnknown(), diags
+		return NewMstPortPrioListValueUnknown(), diags
 	}
 
 	mstInstanceListAttribute, ok := attributes["mst_instance_list"]
@@ -19005,7 +8910,7 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`mst_instance_list is missing from object`)
 
-		return NewPolicyMstPortPrioListValueUnknown(), diags
+		return NewMstPortPrioListValueUnknown(), diags
 	}
 
 	mstInstanceListVal, ok := mstInstanceListAttribute.(basetypes.SetValue)
@@ -19023,7 +8928,7 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`port_priority is missing from object`)
 
-		return NewPolicyMstPortPrioListValueUnknown(), diags
+		return NewMstPortPrioListValueUnknown(), diags
 	}
 
 	portPriorityVal, ok := portPriorityAttribute.(basetypes.Int64Value)
@@ -19035,18 +8940,18 @@ func NewPolicyMstPortPrioListValue(attributeTypes map[string]attr.Type, attribut
 	}
 
 	if diags.HasError() {
-		return NewPolicyMstPortPrioListValueUnknown(), diags
+		return NewMstPortPrioListValueUnknown(), diags
 	}
 
-	return PolicyMstPortPrioListValue{
+	return MstPortPrioListValue{
 		MstInstanceList: mstInstanceListVal,
 		PortPriority:    portPriorityVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPolicyMstPortPrioListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyMstPortPrioListValue {
-	object, diags := NewPolicyMstPortPrioListValue(attributeTypes, attributes)
+func NewMstPortPrioListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) MstPortPrioListValue {
+	object, diags := NewMstPortPrioListValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -19060,15 +8965,15 @@ func NewPolicyMstPortPrioListValueMust(attributeTypes map[string]attr.Type, attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyMstPortPrioListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewMstPortPrioListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyMstPortPrioListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t MstPortPrioListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyMstPortPrioListValueNull(), nil
+		return NewMstPortPrioListValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -19076,11 +8981,11 @@ func (t PolicyMstPortPrioListType) ValueFromTerraform(ctx context.Context, in tf
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyMstPortPrioListValueUnknown(), nil
+		return NewMstPortPrioListValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyMstPortPrioListValueNull(), nil
+		return NewMstPortPrioListValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -19103,22 +9008,22 @@ func (t PolicyMstPortPrioListType) ValueFromTerraform(ctx context.Context, in tf
 		attributes[k] = a
 	}
 
-	return NewPolicyMstPortPrioListValueMust(PolicyMstPortPrioListValue{}.AttributeTypes(ctx), attributes), nil
+	return NewMstPortPrioListValueMust(MstPortPrioListValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyMstPortPrioListType) ValueType(ctx context.Context) attr.Value {
-	return PolicyMstPortPrioListValue{}
+func (t MstPortPrioListType) ValueType(ctx context.Context) attr.Value {
+	return MstPortPrioListValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyMstPortPrioListValue{}
+var _ basetypes.ObjectValuable = MstPortPrioListValue{}
 
-type PolicyMstPortPrioListValue struct {
+type MstPortPrioListValue struct {
 	MstInstanceList basetypes.SetValue   `tfsdk:"mst_instance_list"`
 	PortPriority    basetypes.Int64Value `tfsdk:"port_priority"`
 	state           attr.ValueState
 }
 
-func (v PolicyMstPortPrioListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v MstPortPrioListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -19165,19 +9070,19 @@ func (v PolicyMstPortPrioListValue) ToTerraformValue(ctx context.Context) (tftyp
 	}
 }
 
-func (v PolicyMstPortPrioListValue) IsNull() bool {
+func (v MstPortPrioListValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyMstPortPrioListValue) IsUnknown() bool {
+func (v MstPortPrioListValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyMstPortPrioListValue) String() string {
-	return "PolicyMstPortPrioListValue"
+func (v MstPortPrioListValue) String() string {
+	return "MstPortPrioListValue"
 }
 
-func (v PolicyMstPortPrioListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v MstPortPrioListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var mstInstanceListVal basetypes.SetValue
@@ -19226,8 +9131,8 @@ func (v PolicyMstPortPrioListValue) ToObjectValue(ctx context.Context) (basetype
 	return objVal, diags
 }
 
-func (v PolicyMstPortPrioListValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyMstPortPrioListValue)
+func (v MstPortPrioListValue) Equal(o attr.Value) bool {
+	other, ok := o.(MstPortPrioListValue)
 
 	if !ok {
 		return false
@@ -19252,15 +9157,15 @@ func (v PolicyMstPortPrioListValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyMstPortPrioListValue) Type(ctx context.Context) attr.Type {
-	return PolicyMstPortPrioListType{
+func (v MstPortPrioListValue) Type(ctx context.Context) attr.Type {
+	return MstPortPrioListType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyMstPortPrioListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v MstPortPrioListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"mst_instance_list": basetypes.SetType{
 			ElemType: types.StringType,
@@ -19269,14 +9174,14 @@ func (v PolicyMstPortPrioListValue) AttributeTypes(ctx context.Context) map[stri
 	}
 }
 
-var _ basetypes.ObjectTypable = PolicySecondaryIpListType{}
+var _ basetypes.ObjectTypable = VlanMappingEntriesType{}
 
-type PolicySecondaryIpListType struct {
+type VlanMappingEntriesType struct {
 	basetypes.ObjectType
 }
 
-func (t PolicySecondaryIpListType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicySecondaryIpListType)
+func (t VlanMappingEntriesType) Equal(o attr.Type) bool {
+	other, ok := o.(VlanMappingEntriesType)
 
 	if !ok {
 		return false
@@ -19285,390 +9190,11 @@ func (t PolicySecondaryIpListType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PolicySecondaryIpListType) String() string {
-	return "PolicySecondaryIpListType"
+func (t VlanMappingEntriesType) String() string {
+	return "VlanMappingEntriesType"
 }
 
-func (t PolicySecondaryIpListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	ipAttribute, ok := attributes["ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ip is missing from object`)
-
-		return nil, diags
-	}
-
-	ipVal, ok := ipAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
-	}
-
-	prefixAttribute, ok := attributes["prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`prefix is missing from object`)
-
-		return nil, diags
-	}
-
-	prefixVal, ok := prefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`prefix expected to be basetypes.Int64Value, was: %T`, prefixAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PolicySecondaryIpListValue{
-		Ip:     ipVal,
-		Prefix: prefixVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicySecondaryIpListValueNull() PolicySecondaryIpListValue {
-	return PolicySecondaryIpListValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPolicySecondaryIpListValueUnknown() PolicySecondaryIpListValue {
-	return PolicySecondaryIpListValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPolicySecondaryIpListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicySecondaryIpListValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PolicySecondaryIpListValue Attribute Value",
-				"While creating a PolicySecondaryIpListValue value, a missing attribute value was detected. "+
-					"A PolicySecondaryIpListValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicySecondaryIpListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PolicySecondaryIpListValue Attribute Type",
-				"While creating a PolicySecondaryIpListValue value, an invalid attribute value was detected. "+
-					"A PolicySecondaryIpListValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicySecondaryIpListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicySecondaryIpListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PolicySecondaryIpListValue Attribute Value",
-				"While creating a PolicySecondaryIpListValue value, an extra attribute value was detected. "+
-					"A PolicySecondaryIpListValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicySecondaryIpListValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPolicySecondaryIpListValueUnknown(), diags
-	}
-
-	ipAttribute, ok := attributes["ip"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`ip is missing from object`)
-
-		return NewPolicySecondaryIpListValueUnknown(), diags
-	}
-
-	ipVal, ok := ipAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
-	}
-
-	prefixAttribute, ok := attributes["prefix"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`prefix is missing from object`)
-
-		return NewPolicySecondaryIpListValueUnknown(), diags
-	}
-
-	prefixVal, ok := prefixAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`prefix expected to be basetypes.Int64Value, was: %T`, prefixAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPolicySecondaryIpListValueUnknown(), diags
-	}
-
-	return PolicySecondaryIpListValue{
-		Ip:     ipVal,
-		Prefix: prefixVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicySecondaryIpListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicySecondaryIpListValue {
-	object, diags := NewPolicySecondaryIpListValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPolicySecondaryIpListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PolicySecondaryIpListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPolicySecondaryIpListValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPolicySecondaryIpListValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPolicySecondaryIpListValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPolicySecondaryIpListValueMust(PolicySecondaryIpListValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PolicySecondaryIpListType) ValueType(ctx context.Context) attr.Value {
-	return PolicySecondaryIpListValue{}
-}
-
-var _ basetypes.ObjectValuable = PolicySecondaryIpListValue{}
-
-type PolicySecondaryIpListValue struct {
-	Ip     basetypes.StringValue `tfsdk:"ip"`
-	Prefix basetypes.Int64Value  `tfsdk:"prefix"`
-	state  attr.ValueState
-}
-
-func (v PolicySecondaryIpListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["ip"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Ip.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["ip"] = val
-
-		val, err = v.Prefix.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["prefix"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PolicySecondaryIpListValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PolicySecondaryIpListValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PolicySecondaryIpListValue) String() string {
-	return "PolicySecondaryIpListValue"
-}
-
-func (v PolicySecondaryIpListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"ip":     basetypes.StringType{},
-		"prefix": basetypes.Int64Type{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"ip":     v.Ip,
-			"prefix": v.Prefix,
-		})
-
-	return objVal, diags
-}
-
-func (v PolicySecondaryIpListValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicySecondaryIpListValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Ip.Equal(other.Ip) {
-		return false
-	}
-
-	if !v.Prefix.Equal(other.Prefix) {
-		return false
-	}
-
-	return true
-}
-
-func (v PolicySecondaryIpListValue) Type(ctx context.Context) attr.Type {
-	return PolicySecondaryIpListType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PolicySecondaryIpListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"ip":     basetypes.StringType{},
-		"prefix": basetypes.Int64Type{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PolicyVlanMappingEntriesType{}
-
-type PolicyVlanMappingEntriesType struct {
-	basetypes.ObjectType
-}
-
-func (t PolicyVlanMappingEntriesType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyVlanMappingEntriesType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PolicyVlanMappingEntriesType) String() string {
-	return "PolicyVlanMappingEntriesType"
-}
-
-func (t PolicyVlanMappingEntriesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t VlanMappingEntriesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -19749,7 +9275,7 @@ func (t PolicyVlanMappingEntriesType) ValueFromObject(ctx context.Context, in ba
 		return nil, diags
 	}
 
-	return PolicyVlanMappingEntriesValue{
+	return VlanMappingEntriesValue{
 		CustomerInnerVlanId: customerInnerVlanIdVal,
 		CustomerVlanId:      customerVlanIdVal,
 		Dot1qTunnel:         dot1qTunnelVal,
@@ -19758,19 +9284,19 @@ func (t PolicyVlanMappingEntriesType) ValueFromObject(ctx context.Context, in ba
 	}, diags
 }
 
-func NewPolicyVlanMappingEntriesValueNull() PolicyVlanMappingEntriesValue {
-	return PolicyVlanMappingEntriesValue{
+func NewVlanMappingEntriesValueNull() VlanMappingEntriesValue {
+	return VlanMappingEntriesValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPolicyVlanMappingEntriesValueUnknown() PolicyVlanMappingEntriesValue {
-	return PolicyVlanMappingEntriesValue{
+func NewVlanMappingEntriesValueUnknown() VlanMappingEntriesValue {
+	return VlanMappingEntriesValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyVlanMappingEntriesValue, diag.Diagnostics) {
+func NewVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (VlanMappingEntriesValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -19781,11 +9307,11 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 
 		if !ok {
 			diags.AddError(
-				"Missing PolicyVlanMappingEntriesValue Attribute Value",
-				"While creating a PolicyVlanMappingEntriesValue value, a missing attribute value was detected. "+
-					"A PolicyVlanMappingEntriesValue must contain values for all attributes, even if null or unknown. "+
+				"Missing VlanMappingEntriesValue Attribute Value",
+				"While creating a VlanMappingEntriesValue value, a missing attribute value was detected. "+
+					"A VlanMappingEntriesValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyVlanMappingEntriesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("VlanMappingEntriesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -19793,12 +9319,12 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PolicyVlanMappingEntriesValue Attribute Type",
-				"While creating a PolicyVlanMappingEntriesValue value, an invalid attribute value was detected. "+
-					"A PolicyVlanMappingEntriesValue must use a matching attribute type for the value. "+
+				"Invalid VlanMappingEntriesValue Attribute Type",
+				"While creating a VlanMappingEntriesValue value, an invalid attribute value was detected. "+
+					"A VlanMappingEntriesValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyVlanMappingEntriesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyVlanMappingEntriesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("VlanMappingEntriesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("VlanMappingEntriesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -19808,17 +9334,17 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 
 		if !ok {
 			diags.AddError(
-				"Extra PolicyVlanMappingEntriesValue Attribute Value",
-				"While creating a PolicyVlanMappingEntriesValue value, an extra attribute value was detected. "+
-					"A PolicyVlanMappingEntriesValue must not contain values beyond the expected attribute types. "+
+				"Extra VlanMappingEntriesValue Attribute Value",
+				"While creating a VlanMappingEntriesValue value, an extra attribute value was detected. "+
+					"A VlanMappingEntriesValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyVlanMappingEntriesValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra VlanMappingEntriesValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
 	customerInnerVlanIdAttribute, ok := attributes["customer_inner_vlan_id"]
@@ -19828,7 +9354,7 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`customer_inner_vlan_id is missing from object`)
 
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
 	customerInnerVlanIdVal, ok := customerInnerVlanIdAttribute.(basetypes.Int64Value)
@@ -19846,7 +9372,7 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`customer_vlan_id is missing from object`)
 
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
 	customerVlanIdVal, ok := customerVlanIdAttribute.(basetypes.SetValue)
@@ -19864,7 +9390,7 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`dot1q_tunnel is missing from object`)
 
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
 	dot1qTunnelVal, ok := dot1qTunnelAttribute.(basetypes.BoolValue)
@@ -19882,7 +9408,7 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`provider_vlan_id is missing from object`)
 
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
 	providerVlanIdVal, ok := providerVlanIdAttribute.(basetypes.Int64Value)
@@ -19894,10 +9420,10 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 	}
 
 	if diags.HasError() {
-		return NewPolicyVlanMappingEntriesValueUnknown(), diags
+		return NewVlanMappingEntriesValueUnknown(), diags
 	}
 
-	return PolicyVlanMappingEntriesValue{
+	return VlanMappingEntriesValue{
 		CustomerInnerVlanId: customerInnerVlanIdVal,
 		CustomerVlanId:      customerVlanIdVal,
 		Dot1qTunnel:         dot1qTunnelVal,
@@ -19906,8 +9432,8 @@ func NewPolicyVlanMappingEntriesValue(attributeTypes map[string]attr.Type, attri
 	}, diags
 }
 
-func NewPolicyVlanMappingEntriesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyVlanMappingEntriesValue {
-	object, diags := NewPolicyVlanMappingEntriesValue(attributeTypes, attributes)
+func NewVlanMappingEntriesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) VlanMappingEntriesValue {
+	object, diags := NewVlanMappingEntriesValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -19921,15 +9447,15 @@ func NewPolicyVlanMappingEntriesValueMust(attributeTypes map[string]attr.Type, a
 				diagnostic.Detail()))
 		}
 
-		panic("NewPolicyVlanMappingEntriesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewVlanMappingEntriesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PolicyVlanMappingEntriesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t VlanMappingEntriesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPolicyVlanMappingEntriesValueNull(), nil
+		return NewVlanMappingEntriesValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -19937,11 +9463,11 @@ func (t PolicyVlanMappingEntriesType) ValueFromTerraform(ctx context.Context, in
 	}
 
 	if !in.IsKnown() {
-		return NewPolicyVlanMappingEntriesValueUnknown(), nil
+		return NewVlanMappingEntriesValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPolicyVlanMappingEntriesValueNull(), nil
+		return NewVlanMappingEntriesValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -19964,16 +9490,16 @@ func (t PolicyVlanMappingEntriesType) ValueFromTerraform(ctx context.Context, in
 		attributes[k] = a
 	}
 
-	return NewPolicyVlanMappingEntriesValueMust(PolicyVlanMappingEntriesValue{}.AttributeTypes(ctx), attributes), nil
+	return NewVlanMappingEntriesValueMust(VlanMappingEntriesValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PolicyVlanMappingEntriesType) ValueType(ctx context.Context) attr.Value {
-	return PolicyVlanMappingEntriesValue{}
+func (t VlanMappingEntriesType) ValueType(ctx context.Context) attr.Value {
+	return VlanMappingEntriesValue{}
 }
 
-var _ basetypes.ObjectValuable = PolicyVlanMappingEntriesValue{}
+var _ basetypes.ObjectValuable = VlanMappingEntriesValue{}
 
-type PolicyVlanMappingEntriesValue struct {
+type VlanMappingEntriesValue struct {
 	CustomerInnerVlanId basetypes.Int64Value `tfsdk:"customer_inner_vlan_id"`
 	CustomerVlanId      basetypes.SetValue   `tfsdk:"customer_vlan_id"`
 	Dot1qTunnel         basetypes.BoolValue  `tfsdk:"dot1q_tunnel"`
@@ -19981,7 +9507,7 @@ type PolicyVlanMappingEntriesValue struct {
 	state               attr.ValueState
 }
 
-func (v PolicyVlanMappingEntriesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v VlanMappingEntriesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
@@ -20046,19 +9572,19 @@ func (v PolicyVlanMappingEntriesValue) ToTerraformValue(ctx context.Context) (tf
 	}
 }
 
-func (v PolicyVlanMappingEntriesValue) IsNull() bool {
+func (v VlanMappingEntriesValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PolicyVlanMappingEntriesValue) IsUnknown() bool {
+func (v VlanMappingEntriesValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PolicyVlanMappingEntriesValue) String() string {
-	return "PolicyVlanMappingEntriesValue"
+func (v VlanMappingEntriesValue) String() string {
+	return "VlanMappingEntriesValue"
 }
 
-func (v PolicyVlanMappingEntriesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v VlanMappingEntriesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var customerVlanIdVal basetypes.SetValue
@@ -20113,8 +9639,8 @@ func (v PolicyVlanMappingEntriesValue) ToObjectValue(ctx context.Context) (baset
 	return objVal, diags
 }
 
-func (v PolicyVlanMappingEntriesValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyVlanMappingEntriesValue)
+func (v VlanMappingEntriesValue) Equal(o attr.Value) bool {
+	other, ok := o.(VlanMappingEntriesValue)
 
 	if !ok {
 		return false
@@ -20147,15 +9673,15 @@ func (v PolicyVlanMappingEntriesValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v PolicyVlanMappingEntriesValue) Type(ctx context.Context) attr.Type {
-	return PolicyVlanMappingEntriesType{
+func (v VlanMappingEntriesValue) Type(ctx context.Context) attr.Type {
+	return VlanMappingEntriesType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PolicyVlanMappingEntriesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v VlanMappingEntriesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"customer_inner_vlan_id": basetypes.Int64Type{},
 		"customer_vlan_id": basetypes.SetType{

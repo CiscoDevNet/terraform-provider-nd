@@ -23,14 +23,7 @@ import (
 
 var interfaceDataSourceTypes = []string{
 	"ethernet",
-	"portChannel",
 	"vpc",
-	"loopback",
-	"svi",
-	"management",
-	"nve",
-	"subInterface",
-	"tunnel",
 }
 
 func TestAccInterfaceDataSourceValidSingleType(t *testing.T) {

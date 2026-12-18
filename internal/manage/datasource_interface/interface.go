@@ -25,18 +25,9 @@ import (
 
 const ModuleKey = "manage"
 
-// supportedInterfaceTypes is the public set accepted by the interface_type
-// input. Keep this aligned with the enum values in interface_datasource.yaml.
 var supportedInterfaceTypes = []string{
 	"ethernet",
-	"portChannel",
 	"vpc",
-	"loopback",
-	"svi",
-	"management",
-	"nve",
-	"subInterface",
-	"tunnel",
 }
 
 var (
@@ -71,41 +62,25 @@ func (source *interfaceDataSource) Configure(_ context.Context, req datasource.C
 			"Unexpected DataSource Configure Type",
 			fmt.Sprintf("Expected registry.ClientProvider, got: %T. Please report this issue to the provider developers.", req.ProviderData),
 		)
-
-		// NewInterfaceDataSource creates the read-only datasource used to query
-		// interfaces for one fabric and switch.
 		return
 	}
 	manageModule := client.GetModule(ModuleKey)
 	if manageModule == nil {
-
-		// interfaceDataSource holds the configured Manage API client used by Read.
 		resp.Diagnostics.AddError("Manage Module Not Found", "The manage module was not registered with the provider.")
 		return
 	}
 	manageClient, ok := manageModule.(*manage.NexusDashboardManage)
-
-	// Metadata exposes this datasource as <provider>_interface to Terraform.
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected Manage Module Type",
 			fmt.Sprintf("Expected *manage.NexusDashboardManage, got: %T. Please report this issue to the provider developers.", manageModule),
-
-			// Schema returns the generated Terraform schema for filters and interface
-			// results. The schema definition is maintained in interface_datasource.yaml.
 		)
 		return
 	}
 	source.manageClient = manageClient
-
-	// Configure retrieves the Manage client from the provider so Read can call ND.
 }
 
 func (source *interfaceDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-
-	// Read lists interfaces for the requested fabric and switch, validates the
-	// requested type, then filters the API response by interface type and optional
-	// interface names. Results are returned in a map keyed by interface name.
 	var data InterfaceModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -161,33 +136,13 @@ func (source *interfaceDataSource) Read(ctx context.Context, req datasource.Read
 		return
 	}
 
-	interfaces := make(map[string]NDFCInterfacesValue, len(list.Interfaces))
-	for index, rawInterface := range list.Interfaces {
-		var item NDFCInterfacesValue
-		if err := unmarshalInterfaceResponse(rawInterface, &item); err != nil {
-			resp.Diagnostics.AddError("Error Decoding Interface", fmt.Sprintf("Could not decode interface at index %d: %v", index, err))
-			return
-		}
-		if item.InterfaceType != interfaceType {
-			continue
-		}
-		if item.InterfaceName == "" {
-			resp.Diagnostics.AddError("Invalid Interface Response", fmt.Sprintf("Interface at index %d has no interfaceName.", index))
-			return
-		}
-		if len(requestedNames) > 0 {
-			if _, ok := requestedNames[item.InterfaceName]; !ok {
-				continue
-			}
-		}
-		if _, duplicate := interfaces[item.InterfaceName]; duplicate {
-			resp.Diagnostics.AddError("Invalid Interface Response", fmt.Sprintf("The response contains duplicate interface name %q.", item.InterfaceName))
-			return
-		}
-		interfaces[item.InterfaceName] = item
+	interfaces, err := selectInterfaces(list.Interfaces, interfaceType, requestedNames)
+	if err != nil {
+		resp.Diagnostics.AddError("Error Decoding Interface", err.Error())
+		return
 	}
 
-	result := NDFCInterfaceModel{
+	result := resource_interface_common.NDFCInterfaceCommonModel{
 		FabricName:     fabricName,
 		SwitchId:       switchID,
 		InterfaceType:  interfaceType,
@@ -201,11 +156,40 @@ func (source *interfaceDataSource) Read(ctx context.Context, req datasource.Read
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-// setInterfaceModelData converts the decoded API model into Terraform values.
-// The generated converter represents zero map entries as null; this datasource
-// normalizes that result to a known empty map so callers can safely count and
-// iterate when a valid filter matches no interfaces.
-func setInterfaceModelData(ctx context.Context, data *InterfaceModel, result *NDFCInterfaceModel) diag.Diagnostics {
+func selectInterfaces(rawInterfaces []json.RawMessage, interfaceType string, requestedNames map[string]struct{}) (map[string]resource_interface_common.NDFCInterfacesValue, error) {
+	interfaces := make(map[string]resource_interface_common.NDFCInterfacesValue, len(rawInterfaces))
+	for index, rawInterface := range rawInterfaces {
+		var identity struct {
+			InterfaceName string `json:"interfaceName"`
+			InterfaceType string `json:"interfaceType"`
+		}
+		if err := json.Unmarshal(rawInterface, &identity); err != nil {
+			return nil, fmt.Errorf("could not decode interface identity at index %d: %w", index, err)
+		}
+		if identity.InterfaceType != interfaceType {
+			continue
+		}
+		if identity.InterfaceName == "" {
+			return nil, fmt.Errorf("interface at index %d has no interfaceName", index)
+		}
+		if len(requestedNames) > 0 {
+			if _, ok := requestedNames[identity.InterfaceName]; !ok {
+				continue
+			}
+		}
+		var item resource_interface_common.NDFCInterfacesValue
+		if err := unmarshalInterfaceResponse(rawInterface, &item); err != nil {
+			return nil, fmt.Errorf("could not decode interface at index %d: %w", index, err)
+		}
+		if _, duplicate := interfaces[item.InterfaceName]; duplicate {
+			return nil, fmt.Errorf("the response contains duplicate interface name %q", item.InterfaceName)
+		}
+		interfaces[item.InterfaceName] = item
+	}
+	return interfaces, nil
+}
+
+func setInterfaceModelData(ctx context.Context, data *InterfaceModel, result *resource_interface_common.NDFCInterfaceCommonModel) diag.Diagnostics {
 	diagnostics := data.SetModelData(result)
 	if diagnostics.HasError() {
 		return diagnostics
@@ -218,8 +202,6 @@ func setInterfaceModelData(ctx context.Context, data *InterfaceModel, result *ND
 	return diagnostics
 }
 
-// knownRequiredString returns a trimmed required string, treating null and
-// unknown Terraform values as missing until they can be resolved.
 func knownRequiredString(value string, isNull, isUnknown bool) string {
 	if isNull || isUnknown {
 		return ""
@@ -227,8 +209,6 @@ func knownRequiredString(value string, isNull, isUnknown bool) string {
 	return strings.TrimSpace(value)
 }
 
-// isSupportedInterfaceType reports whether interface_type is one of the
-// datasource's documented interface types.
 func isSupportedInterfaceType(interfaceType string) bool {
 	for _, supportedType := range supportedInterfaceTypes {
 		if interfaceType == supportedType {
@@ -238,9 +218,6 @@ func isSupportedInterfaceType(interfaceType string) bool {
 	return false
 }
 
-// interfaceListResponse models the collection returned by the ND list endpoint.
-// Raw messages are decoded individually so malformed entries can report their
-// index in diagnostics.
 type interfaceListResponse struct {
 	Interfaces []json.RawMessage `json:"interfaces"`
 }
