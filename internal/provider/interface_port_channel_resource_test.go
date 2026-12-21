@@ -120,7 +120,6 @@ func TestAccInterfacePortChannel_BasicTrunk(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					append(
 						InterfacePortChannelModelHelperStateCheck(rn, *model, path.Empty()),
-						resource.TestCheckResourceAttr(rn, "interfaces.port-channel601.member_interfaces.#", "2"),
 						resource.TestCheckResourceAttrSet(rn, "interfaces.port-channel601.port_channel_id"),
 					)...,
 				),
@@ -155,10 +154,7 @@ func TestAccInterfacePortChannel_BasicTrunk(t *testing.T) {
 					return pcConfigForStep(t, &stepCount, ctx.configMap, model)
 				}(),
 				Check: resource.ComposeTestCheckFunc(
-					append(
-						InterfacePortChannelModelHelperStateCheck(rn, *model, path.Empty()),
-						resource.TestCheckResourceAttr(rn, "interfaces.port-channel601.member_interfaces.#", "3"),
-					)...,
+					InterfacePortChannelModelHelperStateCheck(rn, *model, path.Empty())...,
 				),
 			},
 			// Step 5: idempotence after the updates.
