@@ -70,6 +70,12 @@ func InterfacePortChannelMappingListValueHelperStateCheck(RscName string, c reso
 func InterfacePortChannelVlanMappingEntriesValueHelperStateCheck(RscName string, c resource_interface_common.NDFCVlanMappingEntriesValue, attrPath path.Path) []resource.TestCheckFunc {
 	ret := []resource.TestCheckFunc{}
 
+	if len(c.CustomerVlanId) > 0 {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("customer_vlan_id").AtName("#").String(), strconv.Itoa(len(c.CustomerVlanId))))
+		for _, value := range c.CustomerVlanId {
+			ret = append(ret, resource.TestCheckTypeSetElemAttr(RscName, attrPath.AtName("customer_vlan_id").AtName("*").String(), value))
+		}
+	}
 	if c.Dot1qTunnel != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("dot1q_tunnel").String(), strconv.FormatBool(*c.Dot1qTunnel)))
 	}
@@ -99,6 +105,9 @@ func InterfacePortChannelInterfacesValueHelperStateCheck(RscName string, c resou
 	}
 	if c.ConfigData.NetworkOS.Policy.TemplateName != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("template_name").String(), c.ConfigData.NetworkOS.Policy.TemplateName))
+	}
+	for key, value := range c.ConfigData.NetworkOS.Policy.TemplateConfig {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("template_config").AtName(key).String(), value))
 	}
 	if c.ConfigData.NetworkOS.Policy.AdminState != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("admin_state").String(), strconv.FormatBool(*c.ConfigData.NetworkOS.Policy.AdminState)))
@@ -237,6 +246,25 @@ func InterfacePortChannelInterfacesValueHelperStateCheck(RscName string, c resou
 	}
 	if c.ConfigData.NetworkOS.Policy.VrfInterface != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("vrf_interface").String(), c.ConfigData.NetworkOS.Policy.VrfInterface))
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.AssociationList {
+		attrNewPath := attrPath.AtName("association_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfacePortChannelAssociationListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.MappingList {
+		attrNewPath := attrPath.AtName("mapping_list").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfacePortChannelMappingListValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+	for i, value := range c.ConfigData.NetworkOS.Policy.VlanMappingEntries {
+		attrNewPath := attrPath.AtName("vlan_mapping_entries").AtName(strconv.Itoa(i))
+		ret = append(ret, InterfacePortChannelVlanMappingEntriesValueHelperStateCheck(RscName, value, attrNewPath)...)
+	}
+
+	if c.ConfigData.NetworkOS.Policy.MemberInterfaces != nil {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("member_interfaces").AtName("#").String(), strconv.Itoa(len(c.ConfigData.NetworkOS.Policy.MemberInterfaces))))
+		for _, value := range c.ConfigData.NetworkOS.Policy.MemberInterfaces {
+			ret = append(ret, resource.TestCheckTypeSetElemAttr(RscName, attrPath.AtName("member_interfaces").AtName("*").String(), value))
+		}
 	}
 	if c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("copy_description").String(), strconv.FormatBool(*c.ConfigData.NetworkOS.Policy.CopyDescription)))
