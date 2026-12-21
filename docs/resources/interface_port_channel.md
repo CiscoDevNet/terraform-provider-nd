@@ -131,7 +131,7 @@ Optional:
 - `lacp_suspend` (Boolean) Disable LACP suspend-individual. When set, LACP puts the port in the individual state instead of suspending it if no LACP BPDU is received from the peer.
 - `link_type` (String) Link type for spanning tree (auto/pointToPoint/shared).
 - `mapping_list` (Attributes List) PVLAN promiscuous mapping. Each entry maps a primary VLAN to a secondary VLAN. (see [below for nested schema](#nestedatt--interfaces--mapping_list))
-- `member_interfaces` (Set of String) Member interfaces of the port-channel, one entry per port (for example `["eth1/29", "eth1/30"]`).
+- `member_interfaces` (Set of String) Member interfaces of the port-channel, one entry per port (for example `["eth1/29", "eth1/30"]`). Omit to leave the members unchanged; set to `[]` to remove all members.
 - `monitor` (Boolean) Enable switchport monitoring for SPAN or ERSPAN.
 - `mtu` (String) MTU of the interface. Accepted values vary by policy and OS type (e.g. `default`/`jumbo` for NX-OS L2, numeric for L3). ND validates the value against the active template.
 - `native_vlan` (Number) Native VLAN for the interface (1..4094).

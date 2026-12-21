@@ -279,8 +279,8 @@ func InterfacePortChannelResourceSchema(ctx context.Context) schema.Schema {
 							ElementType:         types.StringType,
 							Optional:            true,
 							Computed:            true,
-							Description:         "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`).",
-							MarkdownDescription: "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`).",
+							Description:         "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Omit to leave the members unchanged; set to `[]` to remove all members.",
+							MarkdownDescription: "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Omit to leave the members unchanged; set to `[]` to remove all members.",
 						},
 						"mode": schema.StringAttribute{
 							Required:            true,

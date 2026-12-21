@@ -21,12 +21,12 @@ type NDFCInterfacesValue struct {
 
 type NDFCConfigDataValue struct {
 	Mode      string                       `json:"mode,omitempty"`
-	NetworkOS NDFCConfigDataNetworkOSValue `json:"networkOS,omitempty"`
+	NetworkOS NDFCConfigDataNetworkOSValue `json:"networkOS,omitempty,omitzero"`
 }
 
 type NDFCConfigDataNetworkOSValue struct {
 	NetworkOsType string                   `json:"networkOSType,omitempty"`
-	Policy        NDFCNetworkOSPolicyValue `json:"policy,omitempty"`
+	Policy        NDFCNetworkOSPolicyValue `json:"policy,omitempty,omitzero"`
 }
 
 type NDFCNetworkOSPolicyValue struct {
@@ -105,7 +105,7 @@ type NDFCNetworkOSPolicyValue struct {
 	SecondaryIp                   string                       `json:"secondaryIp,omitempty"`
 	AdvertiseLoopback             *bool                        `json:"advertiseLoopback,omitempty"`
 	IsServiceReflect              *bool                        `json:"isServiceReflect,omitempty"`
-	MemberInterfaces              []string                     `json:"ports,omitempty"`
+	MemberInterfaces              []string                     `json:"ports,omitzero"`
 	AssociationList               NDFCAssociationListValues    `json:"associationList,omitempty"`
 	MappingList                   NDFCMappingListValues        `json:"mappingList,omitempty"`
 	IgmpGroupRanges               NDFCIgmpGroupRangesValues    `json:"igmpGroupRanges,omitempty"`

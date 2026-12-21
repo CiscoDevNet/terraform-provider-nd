@@ -860,11 +860,16 @@ resource:
     - model_name: ports
       tf_name: member_interfaces
       description: Member interfaces of the port-channel, one entry per port
-        (for example `["eth1/29", "eth1/30"]`).
+        (for example `["eth1/29", "eth1/30"]`). Omit to leave the members
+        unchanged; set to `[]` to remove all members.
       type: List:String
       optional: true
       computed: true
       use_state: true
+      # An empty list is a value (remove all members), not "unset": send
+      # "ports": [] and report an empty set instead of null.
+      include_empty: true
+      omitzero: true
       ndfc_nested:
       - configData
       - networkOS
