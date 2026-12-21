@@ -8,9 +8,6 @@ resource "nd_fabric_vxlan_ibgp" "{{.RscName}}" {
     {{- if .Management.BgpAsn}}
     bgp_asn = "{{.Management.BgpAsn}}"
     {{- end}}
-    {{- if .Category}}
-    category = "{{.Category}}"
-    {{- end}}
     {{- if .SecurityDomain}}
     security_domain = "{{.SecurityDomain}}"
     {{- end}}

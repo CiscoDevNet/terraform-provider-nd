@@ -21,6 +21,7 @@ import (
 type FabricHandler interface {
 	Create(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel)
 	Read(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) bool
+	Import(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool
 	Update(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel)
 	Delete(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel)
 }
@@ -34,6 +35,9 @@ func (DefaultFabricHandler) Create(ctx context.Context, client *nd.Client, dg *d
 }
 func (DefaultFabricHandler) Read(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) bool {
 	return readDefault(ctx, client, dg, model)
+}
+func (DefaultFabricHandler) Import(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel, allowedTypes ...string) bool {
+	return importDefault(ctx, client, dg, model, allowedTypes...)
 }
 func (DefaultFabricHandler) Update(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model FabricModel) {
 	updateDefault(ctx, client, dg, model)

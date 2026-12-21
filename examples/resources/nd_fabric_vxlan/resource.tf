@@ -25,7 +25,6 @@ resource "nd_fabric_vxlan" "test_resource_fabric_vxlan_1" {
   multicast_group_subnet       = "239.1.1.0/25"
   tenant_routed_multicast      = false
   rendezvous_point_count       = 2
-  category                     = "fabric"
   location = {
     latitude  = 42.0
     longitude = 42.0

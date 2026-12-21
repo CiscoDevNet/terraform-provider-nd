@@ -108,11 +108,7 @@ func FabricVxlanModelHelperStateCheck(RscName string, c resource_fabric_common.N
 	if c.Management.RendezvousPointCount != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("rendezvous_point_count").String(), strconv.Itoa(int(*c.Management.RendezvousPointCount))))
 	}
-	if c.Category != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), c.Category))
-	} else {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("category").String(), "fabric"))
-	}
+
 	if c.AlertSuspend != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("alert_suspend").String(), c.AlertSuspend))
 	} else {
