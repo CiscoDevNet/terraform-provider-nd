@@ -905,7 +905,7 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["freeform_config"]
+	freeformConfigAttribute, ok := attributes["freeform_config"]
 
 	if !ok {
 		diags.AddError(
@@ -915,12 +915,12 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		return nil, diags
 	}
 
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
@@ -1857,7 +1857,7 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		CopyDescription:               copyDescriptionVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
-		FreeformConfig:                   extraConfigVal,
+		FreeformConfig:                freeformConfigVal,
 		InheritBandwidth:              inheritBandwidthVal,
 		Ip:                            ipVal,
 		IpRedirects:                   ipRedirectsVal,
@@ -2174,7 +2174,7 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["freeform_config"]
+	freeformConfigAttribute, ok := attributes["freeform_config"]
 
 	if !ok {
 		diags.AddError(
@@ -2184,12 +2184,12 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		return NewInterfacesValueUnknown(), diags
 	}
 
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
@@ -3126,7 +3126,7 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		CopyDescription:               copyDescriptionVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
-		FreeformConfig:                   extraConfigVal,
+		FreeformConfig:                freeformConfigVal,
 		InheritBandwidth:              inheritBandwidthVal,
 		Ip:                            ipVal,
 		IpRedirects:                   ipRedirectsVal,
@@ -3261,7 +3261,7 @@ type InterfacesValue struct {
 	CopyDescription               basetypes.BoolValue    `tfsdk:"copy_description"`
 	Description                   basetypes.StringValue  `tfsdk:"description"`
 	DuplexMode                    basetypes.StringValue  `tfsdk:"duplex_mode"`
-	FreeformConfig                   basetypes.StringValue  `tfsdk:"freeform_config"`
+	FreeformConfig                basetypes.StringValue  `tfsdk:"freeform_config"`
 	InheritBandwidth              basetypes.Int64Value   `tfsdk:"inherit_bandwidth"`
 	Ip                            basetypes.StringValue  `tfsdk:"ip"`
 	IpRedirects                   basetypes.BoolValue    `tfsdk:"ip_redirects"`
@@ -4049,7 +4049,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":   basetypes.BoolType{},
 			"description":        basetypes.StringType{},
 			"duplex_mode":        basetypes.StringType{},
-			"freeform_config":       basetypes.StringType{},
+			"freeform_config":    basetypes.StringType{},
 			"inherit_bandwidth":  basetypes.Int64Type{},
 			"ip":                 basetypes.StringType{},
 			"ip_redirects":       basetypes.BoolType{},
@@ -4139,7 +4139,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":   basetypes.BoolType{},
 			"description":        basetypes.StringType{},
 			"duplex_mode":        basetypes.StringType{},
-			"freeform_config":       basetypes.StringType{},
+			"freeform_config":    basetypes.StringType{},
 			"inherit_bandwidth":  basetypes.Int64Type{},
 			"ip":                 basetypes.StringType{},
 			"ip_redirects":       basetypes.BoolType{},
@@ -4216,7 +4216,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"copy_description":   basetypes.BoolType{},
 		"description":        basetypes.StringType{},
 		"duplex_mode":        basetypes.StringType{},
-		"freeform_config":       basetypes.StringType{},
+		"freeform_config":    basetypes.StringType{},
 		"inherit_bandwidth":  basetypes.Int64Type{},
 		"ip":                 basetypes.StringType{},
 		"ip_redirects":       basetypes.BoolType{},
@@ -4300,7 +4300,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":                  v.CopyDescription,
 			"description":                       v.Description,
 			"duplex_mode":                       v.DuplexMode,
-			"freeform_config":                      v.FreeformConfig,
+			"freeform_config":                   v.FreeformConfig,
 			"inherit_bandwidth":                 v.InheritBandwidth,
 			"ip":                                v.Ip,
 			"ip_redirects":                      v.IpRedirects,
@@ -4650,7 +4650,7 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"copy_description":   basetypes.BoolType{},
 		"description":        basetypes.StringType{},
 		"duplex_mode":        basetypes.StringType{},
-		"freeform_config":       basetypes.StringType{},
+		"freeform_config":    basetypes.StringType{},
 		"inherit_bandwidth":  basetypes.Int64Type{},
 		"ip":                 basetypes.StringType{},
 		"ip_redirects":       basetypes.BoolType{},
