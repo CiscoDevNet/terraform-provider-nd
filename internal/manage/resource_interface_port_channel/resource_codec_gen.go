@@ -466,7 +466,11 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 	if len(jsonData.ConfigData.NetworkOS.Policy.MemberInterfaces) == 0 {
 		log.Printf("v.MemberInterfaces is empty")
 
-		v.MemberInterfaces = types.SetValueMust(types.StringType, []attr.Value{})
+		if jsonData.ConfigData.NetworkOS.Policy.MemberInterfaces == nil {
+			v.MemberInterfaces = types.SetNull(types.StringType)
+		} else {
+			v.MemberInterfaces = types.SetValueMust(types.StringType, []attr.Value{})
+		}
 
 	} else {
 		listData := make([]attr.Value, len(jsonData.ConfigData.NetworkOS.Policy.MemberInterfaces))

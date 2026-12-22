@@ -553,7 +553,8 @@ func TestAccInterfacePortChannel_PerEntrySwitchId(t *testing.T) {
 // ---------------------------------------------------------------------------
 // 10. TestAccInterfacePortChannel_ClearMembers
 //     member_interfaces is the complete member list: a list replaces the members,
-//     [] removes all of them, and a port-channel can be created with [].
+//     [] removes all of them, and a port-channel can be created with []. A monitorPo entry
+//     (no members) keeps member_interfaces null.
 // ---------------------------------------------------------------------------
 
 func TestAccInterfacePortChannel_ClearMembers(t *testing.T) {
@@ -582,14 +583,24 @@ func TestAccInterfacePortChannel_ClearMembers(t *testing.T) {
   }`, ctx.fabricName, ctx.switchId, strings.Join(entries, "")))
 	}
 
-	withMembers := config(entry("port-channel612", "clear members", `["eth1/55", "eth1/56"]`))
+	// monitorPo takes no members: member_interfaces is not set and must stay null in state.
+	monitor := `
+    "port-channel614" = {
+      mode            = "unmanaged"
+      network_os_type = "nx-os"
+      policy_type     = "monitorPo"
+    }`
+
+	withMembers := config(entry("port-channel612", "clear members", `["eth1/55", "eth1/56"]`), monitor)
 	cleared := config(
 		entry("port-channel612", "clear members", `[]`),
 		entry("port-channel613", "created empty", `[]`),
+		monitor,
 	)
 	readded := config(
 		entry("port-channel612", "clear members", `["eth1/55"]`),
 		entry("port-channel613", "created empty", `[]`),
+		monitor,
 	)
 
 	resource.Test(t, resource.TestCase{
@@ -603,6 +614,7 @@ func TestAccInterfacePortChannel_ClearMembers(t *testing.T) {
 					resource.TestCheckResourceAttr(rn, "interfaces.port-channel612.member_interfaces.#", "2"),
 					resource.TestCheckTypeSetElemAttr(rn, "interfaces.port-channel612.member_interfaces.*", "eth1/55"),
 					resource.TestCheckTypeSetElemAttr(rn, "interfaces.port-channel612.member_interfaces.*", "eth1/56"),
+					resource.TestCheckNoResourceAttr(rn, "interfaces.port-channel614.member_interfaces.#"),
 				),
 			},
 			// Step 2: [] removes all members of port-channel612, and port-channel613 is created with [].
@@ -611,6 +623,7 @@ func TestAccInterfacePortChannel_ClearMembers(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(rn, "interfaces.port-channel612.member_interfaces.#", "0"),
 					resource.TestCheckResourceAttr(rn, "interfaces.port-channel613.member_interfaces.#", "0"),
+					resource.TestCheckNoResourceAttr(rn, "interfaces.port-channel614.member_interfaces.#"),
 				),
 			},
 			// Step 3: idempotence, an empty list must not produce a diff.

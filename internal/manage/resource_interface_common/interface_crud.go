@@ -561,6 +561,20 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 	if !foundAny {
 		return false
 	}
+	// member_interfaces tells "not set" (nil) from "empty" (non-nil, []) and ND may omit an empty
+	// ports list. Where the model had an empty list, keep the read-back an empty list so the state
+	// stays an empty set; where it was nil (not set, for example monitorPo) it stays nil (null).
+	for name, out := range fresh {
+		prev, ok := inData.Interfaces[name]
+		if !ok {
+			continue
+		}
+		if prev.ConfigData.NetworkOS.Policy.MemberInterfaces != nil &&
+			len(out.ConfigData.NetworkOS.Policy.MemberInterfaces) == 0 {
+			out.ConfigData.NetworkOS.Policy.MemberInterfaces = []string{}
+			fresh[name] = out
+		}
+	}
 	inData.Interfaces = fresh
 	if pu, ok := model.(InterfacePostUnmarshal); ok {
 		pu.PostUnmarshal(ctx, inData)
