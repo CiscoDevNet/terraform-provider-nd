@@ -86,8 +86,9 @@ var collisionFieldJSONType = map[string]map[string]string{
 	"dataBrokerHost":  {"mtu": "string"},
 	"ipfmAccessHost":  {"mtu": "string"},
 	"ipfmTrunkHost":   {"mtu": "string"},
-	// nx-os L3 and ios-xe templates: mtu, prefix, routingTag are integers.
-	"routedHost":       {"mtu": "number", "prefix": "number", "routingTag": "number"},
+	// nx-os L3 and ios-xe templates: mtu, prefix are integers; routingTag
+	// is an integer except in int_routed_host, where ND requires a string.
+	"routedHost":       {"mtu": "number", "prefix": "number", "routingTag": "string"},
 	"endPointLocator":  {"mtu": "number", "prefix": "number", "routingTag": "number"},
 	"dataBrokerL3Host": {"mtu": "number", "prefix": "number", "routingTag": "number"},
 	"iosXeRoutedHost":  {"mtu": "number", "prefix": "number"},
@@ -96,6 +97,8 @@ var collisionFieldJSONType = map[string]map[string]string{
 	"iosXeTrunkHost":   {"mtu": "number"},
 	// IPFM L3: routingTag is a string in IPFM templates.
 	"ipfmL3Port": {"mtu": "number", "prefix": "number", "routingTag": "string"},
+	// IPFM loopback: routingTag is a string (int_ipfm_loopback).
+	"ipfmLoopback": {"routingTag": "string"},
 }
 
 type policyRaw struct {
@@ -192,6 +195,10 @@ func (v *NDFCNetworkOSPolicyValue) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
+	stripped, err = normalizePolicyNumericStrings(stripped)
+	if err != nil {
+		return err
+	}
 	var sh policyShadow
 	if err := json.Unmarshal(stripped, &sh); err != nil {
 		return fmt.Errorf("decode interface policy: %w", err)
@@ -250,6 +257,58 @@ func normalizePolicyBoolStrings(data []byte) ([]byte, error) {
 	normalized, err := json.Marshal(fields)
 	if err != nil {
 		return nil, fmt.Errorf("normalize interface policy booleans: %w", err)
+	}
+	return normalized, nil
+}
+
+// normalizePolicyNumericStrings accepts the inconsistent wire form returned
+// by some ND releases for numeric policy fields (for example,
+// `"accessVlan":"102"` instead of `"accessVlan":102`). Only fields whose
+// generated Go type is *int64 or *float64 are normalized; plain string
+// fields that happen to contain digit characters are left untouched.
+func normalizePolicyNumericStrings(data []byte) ([]byte, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return data, nil // not an object — let the normal decoder report it
+	}
+
+	t := reflect.TypeOf(policyShadow{})
+	for i := 0; i < t.NumField(); i++ {
+		field := t.Field(i)
+		if field.Type.Kind() != reflect.Ptr {
+			continue
+		}
+		elemKind := field.Type.Elem().Kind()
+		isInt := elemKind == reflect.Int64
+		isFloat := elemKind == reflect.Float64
+		if !isInt && !isFloat {
+			continue
+		}
+		name := strings.Split(field.Tag.Get("json"), ",")[0]
+		raw, ok := fields[name]
+		if !ok || len(bytes.TrimSpace(raw)) == 0 || bytes.TrimSpace(raw)[0] != '"' {
+			continue // absent or already a JSON number/null
+		}
+		var text string
+		if err := json.Unmarshal(raw, &text); err != nil {
+			continue
+		}
+		if isInt {
+			if _, err := strconv.ParseInt(text, 10, 64); err != nil {
+				continue
+			}
+		} else {
+			if _, err := strconv.ParseFloat(text, 64); err != nil {
+				continue
+			}
+		}
+		// Replace the quoted string with a bare JSON number.
+		fields[name] = json.RawMessage(text)
+	}
+
+	normalized, err := json.Marshal(fields)
+	if err != nil {
+		return nil, fmt.Errorf("normalize interface policy numerics: %w", err)
 	}
 	return normalized, nil
 }

@@ -133,7 +133,7 @@ func (r *fabricVxlanIbgpResource) ImportState(ctx context.Context, req resource.
 	var state FabricVxlanIbgpModel
 	state.FabricName = types.StringValue(req.ID)
 
-	found := resource_fabric_common.RscGetFabric(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &state)
+	found := resource_fabric_common.RscImportFabric(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &state, "vxlanIbgp")
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -141,10 +141,6 @@ func (r *fabricVxlanIbgpResource) ImportState(ctx context.Context, req resource.
 		resp.Diagnostics.AddError("Error Importing Fabric VXLAN iBGP", fmt.Sprintf("Fabric %q was not found", req.ID))
 		return
 	}
-	if !resource_fabric_common.RscValidateFabricType(&resp.Diagnostics, &state, "vxlanIbgp") {
-		return
-	}
-
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

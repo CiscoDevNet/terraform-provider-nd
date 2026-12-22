@@ -2618,6 +2618,7 @@ resource:
   - model_name: trafficAnalytics
     tf_name: traffic_analytics
     type: String
+    omitzero: true
     example: enabled
     ndfc_nested:
     - telemetrySettings
@@ -3061,6 +3062,7 @@ resource:
   - model_name: email
     tf_name: email
     type: List
+    omitzero: true
     description: List of email settings
     ndfc_nested:
     - externalStreamingSettings

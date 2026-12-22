@@ -1,0 +1,87 @@
+{{define "ND_INTERFACE_LOOPBACK_RSC"}}
+resource "nd_interface_loopback" "{{.RscName}}" {
+{{with .InterfaceLoopback}}
+    fabric_name = "{{.FabricName}}"
+    {{- if .SwitchId}}
+    switch_id   = "{{.SwitchId}}"
+    {{- end}}
+    deploy      = {{.Deploy}}
+    {{- if .Interfaces}}
+    interfaces = {
+        {{- range $ifName, $entry := .Interfaces}}
+        "{{$ifName}}" = {
+            {{- if $entry.SwitchId}}
+            switch_id = "{{$entry.SwitchId}}"
+            {{- end}}
+            {{- with $entry.ConfigData}}
+            {{- with .NetworkOS}}
+            {{- if .NetworkOsType}}
+            network_os_type = "{{.NetworkOsType}}"
+            {{- end}}
+            {{- with .Policy}}
+            {{- if .PolicyType}}
+            policy_type = "{{.PolicyType}}"
+            {{- end}}
+            {{- if .TemplateName}}
+            template_name = "{{.TemplateName}}"
+            {{- end}}
+            {{- if .TemplateConfig}}
+            template_config = {
+                {{- range $k, $v := .TemplateConfig}}
+                "{{$k}}" = "{{$v}}"
+                {{- end}}
+            }
+            {{- end}}
+            {{- if .AdminState}}
+            admin_state = {{deref_bool .AdminState}}
+            {{- end}}
+            {{- if .Description}}
+            description = "{{.Description}}"
+            {{- end}}
+            {{- if .FreeformConfig}}
+            freeform_config = "{{.FreeformConfig}}"
+            {{- end}}
+            {{- if .Ip}}
+            ip = "{{.Ip}}"
+            {{- end}}
+            {{- if .Ipv6}}
+            ipv6 = "{{.Ipv6}}"
+            {{- end}}
+            {{- if .VrfInterface}}
+            vrf_interface = "{{.VrfInterface}}"
+            {{- end}}
+            {{- if .RouteMapTag}}
+            route_map_tag = {{deref_int64 .RouteMapTag}}
+            {{- end}}
+            {{- if .RoutingTag}}
+            routing_tag = "{{.RoutingTag}}"
+            {{- end}}
+            {{- if .EnablePim}}
+            enable_pim = {{deref_bool .EnablePim}}
+            {{- end}}
+            {{- if .SecondaryIp}}
+            secondary_ip = "{{.SecondaryIp}}"
+            {{- end}}
+            {{- if .AdvertiseLoopback}}
+            advertise_loopback = {{deref_bool .AdvertiseLoopback}}
+            {{- end}}
+            {{- if .IsServiceReflect}}
+            is_service_reflect = {{deref_bool .IsServiceReflect}}
+            {{- end}}
+            {{- if .SecondaryIpList}}
+            secondary_ip_list = [
+                {{- range .SecondaryIpList}}
+                { ip = "{{.Ip}}", prefix = {{deref_int64 .Prefix}} },
+                {{- end}}
+            ]
+            {{- end}}
+            {{- end}}{{/* .Policy */}}
+            {{- end}}{{/* .NetworkOS */}}
+            {{- end}}{{/* .ConfigData */}}
+        }
+        {{- end}}{{/* range */}}
+    }
+    {{- end}}
+{{end}}
+}
+{{end}}

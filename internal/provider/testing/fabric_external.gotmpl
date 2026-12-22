@@ -8,9 +8,6 @@ resource "nd_fabric_external" "{{.RscName}}" {
     {{- if .LicenseTier}}
     license_tier = "{{.LicenseTier}}"
     {{- end}}
-    {{- if .Category}}
-    category = "{{.Category}}"
-    {{- end}}
     {{- if .SecurityDomain}}
     security_domain = "{{.SecurityDomain}}"
     {{- end}}

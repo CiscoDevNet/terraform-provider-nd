@@ -19,7 +19,6 @@ resource "nd_fabric_external" "test_resource_fabric_external_1" {
   telemetry_collection = false
   security_domain      = "all"
   bgp_asn              = "65001"
-  category             = "fabric"
   location = {
     latitude  = 37.77
     longitude = -122.41
@@ -167,7 +166,6 @@ resource "nd_fabric_external" "test_resource_fabric_external_1" {
 - `allowed_actions` (Set of String) Actions allowed on the listed fabrics
 - `analysis_settings_is_enabled` (Boolean) Enable or disable Assurance analysis on a fabric
 - `bootstrap_subnet_collection` (Attributes List) List of IPv4 or IPv6 subnets to be used for bootstrap (see [below for nested schema](#nestedatt--bootstrap_subnet_collection))
-- `category` (String) Category name
 - `cdp` (Boolean) Enable CDP on management interface
 - `connectivity_domain_name` (String) Domain name to connect to Hypershield
 - `controller_status` (String) The controller status of the fabric_external resource

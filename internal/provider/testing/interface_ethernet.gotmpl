@@ -1,5 +1,5 @@
 {{define "ND_INTERFACE_ETHERNET_RSC"}}
-resource "nd_interface_ethernet" "{{.RscName}}" {
+resource "{{.RscType}}" "{{.RscName}}" {
 {{with .InterfaceEthernet}}
     fabric_name = "{{.FabricName}}"
     switch_id   = "{{.SwitchId}}"
@@ -20,6 +20,9 @@ resource "nd_interface_ethernet" "{{.RscName}}" {
             {{- if .PolicyType}}
             policy_type = "{{.PolicyType}}"
             {{- end}}
+            {{- if .PeerSwitchId}}
+            peer_switch_id = "{{.PeerSwitchId}}"
+            {{- end}}
             {{- if .TemplateName}}
             template_name = "{{.TemplateName}}"
             {{- end}}
@@ -32,8 +35,8 @@ resource "nd_interface_ethernet" "{{.RscName}}" {
             {{- if .Mtu}}
             mtu = "{{.Mtu}}"
             {{- end}}
-            {{- if .ExtraConfig}}
-            extra_config = "{{.ExtraConfig}}"
+            {{- if .FreeformConfig}}
+            freeform_config = "{{.FreeformConfig}}"
             {{- end}}
             {{- if .AccessVlan}}
             access_vlan = {{deref_int64 .AccessVlan}}

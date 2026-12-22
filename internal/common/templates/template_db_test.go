@@ -144,3 +144,118 @@ func TestTemplateInfoHasParamAndType(t *testing.T) {
 		t.Error("AllowedTFNames should not contain bpdu_guard")
 	}
 }
+
+func TestDecodeTemplateArrayAndWrapper(t *testing.T) {
+	arrayInfo, err := decodeTemplate("int_access_host", []byte(`[{"name":"mtu","parameterType":"string"}]`))
+	if err != nil {
+		t.Fatalf("array: %v", err)
+	}
+	if !arrayInfo.HasParam("mtu") {
+		t.Fatal("array missing mtu")
+	}
+
+	wrap := []byte(`{
+		"templateName":"feature_enable",
+		"contentType":"templateCli",
+		"supportedPlatforms":["N9K"],
+		"parameters":[
+			{"name":"featureName","parameterType":"string"},
+			{"name":"accessVlan","parameterType":"integer","defaultValue":1}
+		]
+	}`)
+	wrapInfo, err := decodeTemplate("feature_enable", wrap)
+	if err != nil {
+		t.Fatalf("wrapper: %v", err)
+	}
+	if wrapInfo.ContentType != "templateCli" {
+		t.Errorf("ContentType = %q", wrapInfo.ContentType)
+	}
+	if wrapInfo.ParamType("accessVlan") != "integer" {
+		t.Errorf("ParamType = %q", wrapInfo.ParamType("accessVlan"))
+	}
+	if !wrapInfo.paramByName["accessVlan"].HasDefault() {
+		t.Error("numeric defaultValue should count")
+	}
+}
+
+func TestUnknownAndMissingValidation(t *testing.T) {
+	info, err := decodeTemplate("feature_enable", []byte(`{
+		"parameters":[
+			{"name":"featureName","optional":false},
+			{"name":"TRACK_ID","optional":true}
+		]
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	unknown := info.UnknownParamNames(map[string]string{
+		"featureName":    "bfd",
+		"NOT_A_TEMPLATE": "x",
+	})
+	if len(unknown) != 1 || unknown[0] != "NOT_A_TEMPLATE" {
+		t.Errorf("UnknownParamNames = %#v", unknown)
+	}
+
+	missing := info.MissingRequiredNames(map[string]string{})
+	if len(missing) != 1 || missing[0] != "featureName" {
+		t.Errorf("MissingRequiredNames = %#v", missing)
+	}
+
+	tfUnknown := info.UnknownTFNames(map[string]bool{"feature_name": true, "mtu": true})
+	if len(tfUnknown) != 1 || tfUnknown[0] != "mtu" {
+		t.Errorf("UnknownTFNames = %#v", tfUnknown)
+	}
+}
+
+func TestPolicyToTemplateLoopback(t *testing.T) {
+	want := map[string]string{
+		"csr1kvLoopback": "csr1kv_loopback", "csrLoopback": "csr_int_loopback",
+		"iosXeInternalLoopback": "ios_xe_int_loopback_internal", "iosXeLoopback": "ios_xe_int_loopback",
+		"iosXeLoopbackShutNoshut": "ios_xe_int_loopback_admin_state", "iosXeUnderlayLoopback": "ios_xe_int_underlay_loopback",
+		"ipfmLoopback": "int_ipfm_loopback", "loopback": "int_loopback",
+	}
+	for p, tmpl := range want {
+		if got := PolicyToTemplate[p]; got != tmpl {
+			t.Errorf("PolicyToTemplate[%q] = %q, want %q", p, got, tmpl)
+		}
+	}
+}
+
+func TestDecodeTemplateLoopbackParams(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want []string
+	}{
+		{
+			name: "wrapped loopback parameters",
+			raw:  `{"name":"int_ipfm_loopback","contentType":"python","parameters":[{"name":"vrfInterface","parameterType":"string"},{"name":"routingTag","parameterType":"string"}]}`,
+			want: []string{"vrfInterface", "routingTag"},
+		},
+		{
+			name: "bare loopback parameters",
+			raw:  `[{"name":"ip","parameterType":"ipV4Address"}]`,
+			want: []string{"ip"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			info, err := decodeTemplate("int_ipfm_loopback", []byte(tc.raw))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(info.Params) != len(tc.want) {
+				t.Fatalf("got %d parameters, want %d", len(info.Params), len(tc.want))
+			}
+			for i, name := range tc.want {
+				if got := info.Params[i].Name; got != name {
+					t.Errorf("parameter %d = %q, want %q", i, got, name)
+				}
+			}
+		})
+	}
+	if _, err := decodeTemplate("int_ipfm_loopback", []byte(`"x"`)); err == nil {
+		t.Error("expected error for invalid payload")
+	}
+}

@@ -50,11 +50,10 @@ type attachmentSwitchIDs map[string]map[string]string
 // Update additions whose definition is not represented in saved public state.
 type confirmedVRFCreates map[string]*int64
 
-// A retry may bind the pair to an already observed VNI. An attachment that
-// deployed successfully only needs a fresh switch-sync observation on retry.
+// A retry may bind the pair to an already observed VNI so an attachment is
+// never redeployed after its identity changes.
 type deployRetryIntent struct {
-	vni            *int64
-	switchSyncOnly bool
+	vni *int64
 }
 
 type deployRetryPairs map[attachmentID]deployRetryIntent
@@ -63,7 +62,7 @@ type deployRetryPairPrivateValue struct {
 	VRFName        string `json:"vrf_name"`
 	SwitchID       string `json:"switch_id"`
 	VRFID          *int64 `json:"vrf_id,omitempty"`
-	SwitchSyncOnly bool   `json:"switch_sync_only,omitempty"`
+	SwitchSyncOnly bool   `json:"switch_sync_only,omitempty"` // legacy v1 marker; never emitted
 }
 
 type deployRetryPairsPrivateValue struct {
@@ -835,6 +834,7 @@ func readDeployRetryPairs(ctx context.Context, private privateStateReader) (depl
 		diagnostics.AddError("Invalid VRF Private State", "The deployment retry marker could not be decoded. Restore a valid state backup before changing this resource.")
 		return pairs, diagnostics
 	}
+	seen := make(map[attachmentID]struct{}, len(stored.Pairs))
 	for _, pair := range stored.Pairs {
 		if pair.VRFName == "" || validateAttachmentSwitchIdentity(pair.SwitchID, pair.SwitchID) != nil ||
 			pair.VRFID != nil && (*pair.VRFID < 1 || *pair.VRFID > 16777214) {
@@ -842,11 +842,19 @@ func readDeployRetryPairs(ctx context.Context, private privateStateReader) (depl
 			return nil, diagnostics
 		}
 		id := attachmentID{VRFName: pair.VRFName, SwitchID: pair.SwitchID}
-		if _, duplicate := pairs[id]; duplicate {
+		if _, duplicate := seen[id]; duplicate {
 			diagnostics.AddError("Invalid VRF Private State", "The deployment retry marker contained a duplicate VRF and switch pair. Restore a valid state backup before changing this resource.")
 			return nil, diagnostics
 		}
-		pairs[id] = deployRetryIntent{vni: pair.VRFID, switchSyncOnly: pair.SwitchSyncOnly}
+		seen[id] = struct{}{}
+		// Version 1 also stored switch_sync_only entries for a separate
+		// post-deployment inventory check. That check is no longer part of
+		// attachment convergence, so validate the legacy entry fully above and
+		// then discard it from active retry intent.
+		if pair.SwitchSyncOnly {
+			continue
+		}
+		pairs[id] = deployRetryIntent{vni: pair.VRFID}
 	}
 	return pairs, diagnostics
 }
@@ -867,7 +875,7 @@ func writeDeployRetryPairs(ctx context.Context, private privateStateWriter, pair
 	for _, id := range sortedAttachmentIDs(pairs) {
 		intent := pairs[id]
 		stored.Pairs = append(stored.Pairs, deployRetryPairPrivateValue{
-			VRFName: id.VRFName, SwitchID: id.SwitchID, VRFID: intent.vni, SwitchSyncOnly: intent.switchSyncOnly,
+			VRFName: id.VRFName, SwitchID: id.SwitchID, VRFID: intent.vni,
 		})
 	}
 	payload, err := json.Marshal(stored)

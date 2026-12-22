@@ -1,3 +1,11 @@
+// Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MPL-2.0
+
 // Code generated;  DO NOT EDIT.
 
 package resource_interface_vpc
@@ -169,8 +177,8 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 		v.DuplexMode = types.StringNull()
 	}
 
-	if jsonData.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		v.ExtraConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if jsonData.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		v.ExtraConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.FreeformConfig)
 	} else {
 		v.ExtraConfig = types.StringNull()
 	}
@@ -587,10 +595,6 @@ func (v *VlanMappingEntriesValue) SetValue(jsonData *resource_interface_common.N
 	if len(jsonData.CustomerVlanId) == 0 {
 		log.Printf("v.CustomerVlanId is empty")
 		v.CustomerVlanId = types.SetNull(types.StringType)
-		if err != nil {
-			log.Printf("Error in converting []string to  List %v", err)
-			return err
-		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.CustomerVlanId))
 		for i, item := range jsonData.CustomerVlanId {
@@ -802,9 +806,9 @@ func (v InterfaceVpcModel) GetModelData() *resource_interface_common.NDFCInterfa
 			// extra_config | String| [configData networkOS policy]| false
 			if !ele1.ExtraConfig.IsNull() && !ele1.ExtraConfig.IsUnknown() {
 				//-----inline nested----
-				data1.ConfigData.NetworkOS.Policy.ExtraConfig = ele1.ExtraConfig.ValueString()
+				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ele1.ExtraConfig.ValueString()
 			} else {
-				data1.ConfigData.NetworkOS.Policy.ExtraConfig = ""
+				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ""
 			}
 
 			// fex_id | Int64| [configData networkOS policy]| false

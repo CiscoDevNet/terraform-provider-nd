@@ -10,41 +10,45 @@ package provider
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
+	"terraform-provider-nd/internal/manage/resource_interface_common"
 	helper "terraform-provider-nd/internal/provider/testing"
 
+	"github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 type interfaceVpcAcceptanceConfig struct {
-	user         string
-	password     string
-	url          string
-	insecure     string
 	fabric       string
 	switchID     string
 	peerSwitchID string
+	testConfig   map[string]string
 }
 
 func loadInterfaceVpcAcceptanceConfig(test *testing.T) interfaceVpcAcceptanceConfig {
 	test.Helper()
 	config := helper.GetConfig("global")
 	result := interfaceVpcAcceptanceConfig{
-		user:     config.ND.User,
-		password: config.ND.Password,
-		url:      config.ND.URL,
-		insecure: "false",
-		fabric:   config.ND.Fabric,
+		fabric: config.ND.Fabric,
+		testConfig: map[string]string{
+			"RscType":  "nd_interface_vpc",
+			"RscName":  "test",
+			"User":     config.ND.User,
+			"Password": config.ND.Password,
+			"Host":     config.ND.URL,
+			"Insecure": config.ND.Insecure,
+		},
 	}
+	result.testConfig["Insecure"] = "false"
 	if strings.EqualFold(config.ND.Insecure, "true") {
-		result.insecure = "true"
+		result.testConfig["Insecure"] = "true"
 	}
 
 	if config.ND.VpcPair != nil && len(config.ND.VpcPair.Switches) >= 2 {
@@ -67,71 +71,6 @@ func loadInterfaceVpcAcceptanceConfig(test *testing.T) interfaceVpcAcceptanceCon
 	return result
 }
 
-func (config interfaceVpcAcceptanceConfig) providerConfig() string {
-	return fmt.Sprintf(`provider "nd" {
-  username = %q
-  password = %q
-  url      = %q
-  insecure = %s
-  domain   = "local"
-}
-`, config.user, config.password, config.url, config.insecure)
-}
-
-func (config interfaceVpcAcceptanceConfig) resourceConfig(resourceName, resourceFields, interfaces string) string {
-	return config.providerConfig() + fmt.Sprintf(`
-resource "nd_interface_vpc" %q {
-%s
-  interfaces = {
-%s
-  }
-}
-`, resourceName, resourceFields, interfaces)
-}
-
-func interfaceVpcTestStep(test *testing.T, index int, name, terraformConfig string) resource.TestStep {
-	test.Helper()
-	snapshotPath := helper.SnapshotPath(name)
-	if err := os.MkdirAll(filepath.Dir(snapshotPath), 0755); err != nil {
-		test.Fatalf("create Terraform snapshot directory: %v", err)
-	}
-	if err := os.WriteFile(snapshotPath, []byte(terraformConfig), 0644); err != nil {
-		test.Fatalf("write Terraform snapshot %q: %v", snapshotPath, err)
-	}
-	return resource.TestStep{
-		Config: terraformConfig,
-		PreConfig: func() {
-			helper.LogStep(test, index, name, terraformConfig)
-		},
-	}
-}
-
-func (config interfaceVpcAcceptanceConfig) commonResourceFields() string {
-	return fmt.Sprintf("  fabric_name = %q\n  switch_id   = %q\n  deploy      = false", config.fabric, config.switchID)
-}
-
-func (config interfaceVpcAcceptanceConfig) trunkEntry(name, peerID, description string) string {
-	return fmt.Sprintf(`    %q = {
-      mode            = "trunk"
-      network_os_type = "nx-os"
-      policy_type     = "trunkVpcHost"
-      peer_switch_id  = %q
-      allowed_vlans   = "none"
-      description     = %q
-    }`, name, peerID, description)
-}
-
-func (config interfaceVpcAcceptanceConfig) accessEntry(name, peerID, description string) string {
-	return fmt.Sprintf(`    %q = {
-      mode            = "access"
-      network_os_type = "nx-os"
-      policy_type     = "accessVpcHost"
-      peer_switch_id  = %q
-      access_vlan     = 1
-      description     = %q
-    }`, name, peerID, description)
-}
-
 func assertVPCResourceAbsent(address string) resource.TestCheckFunc {
 	return func(state *terraform.State) error {
 		if state.RootModule() == nil {
@@ -144,187 +83,260 @@ func assertVPCResourceAbsent(address string) resource.TestCheckFunc {
 	}
 }
 
+func TestInterfaceVpcConfigTemplate(t *testing.T) {
+	config := map[string]string{
+		"RscType":  "nd_interface_vpc",
+		"RscName":  "vpc_test",
+		"User":     "user",
+		"Password": "password",
+		"Host":     "https://example.test",
+		"Insecure": "false",
+	}
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, "fabric", "local-switch", false, map[string]helper.InterfaceVpcEntry{
+		"vpc10": {
+			Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+			PeerSwitchId: "peer-switch", AllowedVlans: "none",
+		},
+	})
+
+	tfConfig := new(string)
+	helper.GetTFConfigWithSingleResource(t.Name()+"_1", config, []interface{}{model}, &tfConfig)
+	rendered := *tfConfig
+	_, diagnostics := hclsyntax.ParseConfig([]byte(rendered), "interface_vpc.tf", hcl.InitialPos)
+	if diagnostics.HasErrors() {
+		t.Fatalf("rendered VPC test config is invalid HCL: %s", diagnostics.Error())
+	}
+	for _, expected := range []string{
+		`resource "nd_interface_vpc" "vpc_test"`,
+		`peer_switch_id = "peer-switch"`,
+	} {
+		if !strings.Contains(rendered, expected) {
+			t.Errorf("rendered VPC test config does not contain %q", expected)
+		}
+	}
+}
+
 func TestAccInterfaceVpcCreateUpdateAndRemoveParameters(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	baseID := acctest.RandIntRange(1000, 3000)
 	trunkName, accessName := fmt.Sprintf("vpc%d", baseID), fmt.Sprintf("vpc%d", baseID+1)
 	resourceAddress := "nd_interface_vpc.test"
-	fields := config.commonResourceFields()
-	initialTrunk := config.trunkEntry(trunkName, config.peerSwitchID, "VPC acceptance initial trunk")
-	initialAccess := config.accessEntry(accessName, config.peerSwitchID, "VPC acceptance initial access")
-	initialInterfaces := initialTrunk + ",\n" + initialAccess
-	initialConfig := config.resourceConfig("test", fields, initialInterfaces)
-
-	updatedInterfaces := strings.ReplaceAll(initialTrunk, "allowed_vlans   = \"none\"", "allowed_vlans   = \"all\"")
-	updatedInterfaces = strings.ReplaceAll(updatedInterfaces, "VPC acceptance initial trunk", "VPC acceptance updated trunk")
-	updatedAccess := strings.ReplaceAll(initialAccess, "access_vlan     = 1", "access_vlan     = 100")
-	updatedAccess = strings.ReplaceAll(updatedAccess, "VPC acceptance initial access", "VPC acceptance updated access")
-	updatedConfig := config.resourceConfig("test", fields, updatedInterfaces+",\n"+updatedAccess)
-
-	removedTrunk := strings.ReplaceAll(updatedInterfaces, "      allowed_vlans   = \"all\"\n", "")
-	removedTrunk = strings.ReplaceAll(removedTrunk, "      description     = \"VPC acceptance updated trunk\"\n", "")
-	removedAccess := strings.ReplaceAll(updatedAccess, "      access_vlan     = 100\n", "")
-	removedAccess = strings.ReplaceAll(removedAccess, "      description     = \"VPC acceptance updated access\"\n", "")
-	removedConfig := config.resourceConfig("test", fields, removedTrunk+",\n"+removedAccess)
+	tfConfig := new(string)
+	stepCount := new(int)
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	importID := fmt.Sprintf("%s/%s/%s,%s", config.fabric, config.switchID, trunkName, accessName)
 
 	resource.Test(test, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(test, "manage") },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
-			func() resource.TestStep {
-				step := interfaceVpcTestStep(test, 1, test.Name()+"_create", initialConfig)
-				step.Check = resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".mode", "trunk"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".description", "VPC acceptance initial trunk"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".mode", "access"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".access_vlan", "1"),
-				)
-				return step
-			}(),
-			func() resource.TestStep {
-				step := interfaceVpcTestStep(test, 2, test.Name()+"_update", updatedConfig)
-				step.Check = resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".allowed_vlans", "all"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".description", "VPC acceptance updated trunk"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".access_vlan", "100"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".description", "VPC acceptance updated access"),
-				)
-				return step
-			}(),
-			func() resource.TestStep {
-				step := interfaceVpcTestStep(test, 3, test.Name()+"_remove_optional_parameters", removedConfig)
-				step.Check = resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".allowed_vlans", "all"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+trunkName+".description", "VPC acceptance updated trunk"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".access_vlan", "100"),
-					resource.TestCheckResourceAttr(resourceAddress, "interfaces."+accessName+".description", "VPC acceptance updated access"),
-				)
-				return step
-			}(),
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+						trunkName: {
+							Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+							PeerSwitchId: config.peerSwitchID, AllowedVlans: "none", Description: "VPC acceptance initial trunk",
+						},
+						accessName: {
+							Mode: "access", NetworkOsType: "nx-os", PolicyType: "accessVpcHost",
+							PeerSwitchId: config.peerSwitchID, AccessVlan: int64P(1), Description: "VPC acceptance initial access",
+						},
+					})
+					config.testConfig["RscName"] = "test"
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.ModifyInterfaceCommonObject(&model, map[string]interface{}{
+						trunkName + ".allowed_vlans": "all",
+						trunkName + ".description":   "VPC acceptance updated trunk",
+						accessName + ".access_vlan":  100,
+						accessName + ".description":  "VPC acceptance updated access",
+					})
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					trunk := model.Interfaces[trunkName]
+					trunk.ConfigData.NetworkOS.Policy.AllowedVlans = ""
+					trunk.ConfigData.NetworkOS.Policy.Description = ""
+					model.Interfaces[trunkName] = trunk
+					access := model.Interfaces[accessName]
+					access.ConfigData.NetworkOS.Policy.AccessVlan = nil
+					access.ConfigData.NetworkOS.Policy.Description = ""
+					model.Interfaces[accessName] = access
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
+			{
+				PreConfig: func() {
+					test.Logf("Importing VPC interfaces %q into %s", importID, resourceAddress)
+				},
+				ResourceName:      resourceAddress,
+				ImportState:       true,
+				ImportStateId:     importID,
+				ImportStateVerify: false,
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
 		},
 	})
 }
 
-func runInterfaceVpcConfigErrorTest(test *testing.T, config interfaceVpcAcceptanceConfig, name, resourceFields, entry string, wantError *regexp.Regexp) {
+func runInterfaceVpcConfigErrorTest(test *testing.T, config interfaceVpcAcceptanceConfig, model *resource_interface_common.NDFCInterfaceCommonModel, wantError *regexp.Regexp) {
 	test.Helper()
-	terraformConfig := config.resourceConfig("invalid", resourceFields, "    "+entry)
-	step := interfaceVpcTestStep(test, 1, name, terraformConfig)
-	step.ExpectError = wantError
+	config.testConfig["RscName"] = "invalid"
+	tfConfig := new(string)
+	helper.GetTFConfigWithSingleResource(test.Name()+"_1", config.testConfig, []interface{}{model}, &tfConfig)
 	resource.Test(test, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(test, "manage") },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps:                    []resource.TestStep{step},
+		Steps: []resource.TestStep{{
+			Config:      *tfConfig,
+			ExpectError: wantError,
+		}},
 	})
 }
 
 func TestAccInterfaceVpcMissingFabricName(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      switch_id       = %q
-      mode            = "trunk"
-      network_os_type = "nx-os"
-      policy_type     = "trunkVpcHost"
-      peer_switch_id  = %q
-    }`, name, config.switchID, config.peerSwitchID)
-	fields := "  deploy = false"
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), fields, entry, regexp.MustCompile(`(?is)fabric_name.*required`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, "", config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		name: {Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)fabric_name.*required`))
 }
 
 func TestAccInterfaceVpcMissingSwitchID(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      mode            = "trunk"
-      network_os_type = "nx-os"
-      policy_type     = "trunkVpcHost"
-      peer_switch_id  = %q
-    }`, name, config.peerSwitchID)
-	fields := fmt.Sprintf("  fabric_name = %q\n  deploy = false", config.fabric)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), fields, entry, regexp.MustCompile(`(?is)Invalid switch_id.*Set a non-empty switch_id either at the resource level or on each interface`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, "", false, map[string]helper.InterfaceVpcEntry{
+		name: {Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)Invalid switch_id.*Set a non-empty switch_id either at the resource level or on each interface`))
 }
 
 func TestAccInterfaceVpcMissingMode(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      network_os_type = "nx-os"
-      policy_type     = "trunkVpcHost"
-      peer_switch_id  = %q
-    }`, name, config.peerSwitchID)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), config.commonResourceFields(), entry, regexp.MustCompile(`(?is)mode.*required`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		name: {NetworkOsType: "nx-os", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)mode.*required`))
 }
 
 func TestAccInterfaceVpcMissingNetworkOSType(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      mode           = "trunk"
-      policy_type    = "trunkVpcHost"
-      peer_switch_id = %q
-    }`, name, config.peerSwitchID)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), config.commonResourceFields(), entry, regexp.MustCompile(`(?is)network_os_type.*required`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		name: {Mode: "trunk", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)network_os_type.*required`))
 }
 
 func TestAccInterfaceVpcMissingPolicyType(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      mode            = "trunk"
-      network_os_type = "nx-os"
-      peer_switch_id  = %q
-    }`, name, config.peerSwitchID)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), config.commonResourceFields(), entry, regexp.MustCompile(`(?is)policy_type.*required`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		name: {Mode: "trunk", NetworkOsType: "nx-os", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)policy_type.*required`))
 }
 
 func TestAccInterfaceVpcMissingPeerSwitchID(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	name := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := fmt.Sprintf(`%q = {
-      mode            = "trunk"
-      network_os_type = "nx-os"
-      policy_type     = "trunkVpcHost"
-    }`, name)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), config.commonResourceFields(), entry, regexp.MustCompile(`(?is)attribute\s+"peer_switch_id"\s+is required`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		name: {Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost"},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)attribute\s+"peer_switch_id"\s+is required`))
 }
 
 func TestAccInterfaceVpcInvalidFabric(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	interfaceName := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := config.trunkEntry(interfaceName, config.peerSwitchID, "VPC invalid target test")
-	fields := fmt.Sprintf("  fabric_name = %q\n  switch_id = %q\n  deploy = false", "missing-"+acctest.RandStringFromCharSet(8, acctest.CharSetAlphaNum), config.switchID)
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), fields, entry, regexp.MustCompile(`(?is)Invalid VPC Fabric or Switch.*fabric.*does not exist`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, "missing-"+acctest.RandStringFromCharSet(8, acctest.CharSetAlphaNum), config.switchID, false, map[string]helper.InterfaceVpcEntry{
+		interfaceName: {Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)Invalid VPC Fabric or Switch.*fabric.*does not exist`))
 }
 
 func TestAccInterfaceVpcInvalidSwitch(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	interfaceName := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	entry := config.trunkEntry(interfaceName, config.peerSwitchID, "VPC invalid target test")
-	fields := fmt.Sprintf("  fabric_name = %q\n  switch_id = %q\n  deploy = false", config.fabric, "missing-"+acctest.RandStringFromCharSet(8, acctest.CharSetAlphaNum))
-	runInterfaceVpcConfigErrorTest(test, config, test.Name(), fields, entry, regexp.MustCompile(`(?is)Invalid VPC Fabric or Switch.*switch_id.*not found`))
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
+	helper.GenerateInterfaceVpcObject(&model, config.fabric, "missing-"+acctest.RandStringFromCharSet(8, acctest.CharSetAlphaNum), false, map[string]helper.InterfaceVpcEntry{
+		interfaceName: {Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost", PeerSwitchId: config.peerSwitchID},
+	})
+	runInterfaceVpcConfigErrorTest(test, config, model, regexp.MustCompile(`(?is)Invalid VPC Fabric or Switch.*switch_id.*not found`))
 }
 
 func TestAccInterfaceVpcBulkCreateFailureDoesNotWriteState(test *testing.T) {
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	interfaceName := fmt.Sprintf("vpc%d", acctest.RandIntRange(1000, 3000))
-	invalidEntry := fmt.Sprintf(`%q = {
-      mode            = "fex"
-      network_os_type = "nx-os"
-      policy_type     = "aaFexPo"
-      peer_switch_id  = %q
-      fex_id          = 101
-      description     = "This FEX description is intentionally too long"
-    }`, interfaceName, config.peerSwitchID)
-	terraformConfig := config.resourceConfig("create_failure", config.commonResourceFields(), "    "+invalidEntry)
-	createStep := interfaceVpcTestStep(test, 1, test.Name()+"_bulk_create_failure", terraformConfig)
-	createStep.ExpectError = regexp.MustCompile(`(?is)Error Creating VPC Interfaces`)
-	destroyStep := interfaceVpcTestStep(test, 2, test.Name()+"_state_after_failed_create", terraformConfig)
-	destroyStep.Destroy = true
-	destroyStep.Check = assertVPCResourceAbsent("nd_interface_vpc.create_failure")
+	config.testConfig["RscName"] = "create_failure"
+	stepCount := new(int)
+	tfConfig := new(string)
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
 	resource.Test(test, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(test, "manage") },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps:                    []resource.TestStep{createStep, destroyStep},
+		Steps: []resource.TestStep{
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+						interfaceName: {
+							Mode: "fex", NetworkOsType: "nx-os", PolicyType: "aaFexPo", PeerSwitchId: config.peerSwitchID,
+							FexId: int64P(101), Description: "This FEX description is intentionally too long",
+						},
+					})
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				ExpectError: regexp.MustCompile(`(?is)Error Creating VPC Interfaces`),
+			},
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Destroy: true,
+				Check:   assertVPCResourceAbsent("nd_interface_vpc.create_failure"),
+			},
+		},
 	})
 }
 
@@ -332,26 +344,72 @@ func TestAccInterfaceVpcBulkUpdateFailureDoesNotCommitPlannedState(test *testing
 	config := loadInterfaceVpcAcceptanceConfig(test)
 	baseID := acctest.RandIntRange(1000, 3000)
 	firstName, secondName := fmt.Sprintf("vpc%d", baseID), fmt.Sprintf("vpc%d", baseID+1)
-	baseline := config.commonResourceFields()
-	baselineInterfaces := config.trunkEntry(firstName, config.peerSwitchID, "VPC update baseline one") + ",\n" + config.trunkEntry(secondName, config.peerSwitchID, "VPC update baseline two")
-	baselineConfig := config.resourceConfig("update_failure", baseline, baselineInterfaces)
+	config.testConfig["RscName"] = "update_failure"
+	stepCount := new(int)
+	tfConfig := new(string)
+	model := new(resource_interface_common.NDFCInterfaceCommonModel)
 	resourceAddress := "nd_interface_vpc.update_failure"
-	updateFirst := strings.ReplaceAll(config.trunkEntry(firstName, config.peerSwitchID, "VPC update baseline one"), "allowed_vlans   = \"none\"", "allowed_vlans   = \"none\"\n      speed           = \"invalid-speed\"")
-	updateFirst = strings.ReplaceAll(updateFirst, "VPC update baseline one", "VPC update attempted one")
-	updateSecond := strings.ReplaceAll(config.trunkEntry(secondName, config.peerSwitchID, "VPC update baseline two"), "VPC update baseline two", "VPC update attempted two")
-	failedUpdateConfig := config.resourceConfig("update_failure", baseline, updateFirst+",\n"+updateSecond)
-	createStep := interfaceVpcTestStep(test, 1, test.Name()+"_create_baseline", baselineConfig)
-	failedUpdateStep := interfaceVpcTestStep(test, 2, test.Name()+"_bulk_update_failure", failedUpdateConfig)
-	failedUpdateStep.ExpectError = regexp.MustCompile(`(?is)Error Updating VPC Interface`)
-	destroyStep := interfaceVpcTestStep(test, 3, test.Name()+"_state_after_failed_update", baselineConfig)
-	destroyStep.Destroy = true
-	destroyStep.Check = resource.ComposeTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "interfaces."+firstName+".description", "VPC update baseline one"),
-		resource.TestCheckResourceAttr(resourceAddress, "interfaces."+secondName+".description", "VPC update baseline two"),
-	)
 	resource.Test(test, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(test, "manage") },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps:                    []resource.TestStep{createStep, failedUpdateStep, destroyStep},
+		Steps: []resource.TestStep{
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+						firstName: {
+							Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+							PeerSwitchId: config.peerSwitchID, AllowedVlans: "none", Description: "VPC update baseline one",
+						},
+						secondName: {
+							Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+							PeerSwitchId: config.peerSwitchID, AllowedVlans: "none", Description: "VPC update baseline two",
+						},
+					})
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.ModifyInterfaceCommonObject(&model, map[string]interface{}{
+						firstName + ".description":  "VPC update attempted one",
+						firstName + ".speed":        "invalid-speed",
+						secondName + ".description": "VPC update attempted two",
+					})
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				ExpectError: regexp.MustCompile(`(?is)Error Updating VPC Interface`),
+			},
+			{
+				Config: func() string {
+					*stepCount++
+					tName := fmt.Sprintf("%s_%d", test.Name(), *stepCount)
+					helper.GenerateInterfaceVpcObject(&model, config.fabric, config.switchID, false, map[string]helper.InterfaceVpcEntry{
+						firstName: {
+							Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+							PeerSwitchId: config.peerSwitchID, AllowedVlans: "none", Description: "VPC update baseline one",
+						},
+						secondName: {
+							Mode: "trunk", NetworkOsType: "nx-os", PolicyType: "trunkVpcHost",
+							PeerSwitchId: config.peerSwitchID, AllowedVlans: "none", Description: "VPC update baseline two",
+						},
+					})
+					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
+					return *tfConfig
+				}(),
+				Destroy: true,
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
+			},
+		},
 	})
 }

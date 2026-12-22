@@ -107,9 +107,15 @@ func TestAccFabricExternalResourceCRUD(t *testing.T) {
 	})
 }
 
-// TestAccFabricExternalResourceImportExisting verifies importing an existing external fabric.
-func TestAccFabricExternalResourceImportExisting(t *testing.T) {
-	testAccImportExistingFabric(t, "nd_fabric_external", "externalConnectivity")
+// TestAccFabricExternalResourceImport creates an External Connectivity fabric,
+// removes it from Terraform state, and imports it back.
+func TestAccFabricExternalResourceImport(t *testing.T) {
+	testAccFabricImportAfterStateRemoval(t, "nd_fabric_external", "_ext_import",
+		func(fabricName string) *helper.FabricTestResource {
+			fabricRsc := new(resource_fabric_common.NDFCFabricCommonModel)
+			helper.GenerateFabricExternalObject(&fabricRsc, fabricName, "65001", nil)
+			return helper.ExternalResource(fabricRsc)
+		})
 }
 
 // TestAccFabricExternalResourceDrift verifies that when a fabric is deleted

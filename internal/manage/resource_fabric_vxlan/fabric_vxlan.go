@@ -147,7 +147,6 @@ func (r *fabricVxlanResource) ImportState(ctx context.Context, req resource.Impo
 	if !resource_fabric_common.RscValidateFabricType(&resp.Diagnostics, &state, "vxlan", "vxlanIbgp", "vxlanEbgp") {
 		return
 	}
-
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

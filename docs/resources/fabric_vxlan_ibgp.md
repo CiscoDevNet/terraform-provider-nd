@@ -27,7 +27,6 @@ resource "nd_fabric_vxlan_ibgp" "test_resource_fabric_vxlan_ibgp_1" {
   underlay_multicast_group_address_limit = 128
   tenant_routed_multicast                = false
   rendezvous_point_count                 = 2
-  category                               = "fabric"
   location = {
     latitude  = 42.0
     longitude = 42.0
@@ -326,7 +325,6 @@ resource "nd_fabric_vxlan_ibgp" "test_resource_fabric_vxlan_ibgp_1" {
 - `bootstrap_subnet_collection` (Attributes List) Bootstrap subnet collection for switch POAP (see [below for nested schema](#nestedatt--bootstrap_subnet_collection))
 - `brownfield_network_name_format` (String) Generated network name should be less than 64 characters
 - `brownfield_skip_overlay_network_attachments` (Boolean) Skip Overlay Network Interface Attachments for Brownfield and Host Port Resync cases
-- `category` (String) Category name
 - `cdp` (Boolean) Flag to enable CDP on the interface
 - `cnp` (String) CNP DSCP value for AI/ML QoS
 - `connectivity_domain_name` (String) Connectivity domain name for Hypershield
