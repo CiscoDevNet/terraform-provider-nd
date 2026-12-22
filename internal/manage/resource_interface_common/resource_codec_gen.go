@@ -3,11 +3,13 @@
 package resource_interface_common
 
 type NDFCInterfaceCommonModel struct {
-	Id         string                         `json:"-"`
-	FabricName string                         `json:"-"`
-	SwitchId   string                         `json:"-"`
-	Deploy     bool                           `json:"-"`
-	Interfaces map[string]NDFCInterfacesValue `json:"interfaces,omitempty"`
+	Id             string                         `json:"-"`
+	FabricName     string                         `json:"-"`
+	SwitchId       string                         `json:"-"`
+	Deploy         bool                           `json:"-"`
+	InterfaceType  string                         `json:"-"`
+	InterfaceNames []string                       `json:"-"`
+	Interfaces     map[string]NDFCInterfacesValue `json:"interfaces,omitempty"`
 }
 
 type NDFCInterfacesValue struct {

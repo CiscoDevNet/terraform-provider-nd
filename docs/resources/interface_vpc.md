@@ -35,7 +35,7 @@ resource "nd_interface_vpc" "test_resource_interface_vpc_1" {
       copy_description                  = false
       description                       = "VPC uplink to distribution layer"
       duplex_mode                       = "auto"
-      extra_config                      = "spanning-tree port type edge"
+      freeform_config                   = "spanning-tree port type edge"
       fex_id                            = 101
       inherit_bandwidth                 = 1000
       lacp_port_priority                = 32768
@@ -131,8 +131,8 @@ Optional:
 - `copy_description` (Boolean) Controls copying the VPC port-channel description to its member interfaces. Optional on create and update for policies that support this behavior.
 - `description` (String) User-visible description applied to the VPC interface or its associated port-channel, depending on policy. Optional on create and update for policies that declare description. If omitted, an existing or policy default returned by the API is retained in state.
 - `duplex_mode` (String) Duplex mode for a VPC member interface when supported by its policy. Optional on create and update. Common values are auto, full, and half; Nexus Dashboard validates the value against the selected template.
-- `extra_config` (String) Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.
 - `fex_id` (Number) Fabric Extender identifier for a VPC FEX port-channel policy. Optional on create and update when that policy accepts it. The API represents this value as an integer; policy and platform rules determine its valid range and applicability.
+- `freeform_config` (String) Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.
 - `inherit_bandwidth` (Number) Bandwidth inheritance setting for policies that allow child interfaces to inherit bandwidth. Optional on create and update. The selected policy determines valid values and may return an effective default.
 - `lacp_port_priority` (Number) LACP port priority for a VPC port-channel member. Optional on create and update for LACP policies. The API type is integer; if omitted, the platform or policy default may be returned in state.
 - `lacp_rate` (String) LACP control packet transmission rate. Optional on create and update for policies using LACP. Common values are normal and fast; the API template defines allowed values and the default.

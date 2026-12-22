@@ -60,6 +60,16 @@ resource:
     default_value: "false"
     payload_hide: true
     example: true
+  - model_name: interfaceType
+    tf_name: interface_type
+    type: String
+    tf_hide: true
+    payload_hide: true
+  - model_name: interfaceNames
+    tf_name: interface_names
+    type: List:String
+    tf_hide: true
+    payload_hide: true
   - model_name: interfaces
     tf_name: interfaces
     description: Map of interfaces keyed by interface name.

@@ -118,11 +118,7 @@ func normalizeVPCResponseFields(raw json.RawMessage, targetType reflect.Type) (j
 				name = field.Name
 			}
 			if targetType == reflect.TypeOf(resource_interface_common.NDFCNetworkOSPolicyValue{}) {
-				modelFieldName := field.Name
-				if field.Name == "FreeformConfig" {
-					modelFieldName = "ExtraConfig"
-				}
-				if _, ok := reflect.TypeOf(InterfacesValue{}).FieldByName(modelFieldName); !ok {
+				if _, ok := reflect.TypeOf(InterfacesValue{}).FieldByName(field.Name); !ok {
 					delete(fields, name)
 					continue
 				}

@@ -22,6 +22,7 @@ files:
   - tenant_domain.yaml
   - interface_common.yaml
   - interface_ethernet.yaml
+  - interface_datasource.yaml
   - interface_vpc.yaml
   - deploy_history.yaml
   - interface_loopback.yaml

@@ -178,9 +178,9 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 	}
 
 	if jsonData.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
-		v.ExtraConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.FreeformConfig)
+		v.FreeformConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.FreeformConfig)
 	} else {
-		v.ExtraConfig = types.StringNull()
+		v.FreeformConfig = types.StringNull()
 	}
 
 	if jsonData.ConfigData.NetworkOS.Policy.FexId != nil {
@@ -803,10 +803,10 @@ func (v InterfaceVpcModel) GetModelData() *resource_interface_common.NDFCInterfa
 				data1.ConfigData.NetworkOS.Policy.DuplexMode = ""
 			}
 
-			// extra_config | String| [configData networkOS policy]| false
-			if !ele1.ExtraConfig.IsNull() && !ele1.ExtraConfig.IsUnknown() {
+			// freeform_config | String| [configData networkOS policy]| false
+			if !ele1.FreeformConfig.IsNull() && !ele1.FreeformConfig.IsUnknown() {
 				//-----inline nested----
-				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ele1.ExtraConfig.ValueString()
+				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ele1.FreeformConfig.ValueString()
 			} else {
 				data1.ConfigData.NetworkOS.Policy.FreeformConfig = ""
 			}

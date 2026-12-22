@@ -161,15 +161,6 @@ func InterfaceVpcResourceSchema(ctx context.Context) schema.Schema {
 								stringplanmodifier.UseStateForUnknown(),
 							},
 						},
-						"extra_config": schema.StringAttribute{
-							Optional:            true,
-							Computed:            true,
-							Description:         "Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.",
-							MarkdownDescription: "Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseStateForUnknown(),
-							},
-						},
 						"fex_id": schema.Int64Attribute{
 							Optional:            true,
 							Computed:            true,
@@ -177,6 +168,15 @@ func InterfaceVpcResourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "Fabric Extender identifier for a VPC FEX port-channel policy. Optional on create and update when that policy accepts it. The API represents this value as an integer; policy and platform rules determine its valid range and applicability.",
 							PlanModifiers: []planmodifier.Int64{
 								int64planmodifier.UseStateForUnknown(),
+							},
+						},
+						"freeform_config": schema.StringAttribute{
+							Optional:            true,
+							Computed:            true,
+							Description:         "Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.",
+							MarkdownDescription: "Additional raw configuration for policies that expose freeform configuration. This field is present in the supplied update schema for freeform variants and is update-only there. Do not send it on create unless the create schema for the selected policy permits it.",
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.UseStateForUnknown(),
 							},
 						},
 						"inherit_bandwidth": schema.Int64Attribute{
@@ -957,24 +957,6 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return nil, diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
-	}
-
 	fexIdAttribute, ok := attributes["fex_id"]
 
 	if !ok {
@@ -991,6 +973,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return nil, diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
@@ -2017,8 +2017,8 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		CopyDescription:               copyDescriptionVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
-		ExtraConfig:                   extraConfigVal,
 		FexId:                         fexIdVal,
+		FreeformConfig:                freeformConfigVal,
 		InheritBandwidth:              inheritBandwidthVal,
 		LacpPortPriority:              lacpPortPriorityVal,
 		LacpRate:                      lacpRateVal,
@@ -2340,24 +2340,6 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
-	}
-
 	fexIdAttribute, ok := attributes["fex_id"]
 
 	if !ok {
@@ -2374,6 +2356,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	inheritBandwidthAttribute, ok := attributes["inherit_bandwidth"]
@@ -3400,8 +3400,8 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		CopyDescription:               copyDescriptionVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
-		ExtraConfig:                   extraConfigVal,
 		FexId:                         fexIdVal,
+		FreeformConfig:                freeformConfigVal,
 		InheritBandwidth:              inheritBandwidthVal,
 		LacpPortPriority:              lacpPortPriorityVal,
 		LacpRate:                      lacpRateVal,
@@ -3541,8 +3541,8 @@ type InterfacesValue struct {
 	CopyDescription               basetypes.BoolValue    `tfsdk:"copy_description"`
 	Description                   basetypes.StringValue  `tfsdk:"description"`
 	DuplexMode                    basetypes.StringValue  `tfsdk:"duplex_mode"`
-	ExtraConfig                   basetypes.StringValue  `tfsdk:"extra_config"`
 	FexId                         basetypes.Int64Value   `tfsdk:"fex_id"`
+	FreeformConfig                basetypes.StringValue  `tfsdk:"freeform_config"`
 	InheritBandwidth              basetypes.Int64Value   `tfsdk:"inherit_bandwidth"`
 	LacpPortPriority              basetypes.Int64Value   `tfsdk:"lacp_port_priority"`
 	LacpRate                      basetypes.StringValue  `tfsdk:"lacp_rate"`
@@ -3621,8 +3621,8 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["copy_description"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["duplex_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["extra_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["fex_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["freeform_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["inherit_bandwidth"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["lacp_port_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["lacp_rate"] = basetypes.StringType{}.TerraformType(ctx)
@@ -3784,14 +3784,6 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["duplex_mode"] = val
 
-		val, err = v.ExtraConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["extra_config"] = val
-
 		val, err = v.FexId.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -3799,6 +3791,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["fex_id"] = val
+
+		val, err = v.FreeformConfig.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["freeform_config"] = val
 
 		val, err = v.InheritBandwidth.ToTerraformValue(ctx)
 
@@ -4391,8 +4391,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":     basetypes.BoolType{},
 			"description":          basetypes.StringType{},
 			"duplex_mode":          basetypes.StringType{},
-			"extra_config":         basetypes.StringType{},
 			"fex_id":               basetypes.Int64Type{},
+			"freeform_config":      basetypes.StringType{},
 			"inherit_bandwidth":    basetypes.Int64Type{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
@@ -4489,8 +4489,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":     basetypes.BoolType{},
 			"description":          basetypes.StringType{},
 			"duplex_mode":          basetypes.StringType{},
-			"extra_config":         basetypes.StringType{},
 			"fex_id":               basetypes.Int64Type{},
+			"freeform_config":      basetypes.StringType{},
 			"inherit_bandwidth":    basetypes.Int64Type{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
@@ -4587,8 +4587,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":     basetypes.BoolType{},
 			"description":          basetypes.StringType{},
 			"duplex_mode":          basetypes.StringType{},
-			"extra_config":         basetypes.StringType{},
 			"fex_id":               basetypes.Int64Type{},
+			"freeform_config":      basetypes.StringType{},
 			"inherit_bandwidth":    basetypes.Int64Type{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
@@ -4672,8 +4672,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"copy_description":     basetypes.BoolType{},
 		"description":          basetypes.StringType{},
 		"duplex_mode":          basetypes.StringType{},
-		"extra_config":         basetypes.StringType{},
 		"fex_id":               basetypes.Int64Type{},
+		"freeform_config":      basetypes.StringType{},
 		"inherit_bandwidth":    basetypes.Int64Type{},
 		"lacp_port_priority":   basetypes.Int64Type{},
 		"lacp_rate":            basetypes.StringType{},
@@ -4764,8 +4764,8 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"copy_description":                  v.CopyDescription,
 			"description":                       v.Description,
 			"duplex_mode":                       v.DuplexMode,
-			"extra_config":                      v.ExtraConfig,
 			"fex_id":                            v.FexId,
+			"freeform_config":                   v.FreeformConfig,
 			"inherit_bandwidth":                 v.InheritBandwidth,
 			"lacp_port_priority":                v.LacpPortPriority,
 			"lacp_rate":                         v.LacpRate,
@@ -4886,11 +4886,11 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.ExtraConfig.Equal(other.ExtraConfig) {
+	if !v.FexId.Equal(other.FexId) {
 		return false
 	}
 
-	if !v.FexId.Equal(other.FexId) {
+	if !v.FreeformConfig.Equal(other.FreeformConfig) {
 		return false
 	}
 
@@ -5144,8 +5144,8 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"copy_description":     basetypes.BoolType{},
 		"description":          basetypes.StringType{},
 		"duplex_mode":          basetypes.StringType{},
-		"extra_config":         basetypes.StringType{},
 		"fex_id":               basetypes.Int64Type{},
+		"freeform_config":      basetypes.StringType{},
 		"inherit_bandwidth":    basetypes.Int64Type{},
 		"lacp_port_priority":   basetypes.Int64Type{},
 		"lacp_rate":            basetypes.StringType{},

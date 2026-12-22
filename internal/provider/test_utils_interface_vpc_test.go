@@ -130,8 +130,8 @@ func InterfaceVpcInterfacesValueHelperStateCheck(RscName string, c resource_inte
 	if c.ConfigData.NetworkOS.Policy.DuplexMode != "" {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("duplex_mode").String(), c.ConfigData.NetworkOS.Policy.DuplexMode))
 	}
-	if c.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("extra_config").String(), c.ConfigData.NetworkOS.Policy.ExtraConfig))
+	if c.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("freeform_config").String(), c.ConfigData.NetworkOS.Policy.FreeformConfig))
 	}
 	if c.ConfigData.NetworkOS.Policy.FexId != nil {
 		ret = append(ret, resource.TestCheckResourceAttr(RscName, attrPath.AtName("fex_id").String(), strconv.Itoa(int(*c.ConfigData.NetworkOS.Policy.FexId))))

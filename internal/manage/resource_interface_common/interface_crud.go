@@ -75,6 +75,30 @@ func RscGetInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnosti
 	return interfaceHandler(model.GetInterfaceType()).Read(ctx, client, dg, model)
 }
 
+// RscListInterfaces retrieves the interfaces for one fabric/switch pair.
+// Data sources use this shared API path and apply their own schema-specific
+// filters and response mapping.
+func RscListInterfaces(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, fabricName, switchID string) []byte {
+	ifAPI := api.NewInterfaceAPI(client, fabricName)
+	ifAPI.FabricName = fabricName
+	ifAPI.SwitchId = switchID
+	ifAPI.Operation = api.OpInterfaceListPerSwitch
+
+	tflog.Debug(ctx, "List interfaces", map[string]interface{}{
+		"fabric_name": fabricName,
+		"switch_id":   switchID,
+	})
+	response, err := ifAPI.Get()
+	if err != nil {
+		dg.AddError(
+			"Error Reading Interfaces",
+			fmt.Sprintf("Could not list interfaces for fabric %q and switch %q: %v: %s", fabricName, switchID, err, truncateBody(response, 512)),
+		)
+		return nil
+	}
+	return response
+}
+
 // RscUpdateInterfaces diffs plan vs prior state by (switchId, interfaceName)
 // and issues targeted create/update/delete operations. Both the prior state
 // and the new plan are required so that interfaces removed from configuration
