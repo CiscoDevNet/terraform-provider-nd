@@ -3,12 +3,12 @@
 page_title: "nd_interface Data Source - terraform-provider-nd"
 subcategory: "Interface Management"
 description: |-
-  Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.
+  Reads Ethernet, VPC, or Loopback interfaces from Nexus Dashboard using the common interface configuration model.
 ---
 
 # nd_interface (Data Source)
 
-Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.
+Reads Ethernet, VPC, or Loopback interfaces from Nexus Dashboard using the common interface configuration model.
 
 ## Example Usage
 
@@ -26,7 +26,7 @@ data "nd_interface" "test_datasource_interface_1" {
 ### Required
 
 - `fabric_name` (String) Fabric containing the interfaces.
-- `interface_type` (String) Required interface type to return. Supported values are ethernet and vpc.
+- `interface_type` (String) Required interface type to return. Supported values are ethernet, vpc, and loopback.
 - `switch_id` (String) Required switch serial number or management IP address.
 
 ### Optional
@@ -35,7 +35,7 @@ data "nd_interface" "test_datasource_interface_1" {
 
 ### Read-Only
 
-- `interfaces` (Attributes Map) Interfaces keyed by interface name. Each entry contains common Ethernet and VPC configuration attributes. (see [below for nested schema](#nestedatt--interfaces))
+- `interfaces` (Attributes Map) Interfaces keyed by interface name. Each entry contains common Ethernet, VPC, and Loopback configuration attributes. (see [below for nested schema](#nestedatt--interfaces))
 
 <a id="nestedatt--interfaces"></a>
 ### Nested Schema for `interfaces`
@@ -44,6 +44,7 @@ Read-Only:
 
 - `access_vlan` (Number) VLAN for this access port. Computed Terraform output.
 - `admin_state` (Boolean) Administrative state. Uncheck to disable the interface. Computed Terraform output.
+- `advertise_loopback` (Boolean) Advertise the Loopback IP into the underlay. Computed Terraform output.
 - `allowed_vlans` (String) Allowed VLANs. Use 'none', 'all', or specify VLAN ranges such as 1-200, 500-2000, 3000. Computed Terraform output.
 - `association_list` (Attributes List) Private VLAN host association. Each entry pairs a primary VLAN (pVlan) with a secondary VLAN (sVlan). Computed Terraform output. (see [below for nested schema](#nestedatt--interfaces--association_list))
 - `bandwidth` (Number) Configure the bandwidth value for this interface. Computed Terraform output.
@@ -57,10 +58,11 @@ Read-Only:
 - `debounce_timer` (Number) Debounce timer (0..20000). Computed Terraform output.
 - `description` (String) Free-form description applied to the interface config. Computed Terraform output.
 - `duplex_mode` (String) Port duplex mode (auto/full/half). Computed Terraform output.
+- `enable_pim` (Boolean) Enable PIM sparse mode on an IOS-XE internal Loopback. Computed Terraform output.
 - `error_detection_acl` (Boolean) Enable error detection for access-list installation failures. Computed Terraform output.
-- `extra_config` (String) Additional raw configuration appended to the interface. Computed Terraform output.
 - `fec` (String) Forward error correction mode (auto/fcFec/off/rsCons16/rsFec/rsIEEE). Computed Terraform output.
 - `fex_id` (Number) FEX identifier associated with the interface. Computed Terraform output.
+- `freeform_config` (String) Additional raw configuration appended to the interface. Computed Terraform output.
 - `guard_mode` (String) Spanning-tree guard mode (root/none/loop/delete). Computed Terraform output.
 - `if_name` (String) Internal interface name selector used by csr_multisite_ifc_underlay. Computed Terraform output.
 - `igmp_group_ranges` (Attributes List) Proxy group ranges with prefixes. If not supplied, all groups are forwarded. Use this table to control which source groups are forwarded upstream. Maximum 20 entries. Computed Terraform output. (see [below for nested schema](#nestedatt--interfaces--igmp_group_ranges))
@@ -71,6 +73,7 @@ Read-Only:
 - `ip_redirects` (Boolean) Disable IPv4 and IPv6 redirects on the interface. Computed Terraform output.
 - `ipv6` (String) IPv6 address of the interface. Computed Terraform output.
 - `ipv6_prefix` (Number) Prefix length associated with the IPv6 address (64..127). Computed Terraform output.
+- `is_service_reflect` (Boolean) Use the Loopback as a service-reflection source. Computed Terraform output.
 - `lacp_port_priority` (Number) LACP port priority. Computed Terraform output.
 - `lacp_rate` (String) LACP rate configured for the port channel. Computed Terraform output.
 - `lacp_suspend` (Boolean) Enable LACP suspend-individual behavior. Computed Terraform output.
@@ -123,7 +126,10 @@ Read-Only:
 - `qos` (Boolean) Enable a QoS policy for this interface. Computed Terraform output.
 - `qos_policy` (String) Custom QoS policy name. Computed Terraform output.
 - `queuing_policy` (String) Queuing policy name. Computed Terraform output.
+- `route_map_tag` (Number) Route-map tag associated with a Loopback interface. Computed Terraform output.
 - `routing_tag` (String) Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.
+- `secondary_ip` (String) Secondary IPv4 address on an IOS-XE underlay Loopback. Computed Terraform output.
+- `secondary_ip_list` (Attributes List) Secondary IPv4 addresses with prefix length for an ipfmLoopback policy. Order is preserved by ND. Computed Terraform output. (see [below for nested schema](#nestedatt--interfaces--secondary_ip_list))
 - `security_group_proxy` (Boolean) Enable host group proxy functionality. Computed Terraform output.
 - `speed` (String) Speed setting (auto, 10Mb..800Gb depending on template). Computed Terraform output.
 - `storm_control` (Boolean) Configure storm control on this interface. Computed Terraform output.
@@ -188,6 +194,15 @@ Read-Only:
 
 - `mst_instance_list` (Set of String) Collection of spanning tree instances (e.g. 0,2-4,6,8-12). Computed Terraform output.
 - `port_priority` (Number) Port priority (0, 32, 64, 96, 128, 160, 192, 224). Computed Terraform output.
+
+
+<a id="nestedatt--interfaces--secondary_ip_list"></a>
+### Nested Schema for `interfaces.secondary_ip_list`
+
+Read-Only:
+
+- `ip` (String) Secondary IPv4 address. Computed Terraform output.
+- `prefix` (Number) Subnet mask length (4-32). Computed Terraform output.
 
 
 <a id="nestedatt--interfaces--vlan_mapping_entries"></a>

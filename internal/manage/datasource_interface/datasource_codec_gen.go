@@ -1,3 +1,11 @@
+// Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// SPDX-License-Identifier: MPL-2.0
+
 // Code generated;  DO NOT EDIT.
 
 package datasource_interface
@@ -37,10 +45,6 @@ func (v *InterfaceModel) SetModelData(jsonData *resource_interface_common.NDFCIn
 	if len(jsonData.InterfaceNames) == 0 {
 		log.Printf("v.InterfaceNames is empty")
 		v.InterfaceNames = types.SetNull(types.StringType)
-		if err != nil {
-			log.Printf("Error in converting []string to  List %v", err)
-			return err
-		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.InterfaceNames))
 		for i, item := range jsonData.InterfaceNames {
@@ -156,10 +160,10 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 		v.Mtu = types.StringNull()
 	}
 
-	if jsonData.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		v.ExtraConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if jsonData.ConfigData.NetworkOS.Policy.FreeformConfig != "" {
+		v.FreeformConfig = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.FreeformConfig)
 	} else {
-		v.ExtraConfig = types.StringNull()
+		v.FreeformConfig = types.StringNull()
 	}
 
 	if jsonData.ConfigData.NetworkOS.Policy.AccessVlan != nil {
@@ -450,6 +454,36 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 		v.RoutingTag = types.StringNull()
 	}
 
+	if jsonData.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		v.RouteMapTag = types.Int64Value(*jsonData.ConfigData.NetworkOS.Policy.RouteMapTag)
+	} else {
+		v.RouteMapTag = types.Int64Null()
+	}
+
+	if jsonData.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		v.EnablePim = types.BoolValue(*jsonData.ConfigData.NetworkOS.Policy.EnablePim)
+	} else {
+		v.EnablePim = types.BoolNull()
+	}
+
+	if jsonData.ConfigData.NetworkOS.Policy.SecondaryIp != "" {
+		v.SecondaryIp = types.StringValue(jsonData.ConfigData.NetworkOS.Policy.SecondaryIp)
+	} else {
+		v.SecondaryIp = types.StringNull()
+	}
+
+	if jsonData.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		v.AdvertiseLoopback = types.BoolValue(*jsonData.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+	} else {
+		v.AdvertiseLoopback = types.BoolNull()
+	}
+
+	if jsonData.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		v.IsServiceReflect = types.BoolValue(*jsonData.ConfigData.NetworkOS.Policy.IsServiceReflect)
+	} else {
+		v.IsServiceReflect = types.BoolNull()
+	}
+
 	if jsonData.ConfigData.NetworkOS.Policy.SecurityGroupProxy != nil {
 		v.SecurityGroupProxy = types.BoolValue(*jsonData.ConfigData.NetworkOS.Policy.SecurityGroupProxy)
 	} else {
@@ -638,6 +672,23 @@ func (v *InterfacesValue) SetValue(jsonData *resource_interface_common.NDFCInter
 			listData[i].state = attr.ValueStateKnown
 		}
 		v.VlanMappingEntries, err = types.ListValueFrom(context.Background(), VlanMappingEntriesValue{}.Type(context.Background()), listData)
+		if err != nil {
+			return err
+		}
+	}
+	if len(jsonData.ConfigData.NetworkOS.Policy.SecondaryIpList) == 0 {
+		log.Printf("v.SecondaryIpList is empty")
+		v.SecondaryIpList = types.ListNull(SecondaryIpListValue{}.Type(context.Background()))
+	} else {
+		listData := make([]SecondaryIpListValue, len(jsonData.ConfigData.NetworkOS.Policy.SecondaryIpList))
+		for i, item := range jsonData.ConfigData.NetworkOS.Policy.SecondaryIpList {
+			err = listData[i].SetValue(&item)
+			if err != nil {
+				return err
+			}
+			listData[i].state = attr.ValueStateKnown
+		}
+		v.SecondaryIpList, err = types.ListValueFrom(context.Background(), SecondaryIpListValue{}.Type(context.Background()), listData)
 		if err != nil {
 			return err
 		}
@@ -853,10 +904,6 @@ func (v *MstPathCostListValue) SetValue(jsonData *resource_interface_common.NDFC
 	if len(jsonData.MstInstanceList) == 0 {
 		log.Printf("v.MstInstanceList is empty")
 		v.MstInstanceList = types.SetNull(types.StringType)
-		if err != nil {
-			log.Printf("Error in converting []string to  List %v", err)
-			return err
-		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.MstInstanceList))
 		for i, item := range jsonData.MstInstanceList {
@@ -885,10 +932,6 @@ func (v *MstPortPrioListValue) SetValue(jsonData *resource_interface_common.NDFC
 	if len(jsonData.MstInstanceList) == 0 {
 		log.Printf("v.MstInstanceList is empty")
 		v.MstInstanceList = types.SetNull(types.StringType)
-		if err != nil {
-			log.Printf("Error in converting []string to  List %v", err)
-			return err
-		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.MstInstanceList))
 		for i, item := range jsonData.MstInstanceList {
@@ -917,10 +960,6 @@ func (v *VlanMappingEntriesValue) SetValue(jsonData *resource_interface_common.N
 	if len(jsonData.CustomerVlanId) == 0 {
 		log.Printf("v.CustomerVlanId is empty")
 		v.CustomerVlanId = types.SetNull(types.StringType)
-		if err != nil {
-			log.Printf("Error in converting []string to  List %v", err)
-			return err
-		}
 	} else {
 		listData := make([]attr.Value, len(jsonData.CustomerVlanId))
 		for i, item := range jsonData.CustomerVlanId {
@@ -950,6 +989,25 @@ func (v *VlanMappingEntriesValue) SetValue(jsonData *resource_interface_common.N
 		v.ProviderVlanId = types.Int64Value(*jsonData.ProviderVlanId)
 	} else {
 		v.ProviderVlanId = types.Int64Null()
+	}
+
+	return err
+}
+
+func (v *SecondaryIpListValue) SetValue(jsonData *resource_interface_common.NDFCSecondaryIpListValue) diag.Diagnostics {
+	var err diag.Diagnostics
+	err = nil
+
+	if jsonData.Ip != "" {
+		v.Ip = types.StringValue(jsonData.Ip)
+	} else {
+		v.Ip = types.StringNull()
+	}
+
+	if jsonData.Prefix != nil {
+		v.Prefix = types.Int64Value(*jsonData.Prefix)
+	} else {
+		v.Prefix = types.Int64Null()
 	}
 
 	return err

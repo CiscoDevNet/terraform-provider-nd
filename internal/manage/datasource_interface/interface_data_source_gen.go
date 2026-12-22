@@ -31,8 +31,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"interface_type": schema.StringAttribute{
 				Required:            true,
-				Description:         "Required interface type to return. Supported values are ethernet and vpc.",
-				MarkdownDescription: "Required interface type to return. Supported values are ethernet and vpc.",
+				Description:         "Required interface type to return. Supported values are ethernet, vpc, and loopback.",
+				MarkdownDescription: "Required interface type to return. Supported values are ethernet, vpc, and loopback.",
 			},
 			"interfaces": schema.MapNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -46,6 +46,11 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Administrative state. Uncheck to disable the interface. Computed Terraform output.",
 							MarkdownDescription: "Administrative state. Uncheck to disable the interface. Computed Terraform output.",
+						},
+						"advertise_loopback": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Advertise the Loopback IP into the underlay. Computed Terraform output.",
+							MarkdownDescription: "Advertise the Loopback IP into the underlay. Computed Terraform output.",
 						},
 						"allowed_vlans": schema.StringAttribute{
 							Computed:            true,
@@ -131,15 +136,15 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Port duplex mode (auto/full/half). Computed Terraform output.",
 							MarkdownDescription: "Port duplex mode (auto/full/half). Computed Terraform output.",
 						},
+						"enable_pim": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Enable PIM sparse mode on an IOS-XE internal Loopback. Computed Terraform output.",
+							MarkdownDescription: "Enable PIM sparse mode on an IOS-XE internal Loopback. Computed Terraform output.",
+						},
 						"error_detection_acl": schema.BoolAttribute{
 							Computed:            true,
 							Description:         "Enable error detection for access-list installation failures. Computed Terraform output.",
 							MarkdownDescription: "Enable error detection for access-list installation failures. Computed Terraform output.",
-						},
-						"extra_config": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Additional raw configuration appended to the interface. Computed Terraform output.",
-							MarkdownDescription: "Additional raw configuration appended to the interface. Computed Terraform output.",
 						},
 						"fec": schema.StringAttribute{
 							Computed:            true,
@@ -150,6 +155,11 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "FEX identifier associated with the interface. Computed Terraform output.",
 							MarkdownDescription: "FEX identifier associated with the interface. Computed Terraform output.",
+						},
+						"freeform_config": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Additional raw configuration appended to the interface. Computed Terraform output.",
+							MarkdownDescription: "Additional raw configuration appended to the interface. Computed Terraform output.",
 						},
 						"guard_mode": schema.StringAttribute{
 							Computed:            true,
@@ -219,6 +229,11 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Prefix length associated with the IPv6 address (64..127). Computed Terraform output.",
 							MarkdownDescription: "Prefix length associated with the IPv6 address (64..127). Computed Terraform output.",
+						},
+						"is_service_reflect": schema.BoolAttribute{
+							Computed:            true,
+							Description:         "Use the Loopback as a service-reflection source. Computed Terraform output.",
+							MarkdownDescription: "Use the Loopback as a service-reflection source. Computed Terraform output.",
 						},
 						"lacp_port_priority": schema.Int64Attribute{
 							Computed:            true,
@@ -541,10 +556,44 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Queuing policy name. Computed Terraform output.",
 							MarkdownDescription: "Queuing policy name. Computed Terraform output.",
 						},
+						"route_map_tag": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "Route-map tag associated with a Loopback interface. Computed Terraform output.",
+							MarkdownDescription: "Route-map tag associated with a Loopback interface. Computed Terraform output.",
+						},
 						"routing_tag": schema.StringAttribute{
 							Computed:            true,
 							Description:         "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
 							MarkdownDescription: "Routing tag associated with the interface IP. Represented as String — JSON integer in some templates (0..4294967295), JSON string in ipfm templates. Dual-form marshaling in resource_custom_codec.go. Computed Terraform output.",
+						},
+						"secondary_ip": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Secondary IPv4 address on an IOS-XE underlay Loopback. Computed Terraform output.",
+							MarkdownDescription: "Secondary IPv4 address on an IOS-XE underlay Loopback. Computed Terraform output.",
+						},
+						"secondary_ip_list": schema.ListNestedAttribute{
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"ip": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Secondary IPv4 address. Computed Terraform output.",
+										MarkdownDescription: "Secondary IPv4 address. Computed Terraform output.",
+									},
+									"prefix": schema.Int64Attribute{
+										Computed:            true,
+										Description:         "Subnet mask length (4-32). Computed Terraform output.",
+										MarkdownDescription: "Subnet mask length (4-32). Computed Terraform output.",
+									},
+								},
+								CustomType: SecondaryIpListType{
+									ObjectType: types.ObjectType{
+										AttrTypes: SecondaryIpListValue{}.AttributeTypes(ctx),
+									},
+								},
+							},
+							Computed:            true,
+							Description:         "Secondary IPv4 addresses with prefix length for an ipfmLoopback policy. Order is preserved by ND. Computed Terraform output.",
+							MarkdownDescription: "Secondary IPv4 addresses with prefix length for an ipfmLoopback policy. Order is preserved by ND. Computed Terraform output.",
 						},
 						"security_group_proxy": schema.BoolAttribute{
 							Computed:            true,
@@ -685,8 +734,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Interfaces keyed by interface name. Each entry contains common Ethernet and VPC configuration attributes.",
-				MarkdownDescription: "Interfaces keyed by interface name. Each entry contains common Ethernet and VPC configuration attributes.",
+				Description:         "Interfaces keyed by interface name. Each entry contains common Ethernet, VPC, and Loopback configuration attributes.",
+				MarkdownDescription: "Interfaces keyed by interface name. Each entry contains common Ethernet, VPC, and Loopback configuration attributes.",
 			},
 			"switch_id": schema.StringAttribute{
 				Required:            true,
@@ -694,8 +743,8 @@ func InterfaceDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "Required switch serial number or management IP address.",
 			},
 		},
-		Description:         "Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.",
-		MarkdownDescription: "Reads Ethernet or VPC interfaces from Nexus Dashboard using the common interface configuration model.",
+		Description:         "Reads Ethernet, VPC, or Loopback interfaces from Nexus Dashboard using the common interface configuration model.",
+		MarkdownDescription: "Reads Ethernet, VPC, or Loopback interfaces from Nexus Dashboard using the common interface configuration model.",
 	}
 }
 
@@ -766,6 +815,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`admin_state expected to be basetypes.BoolValue, was: %T`, adminStateAttribute))
+	}
+
+	advertiseLoopbackAttribute, ok := attributes["advertise_loopback"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`advertise_loopback is missing from object`)
+
+		return nil, diags
+	}
+
+	advertiseLoopbackVal, ok := advertiseLoopbackAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`advertise_loopback expected to be basetypes.BoolValue, was: %T`, advertiseLoopbackAttribute))
 	}
 
 	allowedVlansAttribute, ok := attributes["allowed_vlans"]
@@ -1002,6 +1069,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
+	enablePimAttribute, ok := attributes["enable_pim"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enable_pim is missing from object`)
+
+		return nil, diags
+	}
+
+	enablePimVal, ok := enablePimAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enable_pim expected to be basetypes.BoolValue, was: %T`, enablePimAttribute))
+	}
+
 	errorDetectionAclAttribute, ok := attributes["error_detection_acl"]
 
 	if !ok {
@@ -1018,24 +1103,6 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
-	}
-
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return nil, diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
 	}
 
 	fecAttribute, ok := attributes["fec"]
@@ -1072,6 +1139,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return nil, diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	guardModeAttribute, ok := attributes["guard_mode"]
@@ -1252,6 +1337,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`ipv6_prefix expected to be basetypes.Int64Value, was: %T`, ipv6PrefixAttribute))
+	}
+
+	isServiceReflectAttribute, ok := attributes["is_service_reflect"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`is_service_reflect is missing from object`)
+
+		return nil, diags
+	}
+
+	isServiceReflectVal, ok := isServiceReflectAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`is_service_reflect expected to be basetypes.BoolValue, was: %T`, isServiceReflectAttribute))
 	}
 
 	lacpPortPriorityAttribute, ok := attributes["lacp_port_priority"]
@@ -2190,6 +2293,24 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`queuing_policy expected to be basetypes.StringValue, was: %T`, queuingPolicyAttribute))
 	}
 
+	routeMapTagAttribute, ok := attributes["route_map_tag"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`route_map_tag is missing from object`)
+
+		return nil, diags
+	}
+
+	routeMapTagVal, ok := routeMapTagAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`route_map_tag expected to be basetypes.Int64Value, was: %T`, routeMapTagAttribute))
+	}
+
 	routingTagAttribute, ok := attributes["routing_tag"]
 
 	if !ok {
@@ -2206,6 +2327,42 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`routing_tag expected to be basetypes.StringValue, was: %T`, routingTagAttribute))
+	}
+
+	secondaryIpAttribute, ok := attributes["secondary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`secondary_ip is missing from object`)
+
+		return nil, diags
+	}
+
+	secondaryIpVal, ok := secondaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`secondary_ip expected to be basetypes.StringValue, was: %T`, secondaryIpAttribute))
+	}
+
+	secondaryIpListAttribute, ok := attributes["secondary_ip_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`secondary_ip_list is missing from object`)
+
+		return nil, diags
+	}
+
+	secondaryIpListVal, ok := secondaryIpListAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`secondary_ip_list expected to be basetypes.ListValue, was: %T`, secondaryIpListAttribute))
 	}
 
 	securityGroupProxyAttribute, ok := attributes["security_group_proxy"]
@@ -2575,6 +2732,7 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 	return InterfacesValue{
 		AccessVlan:                    accessVlanVal,
 		AdminState:                    adminStateVal,
+		AdvertiseLoopback:             advertiseLoopbackVal,
 		AllowedVlans:                  allowedVlansVal,
 		AssociationList:               associationListVal,
 		Bandwidth:                     bandwidthVal,
@@ -2588,10 +2746,11 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		DebounceTimer:                 debounceTimerVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
+		EnablePim:                     enablePimVal,
 		ErrorDetectionAcl:             errorDetectionAclVal,
-		ExtraConfig:                   extraConfigVal,
 		Fec:                           fecVal,
 		FexId:                         fexIdVal,
+		FreeformConfig:                freeformConfigVal,
 		GuardMode:                     guardModeVal,
 		IfName:                        ifNameVal,
 		IgmpGroupRanges:               igmpGroupRangesVal,
@@ -2602,6 +2761,7 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		IpRedirects:                   ipRedirectsVal,
 		Ipv6:                          ipv6Val,
 		Ipv6Prefix:                    ipv6PrefixVal,
+		IsServiceReflect:              isServiceReflectVal,
 		LacpPortPriority:              lacpPortPriorityVal,
 		LacpRate:                      lacpRateVal,
 		LacpSuspend:                   lacpSuspendVal,
@@ -2654,7 +2814,10 @@ func (t InterfacesType) ValueFromObject(ctx context.Context, in basetypes.Object
 		Qos:                           qosVal,
 		QosPolicy:                     qosPolicyVal,
 		QueuingPolicy:                 queuingPolicyVal,
+		RouteMapTag:                   routeMapTagVal,
 		RoutingTag:                    routingTagVal,
+		SecondaryIp:                   secondaryIpVal,
+		SecondaryIpList:               secondaryIpListVal,
 		SecurityGroupProxy:            securityGroupProxyVal,
 		Speed:                         speedVal,
 		StormControl:                  stormControlVal,
@@ -2778,6 +2941,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`admin_state expected to be basetypes.BoolValue, was: %T`, adminStateAttribute))
 	}
 
+	advertiseLoopbackAttribute, ok := attributes["advertise_loopback"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`advertise_loopback is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	advertiseLoopbackVal, ok := advertiseLoopbackAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`advertise_loopback expected to be basetypes.BoolValue, was: %T`, advertiseLoopbackAttribute))
+	}
+
 	allowedVlansAttribute, ok := attributes["allowed_vlans"]
 
 	if !ok {
@@ -3012,6 +3193,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`duplex_mode expected to be basetypes.StringValue, was: %T`, duplexModeAttribute))
 	}
 
+	enablePimAttribute, ok := attributes["enable_pim"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enable_pim is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	enablePimVal, ok := enablePimAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enable_pim expected to be basetypes.BoolValue, was: %T`, enablePimAttribute))
+	}
+
 	errorDetectionAclAttribute, ok := attributes["error_detection_acl"]
 
 	if !ok {
@@ -3028,24 +3227,6 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`error_detection_acl expected to be basetypes.BoolValue, was: %T`, errorDetectionAclAttribute))
-	}
-
-	extraConfigAttribute, ok := attributes["extra_config"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`extra_config is missing from object`)
-
-		return NewInterfacesValueUnknown(), diags
-	}
-
-	extraConfigVal, ok := extraConfigAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`extra_config expected to be basetypes.StringValue, was: %T`, extraConfigAttribute))
 	}
 
 	fecAttribute, ok := attributes["fec"]
@@ -3082,6 +3263,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`fex_id expected to be basetypes.Int64Value, was: %T`, fexIdAttribute))
+	}
+
+	freeformConfigAttribute, ok := attributes["freeform_config"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`freeform_config is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	freeformConfigVal, ok := freeformConfigAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`freeform_config expected to be basetypes.StringValue, was: %T`, freeformConfigAttribute))
 	}
 
 	guardModeAttribute, ok := attributes["guard_mode"]
@@ -3262,6 +3461,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`ipv6_prefix expected to be basetypes.Int64Value, was: %T`, ipv6PrefixAttribute))
+	}
+
+	isServiceReflectAttribute, ok := attributes["is_service_reflect"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`is_service_reflect is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	isServiceReflectVal, ok := isServiceReflectAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`is_service_reflect expected to be basetypes.BoolValue, was: %T`, isServiceReflectAttribute))
 	}
 
 	lacpPortPriorityAttribute, ok := attributes["lacp_port_priority"]
@@ -4200,6 +4417,24 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`queuing_policy expected to be basetypes.StringValue, was: %T`, queuingPolicyAttribute))
 	}
 
+	routeMapTagAttribute, ok := attributes["route_map_tag"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`route_map_tag is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	routeMapTagVal, ok := routeMapTagAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`route_map_tag expected to be basetypes.Int64Value, was: %T`, routeMapTagAttribute))
+	}
+
 	routingTagAttribute, ok := attributes["routing_tag"]
 
 	if !ok {
@@ -4216,6 +4451,42 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`routing_tag expected to be basetypes.StringValue, was: %T`, routingTagAttribute))
+	}
+
+	secondaryIpAttribute, ok := attributes["secondary_ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`secondary_ip is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	secondaryIpVal, ok := secondaryIpAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`secondary_ip expected to be basetypes.StringValue, was: %T`, secondaryIpAttribute))
+	}
+
+	secondaryIpListAttribute, ok := attributes["secondary_ip_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`secondary_ip_list is missing from object`)
+
+		return NewInterfacesValueUnknown(), diags
+	}
+
+	secondaryIpListVal, ok := secondaryIpListAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`secondary_ip_list expected to be basetypes.ListValue, was: %T`, secondaryIpListAttribute))
 	}
 
 	securityGroupProxyAttribute, ok := attributes["security_group_proxy"]
@@ -4585,6 +4856,7 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 	return InterfacesValue{
 		AccessVlan:                    accessVlanVal,
 		AdminState:                    adminStateVal,
+		AdvertiseLoopback:             advertiseLoopbackVal,
 		AllowedVlans:                  allowedVlansVal,
 		AssociationList:               associationListVal,
 		Bandwidth:                     bandwidthVal,
@@ -4598,10 +4870,11 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		DebounceTimer:                 debounceTimerVal,
 		Description:                   descriptionVal,
 		DuplexMode:                    duplexModeVal,
+		EnablePim:                     enablePimVal,
 		ErrorDetectionAcl:             errorDetectionAclVal,
-		ExtraConfig:                   extraConfigVal,
 		Fec:                           fecVal,
 		FexId:                         fexIdVal,
+		FreeformConfig:                freeformConfigVal,
 		GuardMode:                     guardModeVal,
 		IfName:                        ifNameVal,
 		IgmpGroupRanges:               igmpGroupRangesVal,
@@ -4612,6 +4885,7 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		IpRedirects:                   ipRedirectsVal,
 		Ipv6:                          ipv6Val,
 		Ipv6Prefix:                    ipv6PrefixVal,
+		IsServiceReflect:              isServiceReflectVal,
 		LacpPortPriority:              lacpPortPriorityVal,
 		LacpRate:                      lacpRateVal,
 		LacpSuspend:                   lacpSuspendVal,
@@ -4664,7 +4938,10 @@ func NewInterfacesValue(attributeTypes map[string]attr.Type, attributes map[stri
 		Qos:                           qosVal,
 		QosPolicy:                     qosPolicyVal,
 		QueuingPolicy:                 queuingPolicyVal,
+		RouteMapTag:                   routeMapTagVal,
 		RoutingTag:                    routingTagVal,
+		SecondaryIp:                   secondaryIpVal,
+		SecondaryIpList:               secondaryIpListVal,
 		SecurityGroupProxy:            securityGroupProxyVal,
 		Speed:                         speedVal,
 		StormControl:                  stormControlVal,
@@ -4759,6 +5036,7 @@ var _ basetypes.ObjectValuable = InterfacesValue{}
 type InterfacesValue struct {
 	AccessVlan                    basetypes.Int64Value   `tfsdk:"access_vlan"`
 	AdminState                    basetypes.BoolValue    `tfsdk:"admin_state"`
+	AdvertiseLoopback             basetypes.BoolValue    `tfsdk:"advertise_loopback"`
 	AllowedVlans                  basetypes.StringValue  `tfsdk:"allowed_vlans"`
 	AssociationList               basetypes.ListValue    `tfsdk:"association_list"`
 	Bandwidth                     basetypes.Int64Value   `tfsdk:"bandwidth"`
@@ -4772,10 +5050,11 @@ type InterfacesValue struct {
 	DebounceTimer                 basetypes.Int64Value   `tfsdk:"debounce_timer"`
 	Description                   basetypes.StringValue  `tfsdk:"description"`
 	DuplexMode                    basetypes.StringValue  `tfsdk:"duplex_mode"`
+	EnablePim                     basetypes.BoolValue    `tfsdk:"enable_pim"`
 	ErrorDetectionAcl             basetypes.BoolValue    `tfsdk:"error_detection_acl"`
-	ExtraConfig                   basetypes.StringValue  `tfsdk:"extra_config"`
 	Fec                           basetypes.StringValue  `tfsdk:"fec"`
 	FexId                         basetypes.Int64Value   `tfsdk:"fex_id"`
+	FreeformConfig                basetypes.StringValue  `tfsdk:"freeform_config"`
 	GuardMode                     basetypes.StringValue  `tfsdk:"guard_mode"`
 	IfName                        basetypes.StringValue  `tfsdk:"if_name"`
 	IgmpGroupRanges               basetypes.ListValue    `tfsdk:"igmp_group_ranges"`
@@ -4786,6 +5065,7 @@ type InterfacesValue struct {
 	IpRedirects                   basetypes.BoolValue    `tfsdk:"ip_redirects"`
 	Ipv6                          basetypes.StringValue  `tfsdk:"ipv6"`
 	Ipv6Prefix                    basetypes.Int64Value   `tfsdk:"ipv6_prefix"`
+	IsServiceReflect              basetypes.BoolValue    `tfsdk:"is_service_reflect"`
 	LacpPortPriority              basetypes.Int64Value   `tfsdk:"lacp_port_priority"`
 	LacpRate                      basetypes.StringValue  `tfsdk:"lacp_rate"`
 	LacpSuspend                   basetypes.BoolValue    `tfsdk:"lacp_suspend"`
@@ -4838,7 +5118,10 @@ type InterfacesValue struct {
 	Qos                           basetypes.BoolValue    `tfsdk:"qos"`
 	QosPolicy                     basetypes.StringValue  `tfsdk:"qos_policy"`
 	QueuingPolicy                 basetypes.StringValue  `tfsdk:"queuing_policy"`
+	RouteMapTag                   basetypes.Int64Value   `tfsdk:"route_map_tag"`
 	RoutingTag                    basetypes.StringValue  `tfsdk:"routing_tag"`
+	SecondaryIp                   basetypes.StringValue  `tfsdk:"secondary_ip"`
+	SecondaryIpList               basetypes.ListValue    `tfsdk:"secondary_ip_list"`
 	SecurityGroupProxy            basetypes.BoolValue    `tfsdk:"security_group_proxy"`
 	Speed                         basetypes.StringValue  `tfsdk:"speed"`
 	StormControl                  basetypes.BoolValue    `tfsdk:"storm_control"`
@@ -4863,13 +5146,14 @@ type InterfacesValue struct {
 }
 
 func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 102)
+	attrTypes := make(map[string]tftypes.Type, 108)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["access_vlan"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["admin_state"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["advertise_loopback"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["allowed_vlans"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["association_list"] = basetypes.ListType{
 		ElemType: AssociationListValue{}.Type(ctx),
@@ -4885,10 +5169,11 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["debounce_timer"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["duplex_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["enable_pim"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["error_detection_acl"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["extra_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["fec"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["fex_id"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["freeform_config"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["guard_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["if_name"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["igmp_group_ranges"] = basetypes.ListType{
@@ -4901,6 +5186,7 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["ip_redirects"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["ipv6"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["ipv6_prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["is_service_reflect"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["lacp_port_priority"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["lacp_rate"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["lacp_suspend"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -4963,7 +5249,12 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["qos"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["qos_policy"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["queuing_policy"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["route_map_tag"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["routing_tag"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["secondary_ip"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["secondary_ip_list"] = basetypes.ListType{
+		ElemType: SecondaryIpListValue{}.Type(ctx),
+	}.TerraformType(ctx)
 	attrTypes["security_group_proxy"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["speed"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["storm_control"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -4993,7 +5284,7 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 102)
+		vals := make(map[string]tftypes.Value, 108)
 
 		val, err = v.AccessVlan.ToTerraformValue(ctx)
 
@@ -5010,6 +5301,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["admin_state"] = val
+
+		val, err = v.AdvertiseLoopback.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["advertise_loopback"] = val
 
 		val, err = v.AllowedVlans.ToTerraformValue(ctx)
 
@@ -5115,6 +5414,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["duplex_mode"] = val
 
+		val, err = v.EnablePim.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enable_pim"] = val
+
 		val, err = v.ErrorDetectionAcl.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -5122,14 +5429,6 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["error_detection_acl"] = val
-
-		val, err = v.ExtraConfig.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["extra_config"] = val
 
 		val, err = v.Fec.ToTerraformValue(ctx)
 
@@ -5146,6 +5445,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["fex_id"] = val
+
+		val, err = v.FreeformConfig.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["freeform_config"] = val
 
 		val, err = v.GuardMode.ToTerraformValue(ctx)
 
@@ -5226,6 +5533,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["ipv6_prefix"] = val
+
+		val, err = v.IsServiceReflect.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["is_service_reflect"] = val
 
 		val, err = v.LacpPortPriority.ToTerraformValue(ctx)
 
@@ -5643,6 +5958,14 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["queuing_policy"] = val
 
+		val, err = v.RouteMapTag.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["route_map_tag"] = val
+
 		val, err = v.RoutingTag.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -5650,6 +5973,22 @@ func (v InterfacesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["routing_tag"] = val
+
+		val, err = v.SecondaryIp.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["secondary_ip"] = val
+
+		val, err = v.SecondaryIpList.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["secondary_ip_list"] = val
 
 		val, err = v.SecurityGroupProxy.ToTerraformValue(ctx)
 
@@ -5985,6 +6324,35 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		)
 	}
 
+	secondaryIpList := types.ListValueMust(
+		SecondaryIpListType{
+			basetypes.ObjectType{
+				AttrTypes: SecondaryIpListValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.SecondaryIpList.Elements(),
+	)
+
+	if v.SecondaryIpList.IsNull() {
+		secondaryIpList = types.ListNull(
+			SecondaryIpListType{
+				basetypes.ObjectType{
+					AttrTypes: SecondaryIpListValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.SecondaryIpList.IsUnknown() {
+		secondaryIpList = types.ListUnknown(
+			SecondaryIpListType{
+				basetypes.ObjectType{
+					AttrTypes: SecondaryIpListValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
 	vlanMappingEntries := types.ListValueMust(
 		VlanMappingEntriesType{
 			basetypes.ObjectType{
@@ -6028,9 +6396,10 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"access_vlan":   basetypes.Int64Type{},
-			"admin_state":   basetypes.BoolType{},
-			"allowed_vlans": basetypes.StringType{},
+			"access_vlan":        basetypes.Int64Type{},
+			"admin_state":        basetypes.BoolType{},
+			"advertise_loopback": basetypes.BoolType{},
+			"allowed_vlans":      basetypes.StringType{},
 			"association_list": basetypes.ListType{
 				ElemType: AssociationListValue{}.Type(ctx),
 			},
@@ -6045,10 +6414,11 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"debounce_timer":             basetypes.Int64Type{},
 			"description":                basetypes.StringType{},
 			"duplex_mode":                basetypes.StringType{},
+			"enable_pim":                 basetypes.BoolType{},
 			"error_detection_acl":        basetypes.BoolType{},
-			"extra_config":               basetypes.StringType{},
 			"fec":                        basetypes.StringType{},
 			"fex_id":                     basetypes.Int64Type{},
+			"freeform_config":            basetypes.StringType{},
 			"guard_mode":                 basetypes.StringType{},
 			"if_name":                    basetypes.StringType{},
 			"igmp_group_ranges": basetypes.ListType{
@@ -6061,6 +6431,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"ip_redirects":         basetypes.BoolType{},
 			"ipv6":                 basetypes.StringType{},
 			"ipv6_prefix":          basetypes.Int64Type{},
+			"is_service_reflect":   basetypes.BoolType{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
 			"lacp_suspend":         basetypes.BoolType{},
@@ -6099,31 +6470,36 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"peer2_port_channel_configuration":  basetypes.StringType{},
-			"peer2_port_channel_description":    basetypes.StringType{},
-			"peer2_port_channel_id":             basetypes.Int64Type{},
-			"peer_switch_id":                    basetypes.StringType{},
-			"pfc":                               basetypes.BoolType{},
-			"pim_dr_priority":                   basetypes.Int64Type{},
-			"pim_sparse":                        basetypes.BoolType{},
-			"policy_type":                       basetypes.StringType{},
-			"port_channel_configuration":        basetypes.StringType{},
-			"port_channel_description":          basetypes.StringType{},
-			"port_channel_id":                   basetypes.StringType{},
-			"port_channel_mode":                 basetypes.StringType{},
-			"port_type_edge_trunk":              basetypes.BoolType{},
-			"prefix":                            basetypes.StringType{},
-			"ptp":                               basetypes.BoolType{},
-			"ptp_profile":                       basetypes.StringType{},
-			"ptp_role":                          basetypes.BoolType{},
-			"ptp_vlan":                          basetypes.Int64Type{},
-			"pvlan_allowed_vlans":               basetypes.StringType{},
-			"pvlan_mode":                        basetypes.StringType{},
-			"pvlan_native_vlan":                 basetypes.Int64Type{},
-			"qos":                               basetypes.BoolType{},
-			"qos_policy":                        basetypes.StringType{},
-			"queuing_policy":                    basetypes.StringType{},
-			"routing_tag":                       basetypes.StringType{},
+			"peer2_port_channel_configuration": basetypes.StringType{},
+			"peer2_port_channel_description":   basetypes.StringType{},
+			"peer2_port_channel_id":            basetypes.Int64Type{},
+			"peer_switch_id":                   basetypes.StringType{},
+			"pfc":                              basetypes.BoolType{},
+			"pim_dr_priority":                  basetypes.Int64Type{},
+			"pim_sparse":                       basetypes.BoolType{},
+			"policy_type":                      basetypes.StringType{},
+			"port_channel_configuration":       basetypes.StringType{},
+			"port_channel_description":         basetypes.StringType{},
+			"port_channel_id":                  basetypes.StringType{},
+			"port_channel_mode":                basetypes.StringType{},
+			"port_type_edge_trunk":             basetypes.BoolType{},
+			"prefix":                           basetypes.StringType{},
+			"ptp":                              basetypes.BoolType{},
+			"ptp_profile":                      basetypes.StringType{},
+			"ptp_role":                         basetypes.BoolType{},
+			"ptp_vlan":                         basetypes.Int64Type{},
+			"pvlan_allowed_vlans":              basetypes.StringType{},
+			"pvlan_mode":                       basetypes.StringType{},
+			"pvlan_native_vlan":                basetypes.Int64Type{},
+			"qos":                              basetypes.BoolType{},
+			"qos_policy":                       basetypes.StringType{},
+			"queuing_policy":                   basetypes.StringType{},
+			"route_map_tag":                    basetypes.Int64Type{},
+			"routing_tag":                      basetypes.StringType{},
+			"secondary_ip":                     basetypes.StringType{},
+			"secondary_ip_list": basetypes.ListType{
+				ElemType: SecondaryIpListValue{}.Type(ctx),
+			},
 			"security_group_proxy":              basetypes.BoolType{},
 			"speed":                             basetypes.StringType{},
 			"storm_control":                     basetypes.BoolType{},
@@ -6165,9 +6541,10 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"access_vlan":   basetypes.Int64Type{},
-			"admin_state":   basetypes.BoolType{},
-			"allowed_vlans": basetypes.StringType{},
+			"access_vlan":        basetypes.Int64Type{},
+			"admin_state":        basetypes.BoolType{},
+			"advertise_loopback": basetypes.BoolType{},
+			"allowed_vlans":      basetypes.StringType{},
 			"association_list": basetypes.ListType{
 				ElemType: AssociationListValue{}.Type(ctx),
 			},
@@ -6182,10 +6559,11 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"debounce_timer":             basetypes.Int64Type{},
 			"description":                basetypes.StringType{},
 			"duplex_mode":                basetypes.StringType{},
+			"enable_pim":                 basetypes.BoolType{},
 			"error_detection_acl":        basetypes.BoolType{},
-			"extra_config":               basetypes.StringType{},
 			"fec":                        basetypes.StringType{},
 			"fex_id":                     basetypes.Int64Type{},
+			"freeform_config":            basetypes.StringType{},
 			"guard_mode":                 basetypes.StringType{},
 			"if_name":                    basetypes.StringType{},
 			"igmp_group_ranges": basetypes.ListType{
@@ -6198,6 +6576,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"ip_redirects":         basetypes.BoolType{},
 			"ipv6":                 basetypes.StringType{},
 			"ipv6_prefix":          basetypes.Int64Type{},
+			"is_service_reflect":   basetypes.BoolType{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
 			"lacp_suspend":         basetypes.BoolType{},
@@ -6236,31 +6615,36 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"peer2_port_channel_configuration":  basetypes.StringType{},
-			"peer2_port_channel_description":    basetypes.StringType{},
-			"peer2_port_channel_id":             basetypes.Int64Type{},
-			"peer_switch_id":                    basetypes.StringType{},
-			"pfc":                               basetypes.BoolType{},
-			"pim_dr_priority":                   basetypes.Int64Type{},
-			"pim_sparse":                        basetypes.BoolType{},
-			"policy_type":                       basetypes.StringType{},
-			"port_channel_configuration":        basetypes.StringType{},
-			"port_channel_description":          basetypes.StringType{},
-			"port_channel_id":                   basetypes.StringType{},
-			"port_channel_mode":                 basetypes.StringType{},
-			"port_type_edge_trunk":              basetypes.BoolType{},
-			"prefix":                            basetypes.StringType{},
-			"ptp":                               basetypes.BoolType{},
-			"ptp_profile":                       basetypes.StringType{},
-			"ptp_role":                          basetypes.BoolType{},
-			"ptp_vlan":                          basetypes.Int64Type{},
-			"pvlan_allowed_vlans":               basetypes.StringType{},
-			"pvlan_mode":                        basetypes.StringType{},
-			"pvlan_native_vlan":                 basetypes.Int64Type{},
-			"qos":                               basetypes.BoolType{},
-			"qos_policy":                        basetypes.StringType{},
-			"queuing_policy":                    basetypes.StringType{},
-			"routing_tag":                       basetypes.StringType{},
+			"peer2_port_channel_configuration": basetypes.StringType{},
+			"peer2_port_channel_description":   basetypes.StringType{},
+			"peer2_port_channel_id":            basetypes.Int64Type{},
+			"peer_switch_id":                   basetypes.StringType{},
+			"pfc":                              basetypes.BoolType{},
+			"pim_dr_priority":                  basetypes.Int64Type{},
+			"pim_sparse":                       basetypes.BoolType{},
+			"policy_type":                      basetypes.StringType{},
+			"port_channel_configuration":       basetypes.StringType{},
+			"port_channel_description":         basetypes.StringType{},
+			"port_channel_id":                  basetypes.StringType{},
+			"port_channel_mode":                basetypes.StringType{},
+			"port_type_edge_trunk":             basetypes.BoolType{},
+			"prefix":                           basetypes.StringType{},
+			"ptp":                              basetypes.BoolType{},
+			"ptp_profile":                      basetypes.StringType{},
+			"ptp_role":                         basetypes.BoolType{},
+			"ptp_vlan":                         basetypes.Int64Type{},
+			"pvlan_allowed_vlans":              basetypes.StringType{},
+			"pvlan_mode":                       basetypes.StringType{},
+			"pvlan_native_vlan":                basetypes.Int64Type{},
+			"qos":                              basetypes.BoolType{},
+			"qos_policy":                       basetypes.StringType{},
+			"queuing_policy":                   basetypes.StringType{},
+			"route_map_tag":                    basetypes.Int64Type{},
+			"routing_tag":                      basetypes.StringType{},
+			"secondary_ip":                     basetypes.StringType{},
+			"secondary_ip_list": basetypes.ListType{
+				ElemType: SecondaryIpListValue{}.Type(ctx),
+			},
 			"security_group_proxy":              basetypes.BoolType{},
 			"speed":                             basetypes.StringType{},
 			"storm_control":                     basetypes.BoolType{},
@@ -6302,9 +6686,10 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"access_vlan":   basetypes.Int64Type{},
-			"admin_state":   basetypes.BoolType{},
-			"allowed_vlans": basetypes.StringType{},
+			"access_vlan":        basetypes.Int64Type{},
+			"admin_state":        basetypes.BoolType{},
+			"advertise_loopback": basetypes.BoolType{},
+			"allowed_vlans":      basetypes.StringType{},
 			"association_list": basetypes.ListType{
 				ElemType: AssociationListValue{}.Type(ctx),
 			},
@@ -6319,10 +6704,11 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"debounce_timer":             basetypes.Int64Type{},
 			"description":                basetypes.StringType{},
 			"duplex_mode":                basetypes.StringType{},
+			"enable_pim":                 basetypes.BoolType{},
 			"error_detection_acl":        basetypes.BoolType{},
-			"extra_config":               basetypes.StringType{},
 			"fec":                        basetypes.StringType{},
 			"fex_id":                     basetypes.Int64Type{},
+			"freeform_config":            basetypes.StringType{},
 			"guard_mode":                 basetypes.StringType{},
 			"if_name":                    basetypes.StringType{},
 			"igmp_group_ranges": basetypes.ListType{
@@ -6335,6 +6721,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"ip_redirects":         basetypes.BoolType{},
 			"ipv6":                 basetypes.StringType{},
 			"ipv6_prefix":          basetypes.Int64Type{},
+			"is_service_reflect":   basetypes.BoolType{},
 			"lacp_port_priority":   basetypes.Int64Type{},
 			"lacp_rate":            basetypes.StringType{},
 			"lacp_suspend":         basetypes.BoolType{},
@@ -6373,31 +6760,36 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"peer2_member_ports": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"peer2_port_channel_configuration":  basetypes.StringType{},
-			"peer2_port_channel_description":    basetypes.StringType{},
-			"peer2_port_channel_id":             basetypes.Int64Type{},
-			"peer_switch_id":                    basetypes.StringType{},
-			"pfc":                               basetypes.BoolType{},
-			"pim_dr_priority":                   basetypes.Int64Type{},
-			"pim_sparse":                        basetypes.BoolType{},
-			"policy_type":                       basetypes.StringType{},
-			"port_channel_configuration":        basetypes.StringType{},
-			"port_channel_description":          basetypes.StringType{},
-			"port_channel_id":                   basetypes.StringType{},
-			"port_channel_mode":                 basetypes.StringType{},
-			"port_type_edge_trunk":              basetypes.BoolType{},
-			"prefix":                            basetypes.StringType{},
-			"ptp":                               basetypes.BoolType{},
-			"ptp_profile":                       basetypes.StringType{},
-			"ptp_role":                          basetypes.BoolType{},
-			"ptp_vlan":                          basetypes.Int64Type{},
-			"pvlan_allowed_vlans":               basetypes.StringType{},
-			"pvlan_mode":                        basetypes.StringType{},
-			"pvlan_native_vlan":                 basetypes.Int64Type{},
-			"qos":                               basetypes.BoolType{},
-			"qos_policy":                        basetypes.StringType{},
-			"queuing_policy":                    basetypes.StringType{},
-			"routing_tag":                       basetypes.StringType{},
+			"peer2_port_channel_configuration": basetypes.StringType{},
+			"peer2_port_channel_description":   basetypes.StringType{},
+			"peer2_port_channel_id":            basetypes.Int64Type{},
+			"peer_switch_id":                   basetypes.StringType{},
+			"pfc":                              basetypes.BoolType{},
+			"pim_dr_priority":                  basetypes.Int64Type{},
+			"pim_sparse":                       basetypes.BoolType{},
+			"policy_type":                      basetypes.StringType{},
+			"port_channel_configuration":       basetypes.StringType{},
+			"port_channel_description":         basetypes.StringType{},
+			"port_channel_id":                  basetypes.StringType{},
+			"port_channel_mode":                basetypes.StringType{},
+			"port_type_edge_trunk":             basetypes.BoolType{},
+			"prefix":                           basetypes.StringType{},
+			"ptp":                              basetypes.BoolType{},
+			"ptp_profile":                      basetypes.StringType{},
+			"ptp_role":                         basetypes.BoolType{},
+			"ptp_vlan":                         basetypes.Int64Type{},
+			"pvlan_allowed_vlans":              basetypes.StringType{},
+			"pvlan_mode":                       basetypes.StringType{},
+			"pvlan_native_vlan":                basetypes.Int64Type{},
+			"qos":                              basetypes.BoolType{},
+			"qos_policy":                       basetypes.StringType{},
+			"queuing_policy":                   basetypes.StringType{},
+			"route_map_tag":                    basetypes.Int64Type{},
+			"routing_tag":                      basetypes.StringType{},
+			"secondary_ip":                     basetypes.StringType{},
+			"secondary_ip_list": basetypes.ListType{
+				ElemType: SecondaryIpListValue{}.Type(ctx),
+			},
 			"security_group_proxy":              basetypes.BoolType{},
 			"speed":                             basetypes.StringType{},
 			"storm_control":                     basetypes.BoolType{},
@@ -6426,9 +6818,10 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"access_vlan":   basetypes.Int64Type{},
-		"admin_state":   basetypes.BoolType{},
-		"allowed_vlans": basetypes.StringType{},
+		"access_vlan":        basetypes.Int64Type{},
+		"admin_state":        basetypes.BoolType{},
+		"advertise_loopback": basetypes.BoolType{},
+		"allowed_vlans":      basetypes.StringType{},
 		"association_list": basetypes.ListType{
 			ElemType: AssociationListValue{}.Type(ctx),
 		},
@@ -6443,10 +6836,11 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"debounce_timer":             basetypes.Int64Type{},
 		"description":                basetypes.StringType{},
 		"duplex_mode":                basetypes.StringType{},
+		"enable_pim":                 basetypes.BoolType{},
 		"error_detection_acl":        basetypes.BoolType{},
-		"extra_config":               basetypes.StringType{},
 		"fec":                        basetypes.StringType{},
 		"fex_id":                     basetypes.Int64Type{},
+		"freeform_config":            basetypes.StringType{},
 		"guard_mode":                 basetypes.StringType{},
 		"if_name":                    basetypes.StringType{},
 		"igmp_group_ranges": basetypes.ListType{
@@ -6459,6 +6853,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"ip_redirects":         basetypes.BoolType{},
 		"ipv6":                 basetypes.StringType{},
 		"ipv6_prefix":          basetypes.Int64Type{},
+		"is_service_reflect":   basetypes.BoolType{},
 		"lacp_port_priority":   basetypes.Int64Type{},
 		"lacp_rate":            basetypes.StringType{},
 		"lacp_suspend":         basetypes.BoolType{},
@@ -6497,31 +6892,36 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"peer2_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"peer2_port_channel_configuration":  basetypes.StringType{},
-		"peer2_port_channel_description":    basetypes.StringType{},
-		"peer2_port_channel_id":             basetypes.Int64Type{},
-		"peer_switch_id":                    basetypes.StringType{},
-		"pfc":                               basetypes.BoolType{},
-		"pim_dr_priority":                   basetypes.Int64Type{},
-		"pim_sparse":                        basetypes.BoolType{},
-		"policy_type":                       basetypes.StringType{},
-		"port_channel_configuration":        basetypes.StringType{},
-		"port_channel_description":          basetypes.StringType{},
-		"port_channel_id":                   basetypes.StringType{},
-		"port_channel_mode":                 basetypes.StringType{},
-		"port_type_edge_trunk":              basetypes.BoolType{},
-		"prefix":                            basetypes.StringType{},
-		"ptp":                               basetypes.BoolType{},
-		"ptp_profile":                       basetypes.StringType{},
-		"ptp_role":                          basetypes.BoolType{},
-		"ptp_vlan":                          basetypes.Int64Type{},
-		"pvlan_allowed_vlans":               basetypes.StringType{},
-		"pvlan_mode":                        basetypes.StringType{},
-		"pvlan_native_vlan":                 basetypes.Int64Type{},
-		"qos":                               basetypes.BoolType{},
-		"qos_policy":                        basetypes.StringType{},
-		"queuing_policy":                    basetypes.StringType{},
-		"routing_tag":                       basetypes.StringType{},
+		"peer2_port_channel_configuration": basetypes.StringType{},
+		"peer2_port_channel_description":   basetypes.StringType{},
+		"peer2_port_channel_id":            basetypes.Int64Type{},
+		"peer_switch_id":                   basetypes.StringType{},
+		"pfc":                              basetypes.BoolType{},
+		"pim_dr_priority":                  basetypes.Int64Type{},
+		"pim_sparse":                       basetypes.BoolType{},
+		"policy_type":                      basetypes.StringType{},
+		"port_channel_configuration":       basetypes.StringType{},
+		"port_channel_description":         basetypes.StringType{},
+		"port_channel_id":                  basetypes.StringType{},
+		"port_channel_mode":                basetypes.StringType{},
+		"port_type_edge_trunk":             basetypes.BoolType{},
+		"prefix":                           basetypes.StringType{},
+		"ptp":                              basetypes.BoolType{},
+		"ptp_profile":                      basetypes.StringType{},
+		"ptp_role":                         basetypes.BoolType{},
+		"ptp_vlan":                         basetypes.Int64Type{},
+		"pvlan_allowed_vlans":              basetypes.StringType{},
+		"pvlan_mode":                       basetypes.StringType{},
+		"pvlan_native_vlan":                basetypes.Int64Type{},
+		"qos":                              basetypes.BoolType{},
+		"qos_policy":                       basetypes.StringType{},
+		"queuing_policy":                   basetypes.StringType{},
+		"route_map_tag":                    basetypes.Int64Type{},
+		"routing_tag":                      basetypes.StringType{},
+		"secondary_ip":                     basetypes.StringType{},
+		"secondary_ip_list": basetypes.ListType{
+			ElemType: SecondaryIpListValue{}.Type(ctx),
+		},
 		"security_group_proxy":              basetypes.BoolType{},
 		"speed":                             basetypes.StringType{},
 		"storm_control":                     basetypes.BoolType{},
@@ -6561,6 +6961,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		map[string]attr.Value{
 			"access_vlan":                       v.AccessVlan,
 			"admin_state":                       v.AdminState,
+			"advertise_loopback":                v.AdvertiseLoopback,
 			"allowed_vlans":                     v.AllowedVlans,
 			"association_list":                  associationList,
 			"bandwidth":                         v.Bandwidth,
@@ -6574,10 +6975,11 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"debounce_timer":                    v.DebounceTimer,
 			"description":                       v.Description,
 			"duplex_mode":                       v.DuplexMode,
+			"enable_pim":                        v.EnablePim,
 			"error_detection_acl":               v.ErrorDetectionAcl,
-			"extra_config":                      v.ExtraConfig,
 			"fec":                               v.Fec,
 			"fex_id":                            v.FexId,
+			"freeform_config":                   v.FreeformConfig,
 			"guard_mode":                        v.GuardMode,
 			"if_name":                           v.IfName,
 			"igmp_group_ranges":                 igmpGroupRanges,
@@ -6588,6 +6990,7 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"ip_redirects":                      v.IpRedirects,
 			"ipv6":                              v.Ipv6,
 			"ipv6_prefix":                       v.Ipv6Prefix,
+			"is_service_reflect":                v.IsServiceReflect,
 			"lacp_port_priority":                v.LacpPortPriority,
 			"lacp_rate":                         v.LacpRate,
 			"lacp_suspend":                      v.LacpSuspend,
@@ -6640,7 +7043,10 @@ func (v InterfacesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"qos":                               v.Qos,
 			"qos_policy":                        v.QosPolicy,
 			"queuing_policy":                    v.QueuingPolicy,
+			"route_map_tag":                     v.RouteMapTag,
 			"routing_tag":                       v.RoutingTag,
+			"secondary_ip":                      v.SecondaryIp,
+			"secondary_ip_list":                 secondaryIpList,
 			"security_group_proxy":              v.SecurityGroupProxy,
 			"speed":                             v.Speed,
 			"storm_control":                     v.StormControl,
@@ -6686,6 +7092,10 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.AdminState.Equal(other.AdminState) {
+		return false
+	}
+
+	if !v.AdvertiseLoopback.Equal(other.AdvertiseLoopback) {
 		return false
 	}
 
@@ -6741,11 +7151,11 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.ErrorDetectionAcl.Equal(other.ErrorDetectionAcl) {
+	if !v.EnablePim.Equal(other.EnablePim) {
 		return false
 	}
 
-	if !v.ExtraConfig.Equal(other.ExtraConfig) {
+	if !v.ErrorDetectionAcl.Equal(other.ErrorDetectionAcl) {
 		return false
 	}
 
@@ -6754,6 +7164,10 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.FexId.Equal(other.FexId) {
+		return false
+	}
+
+	if !v.FreeformConfig.Equal(other.FreeformConfig) {
 		return false
 	}
 
@@ -6794,6 +7208,10 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.Ipv6Prefix.Equal(other.Ipv6Prefix) {
+		return false
+	}
+
+	if !v.IsServiceReflect.Equal(other.IsServiceReflect) {
 		return false
 	}
 
@@ -7005,7 +7423,19 @@ func (v InterfacesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.RouteMapTag.Equal(other.RouteMapTag) {
+		return false
+	}
+
 	if !v.RoutingTag.Equal(other.RoutingTag) {
+		return false
+	}
+
+	if !v.SecondaryIp.Equal(other.SecondaryIp) {
+		return false
+	}
+
+	if !v.SecondaryIpList.Equal(other.SecondaryIpList) {
 		return false
 	}
 
@@ -7102,9 +7532,10 @@ func (v InterfacesValue) Type(ctx context.Context) attr.Type {
 
 func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"access_vlan":   basetypes.Int64Type{},
-		"admin_state":   basetypes.BoolType{},
-		"allowed_vlans": basetypes.StringType{},
+		"access_vlan":        basetypes.Int64Type{},
+		"admin_state":        basetypes.BoolType{},
+		"advertise_loopback": basetypes.BoolType{},
+		"allowed_vlans":      basetypes.StringType{},
 		"association_list": basetypes.ListType{
 			ElemType: AssociationListValue{}.Type(ctx),
 		},
@@ -7119,10 +7550,11 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"debounce_timer":             basetypes.Int64Type{},
 		"description":                basetypes.StringType{},
 		"duplex_mode":                basetypes.StringType{},
+		"enable_pim":                 basetypes.BoolType{},
 		"error_detection_acl":        basetypes.BoolType{},
-		"extra_config":               basetypes.StringType{},
 		"fec":                        basetypes.StringType{},
 		"fex_id":                     basetypes.Int64Type{},
+		"freeform_config":            basetypes.StringType{},
 		"guard_mode":                 basetypes.StringType{},
 		"if_name":                    basetypes.StringType{},
 		"igmp_group_ranges": basetypes.ListType{
@@ -7135,6 +7567,7 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"ip_redirects":         basetypes.BoolType{},
 		"ipv6":                 basetypes.StringType{},
 		"ipv6_prefix":          basetypes.Int64Type{},
+		"is_service_reflect":   basetypes.BoolType{},
 		"lacp_port_priority":   basetypes.Int64Type{},
 		"lacp_rate":            basetypes.StringType{},
 		"lacp_suspend":         basetypes.BoolType{},
@@ -7173,31 +7606,36 @@ func (v InterfacesValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"peer2_member_ports": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"peer2_port_channel_configuration":  basetypes.StringType{},
-		"peer2_port_channel_description":    basetypes.StringType{},
-		"peer2_port_channel_id":             basetypes.Int64Type{},
-		"peer_switch_id":                    basetypes.StringType{},
-		"pfc":                               basetypes.BoolType{},
-		"pim_dr_priority":                   basetypes.Int64Type{},
-		"pim_sparse":                        basetypes.BoolType{},
-		"policy_type":                       basetypes.StringType{},
-		"port_channel_configuration":        basetypes.StringType{},
-		"port_channel_description":          basetypes.StringType{},
-		"port_channel_id":                   basetypes.StringType{},
-		"port_channel_mode":                 basetypes.StringType{},
-		"port_type_edge_trunk":              basetypes.BoolType{},
-		"prefix":                            basetypes.StringType{},
-		"ptp":                               basetypes.BoolType{},
-		"ptp_profile":                       basetypes.StringType{},
-		"ptp_role":                          basetypes.BoolType{},
-		"ptp_vlan":                          basetypes.Int64Type{},
-		"pvlan_allowed_vlans":               basetypes.StringType{},
-		"pvlan_mode":                        basetypes.StringType{},
-		"pvlan_native_vlan":                 basetypes.Int64Type{},
-		"qos":                               basetypes.BoolType{},
-		"qos_policy":                        basetypes.StringType{},
-		"queuing_policy":                    basetypes.StringType{},
-		"routing_tag":                       basetypes.StringType{},
+		"peer2_port_channel_configuration": basetypes.StringType{},
+		"peer2_port_channel_description":   basetypes.StringType{},
+		"peer2_port_channel_id":            basetypes.Int64Type{},
+		"peer_switch_id":                   basetypes.StringType{},
+		"pfc":                              basetypes.BoolType{},
+		"pim_dr_priority":                  basetypes.Int64Type{},
+		"pim_sparse":                       basetypes.BoolType{},
+		"policy_type":                      basetypes.StringType{},
+		"port_channel_configuration":       basetypes.StringType{},
+		"port_channel_description":         basetypes.StringType{},
+		"port_channel_id":                  basetypes.StringType{},
+		"port_channel_mode":                basetypes.StringType{},
+		"port_type_edge_trunk":             basetypes.BoolType{},
+		"prefix":                           basetypes.StringType{},
+		"ptp":                              basetypes.BoolType{},
+		"ptp_profile":                      basetypes.StringType{},
+		"ptp_role":                         basetypes.BoolType{},
+		"ptp_vlan":                         basetypes.Int64Type{},
+		"pvlan_allowed_vlans":              basetypes.StringType{},
+		"pvlan_mode":                       basetypes.StringType{},
+		"pvlan_native_vlan":                basetypes.Int64Type{},
+		"qos":                              basetypes.BoolType{},
+		"qos_policy":                       basetypes.StringType{},
+		"queuing_policy":                   basetypes.StringType{},
+		"route_map_tag":                    basetypes.Int64Type{},
+		"routing_tag":                      basetypes.StringType{},
+		"secondary_ip":                     basetypes.StringType{},
+		"secondary_ip_list": basetypes.ListType{
+			ElemType: SecondaryIpListValue{}.Type(ctx),
+		},
 		"security_group_proxy":              basetypes.BoolType{},
 		"speed":                             basetypes.StringType{},
 		"storm_control":                     basetypes.BoolType{},
@@ -9171,6 +9609,385 @@ func (v MstPortPrioListValue) AttributeTypes(ctx context.Context) map[string]att
 			ElemType: types.StringType,
 		},
 		"port_priority": basetypes.Int64Type{},
+	}
+}
+
+var _ basetypes.ObjectTypable = SecondaryIpListType{}
+
+type SecondaryIpListType struct {
+	basetypes.ObjectType
+}
+
+func (t SecondaryIpListType) Equal(o attr.Type) bool {
+	other, ok := o.(SecondaryIpListType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t SecondaryIpListType) String() string {
+	return "SecondaryIpListType"
+}
+
+func (t SecondaryIpListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	ipAttribute, ok := attributes["ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`ip is missing from object`)
+
+		return nil, diags
+	}
+
+	ipVal, ok := ipAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
+	}
+
+	prefixAttribute, ok := attributes["prefix"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`prefix is missing from object`)
+
+		return nil, diags
+	}
+
+	prefixVal, ok := prefixAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`prefix expected to be basetypes.Int64Value, was: %T`, prefixAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return SecondaryIpListValue{
+		Ip:     ipVal,
+		Prefix: prefixVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSecondaryIpListValueNull() SecondaryIpListValue {
+	return SecondaryIpListValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewSecondaryIpListValueUnknown() SecondaryIpListValue {
+	return SecondaryIpListValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewSecondaryIpListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SecondaryIpListValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing SecondaryIpListValue Attribute Value",
+				"While creating a SecondaryIpListValue value, a missing attribute value was detected. "+
+					"A SecondaryIpListValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("SecondaryIpListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid SecondaryIpListValue Attribute Type",
+				"While creating a SecondaryIpListValue value, an invalid attribute value was detected. "+
+					"A SecondaryIpListValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("SecondaryIpListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("SecondaryIpListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra SecondaryIpListValue Attribute Value",
+				"While creating a SecondaryIpListValue value, an extra attribute value was detected. "+
+					"A SecondaryIpListValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra SecondaryIpListValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewSecondaryIpListValueUnknown(), diags
+	}
+
+	ipAttribute, ok := attributes["ip"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`ip is missing from object`)
+
+		return NewSecondaryIpListValueUnknown(), diags
+	}
+
+	ipVal, ok := ipAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`ip expected to be basetypes.StringValue, was: %T`, ipAttribute))
+	}
+
+	prefixAttribute, ok := attributes["prefix"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`prefix is missing from object`)
+
+		return NewSecondaryIpListValueUnknown(), diags
+	}
+
+	prefixVal, ok := prefixAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`prefix expected to be basetypes.Int64Value, was: %T`, prefixAttribute))
+	}
+
+	if diags.HasError() {
+		return NewSecondaryIpListValueUnknown(), diags
+	}
+
+	return SecondaryIpListValue{
+		Ip:     ipVal,
+		Prefix: prefixVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSecondaryIpListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SecondaryIpListValue {
+	object, diags := NewSecondaryIpListValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewSecondaryIpListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t SecondaryIpListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewSecondaryIpListValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewSecondaryIpListValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewSecondaryIpListValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewSecondaryIpListValueMust(SecondaryIpListValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t SecondaryIpListType) ValueType(ctx context.Context) attr.Value {
+	return SecondaryIpListValue{}
+}
+
+var _ basetypes.ObjectValuable = SecondaryIpListValue{}
+
+type SecondaryIpListValue struct {
+	Ip     basetypes.StringValue `tfsdk:"ip"`
+	Prefix basetypes.Int64Value  `tfsdk:"prefix"`
+	state  attr.ValueState
+}
+
+func (v SecondaryIpListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["ip"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["prefix"] = basetypes.Int64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Ip.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["ip"] = val
+
+		val, err = v.Prefix.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["prefix"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v SecondaryIpListValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v SecondaryIpListValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v SecondaryIpListValue) String() string {
+	return "SecondaryIpListValue"
+}
+
+func (v SecondaryIpListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"ip":     basetypes.StringType{},
+		"prefix": basetypes.Int64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"ip":     v.Ip,
+			"prefix": v.Prefix,
+		})
+
+	return objVal, diags
+}
+
+func (v SecondaryIpListValue) Equal(o attr.Value) bool {
+	other, ok := o.(SecondaryIpListValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Ip.Equal(other.Ip) {
+		return false
+	}
+
+	if !v.Prefix.Equal(other.Prefix) {
+		return false
+	}
+
+	return true
+}
+
+func (v SecondaryIpListValue) Type(ctx context.Context) attr.Type {
+	return SecondaryIpListType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v SecondaryIpListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"ip":     basetypes.StringType{},
+		"prefix": basetypes.Int64Type{},
 	}
 }
 

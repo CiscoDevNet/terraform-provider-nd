@@ -21,7 +21,7 @@ resource "nd_interface_vpc" "test_resource_interface_vpc_1" {
       copy_description                  = false
       description                       = "VPC uplink to distribution layer"
       duplex_mode                       = "auto"
-      extra_config                      = "spanning-tree port type edge"
+      freeform_config                   = "spanning-tree port type edge"
       fex_id                            = 101
       inherit_bandwidth                 = 1000
       lacp_port_priority                = 32768

@@ -341,7 +341,7 @@ resource:
       example: auto
 
     - model_name: extraConfig
-      tf_name: extra_config
+      tf_name: freeform_config
       description: >-
         Additional raw configuration for policies that expose freeform
         configuration. This field is present in the supplied update schema

@@ -7,7 +7,7 @@ datasource:
   parent_model: interface_common
   category: manage
   doc_category: Interface Management
-  description: Reads Ethernet or VPC interfaces from Nexus Dashboard using the
+  description: Reads Ethernet, VPC, or Loopback interfaces from Nexus Dashboard using the
     common interface configuration model.
   attributes:
   - model_name: fabricName
@@ -25,13 +25,14 @@ datasource:
   - model_name: interfaceType
     tf_name: interface_type
     description: >-
-      Required interface type to return. Supported values are ethernet and vpc.
+      Required interface type to return. Supported values are ethernet, vpc, and loopback.
     type: String
     mandatory: true
     example: ethernet
     enum_values:
     - ethernet
     - vpc
+    - loopback
   - model_name: interfaceNames
     tf_name: interface_names
     description: Optional interface names to include; omit to return all interfaces
@@ -41,7 +42,7 @@ datasource:
   - model_name: interfaces
     tf_name: interfaces
     description: Interfaces keyed by interface name. Each entry contains common
-      Ethernet and VPC configuration attributes.
+      Ethernet, VPC, and Loopback configuration attributes.
     type: Map
     computed: true
     attributes:
@@ -141,7 +142,7 @@ datasource:
       - policy
       example: default
     - model_name: extraConfig
-      tf_name: extra_config
+      tf_name: freeform_config
       description: "Additional raw configuration appended to the interface. Computed Terraform output."
       type: String
       computed: true
@@ -644,6 +645,59 @@ datasource:
       - networkOS
       - policy
       example: '12345'
+    - model_name: routeMapTag
+      tf_name: route_map_tag
+      description: "Route-map tag associated with a Loopback interface. Computed Terraform output."
+      type: Int64
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 12345
+    - model_name: enablePim
+      tf_name: enable_pim
+      description: "Enable PIM sparse mode on an IOS-XE internal Loopback. Computed Terraform output."
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: secondaryIp
+      tf_name: secondary_ip
+      description: "Secondary IPv4 address on an IOS-XE underlay Loopback. Computed Terraform output."
+      type: String
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.3.0.2
+    - model_name: advertiseLoopback
+      tf_name: advertise_loopback
+      description: "Advertise the Loopback IP into the underlay. Computed Terraform output."
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: isServiceReflect
+      tf_name: is_service_reflect
+      description: "Use the Loopback as a service-reflection source. Computed Terraform output."
+      type: Bool
+      ndfc_type: bool
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
     - model_name: securityGroupProxy
       tf_name: security_group_proxy
       description: "Enable host group proxy functionality. Computed Terraform output."
@@ -942,6 +996,28 @@ datasource:
         type: Int64
         description: "Service provider VLAN ID (1-4094). Computed Terraform output."
         example: 200
+        computed: true
+    - model_name: secondaryIpList
+      tf_name: secondary_ip_list
+      description: "Secondary IPv4 addresses with prefix length for an ipfmLoopback policy. Order is preserved by ND. Computed Terraform output."
+      type: List
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: ip
+        tf_name: ip
+        type: String
+        description: "Secondary IPv4 address. Computed Terraform output."
+        example: 10.100.0.2
+        computed: true
+      - model_name: prefix
+        tf_name: prefix
+        type: Int64
+        description: "Subnet mask length (4-32). Computed Terraform output."
+        example: 30
         computed: true
     - model_name: copyDescription
       tf_name: copy_description

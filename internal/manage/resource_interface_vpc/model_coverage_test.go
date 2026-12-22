@@ -68,30 +68,18 @@ func alternateVpcScalarTypes(value any) any {
 func TestVpcPolicyFieldsRoundTrip(test *testing.T) {
 	policyType := reflect.TypeOf(resource_interface_common.NDFCNetworkOSPolicyValue{})
 	vpcType := reflect.TypeOf(InterfacesValue{})
-	commonFieldName := func(name string) string {
-		if name == "ExtraConfig" {
-			return "FreeformConfig"
-		}
-		return name
-	}
-	vpcFieldName := func(name string) string {
-		if name == "FreeformConfig" {
-			return "ExtraConfig"
-		}
-		return name
-	}
 	for index := 0; index < vpcType.NumField(); index++ {
 		field := vpcType.Field(index)
 		if field.PkgPath != "" || field.Name == "Mode" || field.Name == "NetworkOsType" || field.Name == "SwitchId" {
 			continue
 		}
-		if _, ok := policyType.FieldByName(commonFieldName(field.Name)); !ok {
+		if _, ok := policyType.FieldByName(field.Name); !ok {
 			test.Errorf("VPC policy field %s is missing from the common model", field.Name)
 		}
 	}
 	for index := 0; index < policyType.NumField(); index++ {
 		field := policyType.Field(index)
-		modelFieldName := vpcFieldName(field.Name)
+		modelFieldName := field.Name
 		if _, ok := vpcType.FieldByName(modelFieldName); !ok {
 			continue
 		}

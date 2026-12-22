@@ -21,18 +21,23 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/netascode/go-nd"
 )
 
 const ModuleKey = "manage"
 
+const dataSourceInterfaceType = "datasource"
+
 var supportedInterfaceTypes = []string{
 	"ethernet",
 	"vpc",
+	"loopback",
 }
 
 var (
-	_ datasource.DataSource              = &interfaceDataSource{}
-	_ datasource.DataSourceWithConfigure = &interfaceDataSource{}
+	_ datasource.DataSource                    = &interfaceDataSource{}
+	_ datasource.DataSourceWithConfigure       = &interfaceDataSource{}
+	_ resource_interface_common.InterfaceModel = (*InterfaceModel)(nil)
 )
 
 // NewInterfaceDataSource constructs the interface data source.
@@ -105,11 +110,49 @@ func (source *interfaceDataSource) Read(ctx context.Context, req datasource.Read
 		return
 	}
 
+	if source.manageClient == nil || source.manageClient.ApiClient == nil {
+		resp.Diagnostics.AddError("Manage Client Not Configured", "The manage client must be configured before reading interfaces.")
+		return
+	}
+
+	resource_interface_common.RscGetInterfaces(ctx, source.manageClient.ApiClient, &resp.Diagnostics, &data)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+// GetFabricName and GetInterfaceType make the datasource model compatible with
+// the shared interface handler dispatch. The datasource handler key is
+// intentionally distinct from resource interface types such as ethernet/vpc.
+func (data *InterfaceModel) GetFabricName() string {
+	return data.FabricName.ValueString()
+}
+
+func (data *InterfaceModel) GetInterfaceType() string {
+	return dataSourceInterfaceType
+}
+
+// DataSourceHandler overrides Read to list and filter interfaces for the
+// datasource. Other operations retain the shared default implementations.
+type DataSourceHandler struct {
+	resource_interface_common.DefaultInterfaceHandler
+}
+
+var _ resource_interface_common.InterfaceHandler = DataSourceHandler{}
+
+func (DataSourceHandler) Read(ctx context.Context, client *nd.Client, diagnostics *diag.Diagnostics, model resource_interface_common.InterfaceModel) bool {
+	data, ok := model.(*InterfaceModel)
+	if !ok {
+		diagnostics.AddError("Unexpected Interface Data Source Model", fmt.Sprintf("Expected *InterfaceModel, got %T.", model))
+		return false
+	}
+	modelData := data.GetModelData()
 	var interfaceNames []string
 	if !data.InterfaceNames.IsNull() && !data.InterfaceNames.IsUnknown() {
-		resp.Diagnostics.Append(data.InterfaceNames.ElementsAs(ctx, &interfaceNames, false)...)
-		if resp.Diagnostics.HasError() {
-			return
+		diagnostics.Append(data.InterfaceNames.ElementsAs(ctx, &interfaceNames, false)...)
+		if diagnostics.HasError() {
+			return false
 		}
 	}
 	requestedNames := make(map[string]struct{}, len(interfaceNames))
@@ -120,40 +163,29 @@ func (source *interfaceDataSource) Read(ctx context.Context, req datasource.Read
 		}
 	}
 
-	if source.manageClient == nil || source.manageClient.ApiClient == nil {
-		resp.Diagnostics.AddError("Manage Client Not Configured", "The manage client must be configured before reading interfaces.")
-		return
+	response := resource_interface_common.RscListInterfaces(ctx, client, diagnostics, modelData.FabricName, modelData.SwitchId)
+	if diagnostics.HasError() {
+		return false
 	}
-
-	response := resource_interface_common.RscListInterfaces(ctx, source.manageClient.ApiClient, &resp.Diagnostics, fabricName, switchID)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
 	var list interfaceListResponse
 	if err := json.Unmarshal(response, &list); err != nil {
-		resp.Diagnostics.AddError("Error Decoding Interfaces", fmt.Sprintf("Could not decode interface list for fabric %q and switch %q: %v", fabricName, switchID, err))
-		return
+		diagnostics.AddError("Error Decoding Interfaces", fmt.Sprintf("Could not decode interface list for fabric %q and switch %q: %v", modelData.FabricName, modelData.SwitchId, err))
+		return false
 	}
-
-	interfaces, err := selectInterfaces(list.Interfaces, interfaceType, requestedNames)
+	interfaces, err := selectInterfaces(list.Interfaces, modelData.InterfaceType, requestedNames)
 	if err != nil {
-		resp.Diagnostics.AddError("Error Decoding Interface", err.Error())
-		return
+		diagnostics.AddError("Error Decoding Interface", err.Error())
+		return false
 	}
-
 	result := resource_interface_common.NDFCInterfaceCommonModel{
-		FabricName:     fabricName,
-		SwitchId:       switchID,
-		InterfaceType:  interfaceType,
+		FabricName:     modelData.FabricName,
+		SwitchId:       modelData.SwitchId,
+		InterfaceType:  modelData.InterfaceType,
 		InterfaceNames: interfaceNames,
 		Interfaces:     interfaces,
 	}
-	resp.Diagnostics.Append(setInterfaceModelData(ctx, &data, &result)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	diagnostics.Append(setInterfaceModelData(ctx, data, &result)...)
+	return !diagnostics.HasError()
 }
 
 func selectInterfaces(rawInterfaces []json.RawMessage, interfaceType string, requestedNames map[string]struct{}) (map[string]resource_interface_common.NDFCInterfacesValue, error) {

@@ -24,6 +24,7 @@ import (
 var interfaceDataSourceTypes = []string{
 	"ethernet",
 	"vpc",
+	"loopback",
 }
 
 func TestAccInterfaceDataSourceValidSingleType(t *testing.T) {

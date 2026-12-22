@@ -8,8 +8,12 @@
 
 package datasource_interface
 
-import "terraform-provider-nd/internal/registry"
+import (
+	"terraform-provider-nd/internal/manage/resource_interface_common"
+	"terraform-provider-nd/internal/registry"
+)
 
 func init() {
+	resource_interface_common.RegisterInterfaceHandler(dataSourceInterfaceType, DataSourceHandler{})
 	registry.RegisterDataSource(ModuleKey, NewInterfaceDataSource)
 }
