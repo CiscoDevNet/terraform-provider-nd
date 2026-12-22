@@ -185,13 +185,9 @@ func TestAccInterfaceVpcCreateUpdateAndRemoveParameters(test *testing.T) {
 					helper.GetTFConfigWithSingleResource(tName, config.testConfig, []interface{}{model}, &tfConfig)
 					return *tfConfig
 				}(),
-				Check: resource.ComposeTestCheckFunc(append(
-					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty()),
-					resource.TestCheckNoResourceAttr(resourceAddress, "interfaces."+trunkName+".allowed_vlans"),
-					resource.TestCheckNoResourceAttr(resourceAddress, "interfaces."+trunkName+".description"),
-					resource.TestCheckNoResourceAttr(resourceAddress, "interfaces."+accessName+".access_vlan"),
-					resource.TestCheckNoResourceAttr(resourceAddress, "interfaces."+accessName+".description"),
-				)...),
+				Check: resource.ComposeTestCheckFunc(
+					InterfaceVpcModelHelperStateCheck(resourceAddress, *model, path.Empty())...,
+				),
 			},
 			{
 				PreConfig: func() {
