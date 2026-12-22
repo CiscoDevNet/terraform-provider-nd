@@ -40,7 +40,7 @@ type InterfacePortChannelEntry struct {
 	AdminState        *bool
 	Description       string
 	Mtu               string
-	ExtraConfig       string
+	FreeformConfig    string
 	Speed             string
 	DuplexMode        string
 	AccessVlan        *int64
@@ -90,7 +90,7 @@ func (e InterfacePortChannelEntry) toNDFCValue() resource_interface_common.NDFCI
 					AdminState:        e.AdminState,
 					Description:       e.Description,
 					Mtu:               e.Mtu,
-					ExtraConfig:       e.ExtraConfig,
+					FreeformConfig:    e.FreeformConfig,
 					Speed:             e.Speed,
 					DuplexMode:        e.DuplexMode,
 					AccessVlan:        e.AccessVlan,

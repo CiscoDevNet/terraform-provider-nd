@@ -35,8 +35,8 @@ resource "nd_interface_port_channel" "{{.RscName}}" {
             {{- if .Mtu}}
             mtu = "{{.Mtu}}"
             {{- end}}
-            {{- if .ExtraConfig}}
-            extra_config = "{{.ExtraConfig}}"
+            {{- if .FreeformConfig}}
+            freeform_config = "{{.FreeformConfig}}"
             {{- end}}
             {{- if .Speed}}
             speed = "{{.Speed}}"
