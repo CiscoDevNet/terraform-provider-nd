@@ -30,6 +30,7 @@ import (
 	"terraform-provider-nd/internal/manage/resource_fabric_common"
 	"terraform-provider-nd/internal/manage/resource_interface_common"
 	"terraform-provider-nd/internal/manage/resource_inventory_switch"
+	"terraform-provider-nd/internal/manage/resource_networks"
 	"terraform-provider-nd/internal/manage/resource_policy"
 	"terraform-provider-nd/internal/manage/resource_vpc_pair"
 	"terraform-provider-nd/internal/manage/resource_vrfs"
@@ -242,6 +243,20 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 			err = t.ExecuteTemplate(&output, "ND_POLICY_RSC", args)
 			if err != nil {
 				panic(fmt.Sprintf("Failed to execute ND_POLICY_RSC template: %v", err))
+			}
+
+		case *resource_networks.NDFCNetworksModel:
+			args["Networks"] = v
+			args["RscName"] = rscName
+			args["DependsOn"] = cfg["NetworksDependsOn"]
+			args["NetworkVrfFromExpression"] = cfg["NetworkVrfFromExpression"]
+			args["NetworkAttachmentSelectorFromExpression"] = cfg["NetworkAttachmentSelectorFromExpression"]
+			args["NetworkAttachmentSelectorExpressionValue"] = cfg["NetworkAttachmentSelectorExpressionValue"]
+			args["NetworkExplicitEmptyName"] = cfg["NetworkExplicitEmptyName"]
+			args["NetworkExplicitEmptyField"] = cfg["NetworkExplicitEmptyField"]
+			err = t.ExecuteTemplate(&output, "ND_NETWORKS_RSC", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_NETWORKS_RSC template: %v", err))
 			}
 
 		case *resource_local_user.NDFCLocalUserModel:

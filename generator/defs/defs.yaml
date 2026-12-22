@@ -10,6 +10,7 @@ files:
   - fabric_vxlan_ebgp.yaml
   - vpc_pair.yaml
   - vrfs.yaml
+  - networks.yaml
   - fabric_external.yaml
   - local_user.yaml
   - backup.yaml

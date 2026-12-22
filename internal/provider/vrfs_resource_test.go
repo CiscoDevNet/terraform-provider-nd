@@ -2365,364 +2365,165 @@ func TestAccVrfsResourceAttachmentCRUD(t *testing.T) {
 
 func TestAccVrfsResourceMultiVRFAttachmentCleanup(t *testing.T) {
 	t.Setenv("ND_MAX_RETRIES", "0")
-	cfg := helper.GetConfig("global")
-	if cfg.ND.Fabric == "" || cfg.ND.URL == "" || cfg.ND.User == "" || cfg.ND.Password == "" {
-		t.Fatal("nd.url, nd.user, nd.pwd, and nd.fabric must be set for the multi-VRF attachment cleanup acceptance test")
-	}
-	if len(cfg.ND.Switches) < 2 || cfg.ND.Switches[0] == "" || cfg.ND.Switches[1] == "" {
-		t.Skip("nd.switches must contain the first two switch serials for the multi-VRF attachment cleanup acceptance test")
-	}
-
-	setVRFsAcceptanceEnv(t, cfg)
-
-	client := newVRFsAcceptanceClient(t, cfg)
+	cfg, client, switchID := vrfsLifecycleSetup(t)
+	fabric := cfg.ND.Fabric
 	suffix := strings.ToUpper(acctest.RandStringFromCharSet(7, acctest.CharSetAlphaNum))
 	runPrefix := "TF_ACC_VRF_CLEAN_" + suffix + "_"
-	vrfNames := []string{runPrefix + "A", runPrefix + "B"}
-	switchID := cfg.ND.Switches[0]
-	t.Cleanup(func() {
-		sweepVRFsByPrefixForTest(t, client, cfg.ND.Fabric, runPrefix, cfg.ND.Switches[:2])
-	})
-	fabricPath := "/api/v1/manage/fabrics/" + url.PathEscape(cfg.ND.Fabric)
-	attachmentPath := fabricPath + "/vrfAttachments"
-	queryPath := attachmentPath + "/query"
-	previewPath := fabricPath + "/vrfActions/preview"
-	deployPath := fabricPath + "/vrfActions/deploy"
-	removePath := fabricPath + "/vrfActions/remove"
-	const (
-		multiGroupScheduling int32 = iota + 1
-		multiGroupCleanup
-	)
-	var proxyMode atomic.Int32
-	var holdFirstGroup atomic.Bool
-	var secondGroupSubmittedWhileFirstHeld atomic.Bool
-	var cleanupDetachSubmitted atomic.Bool
-	var cleanupRemoveSubmitted atomic.Bool
-	var scopeMu sync.Mutex
-	previewCounts := make(map[string]int)
-	deployCounts := make(map[string]int)
-	deployTimes := make(map[string][]time.Time)
-	// Cleanup must cross a post-submission pending observation and then a real
-	// terminal read before the definition remove is allowed through the proxy.
-	postDeployPending := make(map[string]bool)
-	postDeployTerminal := make(map[string]bool)
-	forcedSiblingTerminalQueries := 0
-	firstSubmissionOrder := make([]string, 0, len(vrfNames))
-	scopeErrors := make([]string, 0)
-	type cleanupQueryContextKey struct{}
-	queryContextKey := cleanupQueryContextKey{}
-	resetScopeObservations := func() {
-		scopeMu.Lock()
-		defer scopeMu.Unlock()
-		clear(previewCounts)
-		clear(deployCounts)
-		clear(deployTimes)
-		clear(postDeployPending)
-		clear(postDeployTerminal)
-		forcedSiblingTerminalQueries = 0
-		firstSubmissionOrder = firstSubmissionOrder[:0]
-		scopeErrors = scopeErrors[:0]
-	}
-	readBody := func(req *http.Request, target any) error {
-		body, err := io.ReadAll(req.Body)
-		if err != nil {
-			return err
-		}
-		req.Body = io.NopCloser(bytes.NewReader(body))
-		req.ContentLength = int64(len(body))
-		return json.Unmarshal(body, target)
-	}
-	readQueryVRF := func(req *http.Request) string {
-		var payload struct {
-			VRFNames []string `json:"vrfNames"`
-		}
-		if err := readBody(req, &payload); err != nil || len(payload.VRFNames) != 1 {
-			return ""
-		}
-		return payload.VRFNames[0]
-	}
-	recordDeploymentScope := func(req *http.Request) string {
-		var payload struct {
-			VRFNames  []string `json:"vrfNames"`
-			SwitchIDs []string `json:"switchIds"`
-		}
-		err := readBody(req, &payload)
-		name := ""
-		if len(payload.VRFNames) == 1 {
-			name = payload.VRFNames[0]
-		}
-		scopeMu.Lock()
-		defer scopeMu.Unlock()
-		if err != nil || !slices.Contains(vrfNames, name) || len(payload.SwitchIDs) != 1 || payload.SwitchIDs[0] != switchID {
-			scopeErrors = append(scopeErrors, fmt.Sprintf("%s received non-exact scope: vrfs=%v switches=%v error=%v", req.URL.EscapedPath(), payload.VRFNames, payload.SwitchIDs, err))
-		}
-		counts := previewCounts
-		if req.URL.EscapedPath() == deployPath {
-			counts = deployCounts
-		}
-		if req.URL.EscapedPath() == deployPath && counts[name] == 0 {
-			firstSubmissionOrder = append(firstSubmissionOrder, name)
-		}
-		if req.URL.EscapedPath() == deployPath {
-			deployTimes[name] = append(deployTimes[name], time.Now())
-		}
-		counts[name]++
-		if req.URL.EscapedPath() == deployPath && proxyMode.Load() == multiGroupScheduling {
-			if name == vrfNames[1] && holdFirstGroup.Load() {
-				secondGroupSubmittedWhileFirstHeld.Store(true)
-			}
-			if name == vrfNames[0] && deployCounts[vrfNames[0]] >= 2 {
-				holdFirstGroup.Store(false)
-			}
-		}
-		return name
-	}
-	queryResponse := func(w http.ResponseWriter, vrfName string, attached bool, status string) {
-		writeVRFsProxyJSON(w, http.StatusOK, map[string]any{
-			"attachments": []map[string]any{{
-				"vrfName": vrfName, "switchId": switchID, "attach": attached,
-				"status": status, "extraConfig": "", "instanceValues": map[string]any{},
-			}},
-			"meta": map[string]any{"counts": map[string]int{"remaining": 0, "total": 1}},
-		})
+	names := []string{runPrefix + "A", runPrefix + "B"}
+	t.Cleanup(func() { sweepVRFsByPrefixForTest(t, client, fabric, runPrefix, []string{switchID}) })
+	fabricPath := "/api/v1/manage/fabrics/" + url.PathEscape(fabric)
+	queryPath, previewPath := fabricPath+"/vrfAttachments/query", fabricPath+"/vrfActions/preview"
+	deployPath, removePath := fabricPath+"/vrfActions/deploy", fabricPath+"/vrfActions/remove"
+	type queryScopeKey struct{}
+	var trace struct {
+		sync.Mutex
+		cleanup                bool
+		active                 bool
+		previews, deploys      [][]string
+		deployTimes            []time.Time
+		pendingAfterDeployment bool
+		terminalAfterPending   bool
+		removed                bool
+		problems               []string
 	}
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
-		if req.Method != http.MethodPost {
+		trace.Lock()
+		defer trace.Unlock()
+		if !trace.active || req.Method != http.MethodPost {
 			return false
 		}
-		requestPath := req.URL.EscapedPath()
-		if requestPath == queryPath {
-			vrfName := readQueryVRF(req)
-			if proxyMode.Load() == multiGroupScheduling && vrfName == vrfNames[0] &&
-				holdFirstGroup.Load() {
-				scopeMu.Lock()
-				submitted := deployCounts[vrfName] != 0
-				scopeMu.Unlock()
-				if submitted {
-					queryResponse(w, vrfName, true, "pending")
+		switch req.URL.EscapedPath() {
+		case removePath:
+			if trace.cleanup {
+				trace.removed = true
+				if !trace.terminalAfterPending {
+					trace.problems = append(trace.problems, "definition removal preceded terminal detach observation")
+					http.Error(w, "fixture requires terminal cleanup", http.StatusConflict)
 					return true
 				}
 			}
-			if proxyMode.Load() == multiGroupScheduling && vrfName == vrfNames[1] {
-				scopeMu.Lock()
-				forceTerminal := deployCounts[vrfName] != 0
-				if forceTerminal {
-					forcedSiblingTerminalQueries++
-				}
-				scopeMu.Unlock()
-				if forceTerminal {
-					queryResponse(w, vrfName, true, "deployed")
-					return true
-				}
+		case previewPath, deployPath, queryPath:
+			scope, leaves, err := readVRFDeploymentScopeForTest(req)
+			if req.URL.EscapedPath() == queryPath && len(leaves) == 0 {
+				return false // Keep normal discovery and refresh authoritative.
 			}
-			if proxyMode.Load() == multiGroupCleanup && cleanupDetachSubmitted.Load() &&
-				slices.Contains(vrfNames, vrfName) {
-				scopeMu.Lock()
-				submitted := deployCounts[vrfName] != 0
-				forcePendingAfterDeploy := submitted && !postDeployPending[vrfName]
-				if forcePendingAfterDeploy {
-					postDeployPending[vrfName] = true
-				}
-				scopeMu.Unlock()
-				if !submitted || forcePendingAfterDeploy {
-					queryResponse(w, vrfName, false, "pending")
-					return true
-				}
-				*req = *req.WithContext(context.WithValue(req.Context(), queryContextKey, vrfName))
+			slices.Sort(scope)
+			if err != nil || !slices.Equal(leaves, []string{switchID}) ||
+				(!slices.Equal(scope, names) && !slices.Equal(scope, names[:1]) && !slices.Equal(scope, names[1:])) {
+				trace.problems = append(trace.problems, "query, preview or deploy requested an invalid scope")
+				return false
 			}
-			return false
+			switch req.URL.EscapedPath() {
+			case queryPath:
+				*req = *req.WithContext(context.WithValue(req.Context(), queryScopeKey{}, scope))
+			case previewPath:
+				trace.previews = append(trace.previews, scope)
+			case deployPath:
+				trace.deploys = append(trace.deploys, scope)
+				trace.deployTimes = append(trace.deployTimes, time.Now())
+			}
 		}
-		if requestPath == attachmentPath && proxyMode.Load() == multiGroupCleanup {
-			var payload struct {
-				Attachments []struct {
-					Attach bool `json:"attach"`
-				} `json:"attachments"`
-			}
-			if err := readBody(req, &payload); err == nil && len(payload.Attachments) == len(vrfNames) {
-				allDetached := true
-				for _, attachment := range payload.Attachments {
-					allDetached = allDetached && !attachment.Attach
-				}
-				cleanupDetachSubmitted.Store(allDetached)
-			}
-			return false
-		}
-		if requestPath == removePath && proxyMode.Load() == multiGroupCleanup {
-			scopeMu.Lock()
-			allowRemove := true
-			if !cleanupDetachSubmitted.Load() {
-				scopeErrors = append(scopeErrors, "definition remove was sent before both detach rows were accepted")
-				allowRemove = false
-			}
-			for _, vrfName := range vrfNames {
-				if deployCounts[vrfName] == 0 || !postDeployPending[vrfName] || !postDeployTerminal[vrfName] {
-					scopeErrors = append(scopeErrors, fmt.Sprintf("definition remove preceded terminal cleanup observation for %q", vrfName))
-					allowRemove = false
-				}
-			}
-			if allowRemove {
-				cleanupRemoveSubmitted.Store(true)
-			}
-			scopeMu.Unlock()
-			if !allowRemove {
-				http.Error(w, "cleanup definitions are not terminal", http.StatusConflict)
-				return true
-			}
-			return false
-		}
-		if requestPath != previewPath && requestPath != deployPath {
-			return false
-		}
-		recordDeploymentScope(req)
 		return false
 	}, func(resp *http.Response) error {
-		if proxyMode.Load() != multiGroupCleanup || resp.StatusCode != http.StatusOK ||
-			resp.Request.Method != http.MethodPost || resp.Request.URL.EscapedPath() != queryPath {
+		scope, tracked := resp.Request.Context().Value(queryScopeKey{}).([]string)
+		if !tracked || resp.StatusCode != http.StatusOK {
 			return nil
 		}
-		vrfName, _ := resp.Request.Context().Value(queryContextKey).(string)
-		if !slices.Contains(vrfNames, vrfName) {
+		trace.Lock()
+		defer trace.Unlock()
+		return mutateVRFsProxyJSON(resp, func(body map[string]any) error {
+			rows, ok := body["attachments"].([]any)
+			if !ok {
+				return fmt.Errorf("VRF batch query omitted rows")
+			}
+			if trace.cleanup && (len(trace.deploys) == 0 || !trace.pendingAfterDeployment) {
+				// ND can remove an attachment that never reached the device
+				// before a cleanup deploy. Model a real pending removal.
+				rows = make([]any, 0, len(scope))
+				for _, name := range scope {
+					rows = append(rows, map[string]any{"vrfName": name, "switchId": switchID, "attach": false, "status": "pending"})
+				}
+				body["attachments"] = rows
+				body["meta"] = map[string]any{"counts": map[string]int{"total": len(rows), "remaining": 0}}
+				delete(body, "metadata")
+				trace.pendingAfterDeployment = len(trace.deploys) != 0
+				return nil
+			}
+			terminal := trace.cleanup
+			for _, raw := range rows {
+				row, ok := raw.(map[string]any)
+				if !ok {
+					return fmt.Errorf("VRF batch query returned a malformed row")
+				}
+				if !trace.cleanup && len(trace.deploys) == 1 && row["vrfName"] == names[0] && row["switchId"] == switchID {
+					row["status"] = "pending"
+				}
+				if row["attach"] != false || row["status"] != "notApplicable" {
+					terminal = false
+				}
+			}
+			if terminal && trace.pendingAfterDeployment && slices.Equal(scope, names) {
+				trace.terminalAfterPending = true
+			}
 			return nil
-		}
-		originalBody := resp.Body
-		body, err := io.ReadAll(originalBody)
-		if err != nil {
-			_ = originalBody.Close()
-			return err
-		}
-		if err := originalBody.Close(); err != nil {
-			return err
-		}
-		resp.Body = io.NopCloser(bytes.NewReader(body))
-		var envelope vrfsAttachmentResponse
-		if err := json.Unmarshal(body, &envelope); err != nil {
-			return err
-		}
-		terminal := true
-		for _, attachment := range envelope.Attachments {
-			if attachment.VRFName != vrfName || attachment.SwitchID != switchID {
-				continue
-			}
-			if attachment.Attach == nil || *attachment.Attach || attachment.Status != "notApplicable" {
-				terminal = false
-			}
-		}
-		if terminal {
-			scopeMu.Lock()
-			if postDeployPending[vrfName] && deployCounts[vrfName] != 0 {
-				postDeployTerminal[vrfName] = true
-			}
-			scopeMu.Unlock()
-		}
-		return nil
+		})
 	})
 	t.Setenv("TF_VAR_nd_url", proxy.URL)
-	t.Setenv("TF_VAR_nd_insecure", "true")
+	t.Setenv("TF_VAR_nd_insecure", "true") // The loopback proxy uses its ephemeral test certificate.
 
+	begin := func(cleanup bool) func() {
+		return func() {
+			trace.Lock()
+			defer trace.Unlock()
+			trace.active, trace.cleanup = true, cleanup
+			trace.previews, trace.deploys, trace.deployTimes, trace.problems = nil, nil, nil, nil
+		}
+	}
+	verify := func(cleanup bool) resource.TestCheckFunc {
+		return func(_ *terraform.State) error {
+			trace.Lock()
+			defer trace.Unlock()
+			trace.active = false
+			expected := [][]string{names}
+			if !cleanup {
+				expected = append(expected, names[:1])
+			}
+			if len(trace.problems) != 0 || !slices.EqualFunc(trace.previews, expected, slices.Equal[[]string]) ||
+				!slices.EqualFunc(trace.deploys, expected, slices.Equal[[]string]) {
+				return fmt.Errorf("unexpected VRF batch actions: previews=%v deploys=%v problems=%v", trace.previews, trace.deploys, trace.problems)
+			}
+			if !cleanup && trace.deployTimes[1].Sub(trace.deployTimes[0]) < 49*time.Second {
+				return fmt.Errorf("VRF batch retried before the idle interval")
+			}
+			if cleanup && (!trace.pendingAfterDeployment || !trace.terminalAfterPending || !trace.removed) {
+				return fmt.Errorf("VRF batch delete skipped pending or terminal cleanup evidence")
+			}
+			return nil
+		}
+	}
 	var stepCount int
 	configMap := map[string]string{"RscName": "attachment_crud", "UseProviderVariables": "true"}
-	attachedModel := vrfsMultiAttachmentModel(cfg.ND.Fabric, vrfNames, switchID, true)
+	attachedModel := vrfsMultiAttachmentModel(fabric, names, switchID, true)
 	var emptyModel *resource_vrfs.NDFCVrfsModel
-	helper.GenerateVrfsObject(&emptyModel, cfg.ND.Fabric, true, map[string]resource_vrfs.NDFCVrfsValue{})
+	helper.GenerateVrfsObject(&emptyModel, fabric, true, map[string]resource_vrfs.NDFCVrfsValue{})
 	attached := vrfsConfigForStep(t, &stepCount, configMap, attachedModel)
 	empty := vrfsConfigForStep(t, &stepCount, configMap, emptyModel)
-	checkScheduling := func(_ *terraform.State) error {
-		scopeMu.Lock()
-		defer scopeMu.Unlock()
-		if len(scopeErrors) != 0 {
-			return errors.New(strings.Join(scopeErrors, "; "))
-		}
-		if secondGroupSubmittedWhileFirstHeld.Load() {
-			return errors.New("overlapping VRF group was submitted before the earlier same-switch group converged")
-		}
-		if !slices.Equal(firstSubmissionOrder, vrfNames) {
-			return fmt.Errorf("VRF groups were not admitted in deterministic order: got=%v want=%v", firstSubmissionOrder, vrfNames)
-		}
-		if previewCounts[vrfNames[0]] < 2 || deployCounts[vrfNames[0]] < 2 {
-			return fmt.Errorf("stalled VRF group did not retry locally: previews=%d deploys=%d", previewCounts[vrfNames[0]], deployCounts[vrfNames[0]])
-		}
-		if attempts := deployTimes[vrfNames[0]]; len(attempts) < 2 || attempts[1].Sub(attempts[0]) < 49*time.Second {
-			return fmt.Errorf("stalled VRF group retried before the 49-second no-progress boundary: %v", attempts)
-		}
-		if previewCounts[vrfNames[1]] != 1 || deployCounts[vrfNames[1]] != 1 {
-			return fmt.Errorf("converged sibling VRF was resubmitted: previews=%d deploys=%d", previewCounts[vrfNames[1]], deployCounts[vrfNames[1]])
-		}
-		if forcedSiblingTerminalQueries == 0 {
-			return errors.New("converged sibling VRF never reached the submitted terminal phase")
-		}
-		return nil
-	}
-	checkCleanupSubmissions := func(_ *terraform.State) error {
-		scopeMu.Lock()
-		defer scopeMu.Unlock()
-		if len(scopeErrors) != 0 {
-			return errors.New(strings.Join(scopeErrors, "; "))
-		}
-		for _, vrfName := range vrfNames {
-			if previewCounts[vrfName] == 0 || deployCounts[vrfName] == 0 {
-				return fmt.Errorf("cleanup omitted VRF %q: previews=%d deploys=%d", vrfName, previewCounts[vrfName], deployCounts[vrfName])
-			}
-			if !postDeployPending[vrfName] {
-				return fmt.Errorf("cleanup did not observe forced post-deploy pending state for %q", vrfName)
-			}
-			if !postDeployTerminal[vrfName] {
-				return fmt.Errorf("cleanup did not observe terminal detached state for %q", vrfName)
-			}
-		}
-		if !cleanupRemoveSubmitted.Load() {
-			return errors.New("cleanup did not remove definitions after attachment convergence")
-		}
-		proxyMode.Store(0)
-		return nil
-	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t, "vrfs")
-			requireVRFsSwitchReady(t, client, cfg.ND.Fabric, switchID)
+			requireVRFsSwitchReady(t, client, fabric, switchID)
 		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		CheckDestroy:             checkVRFsAbsent(client, cfg.ND.Fabric, vrfNames...),
+		CheckDestroy:             checkVRFsAbsent(client, fabric, names...),
 		Steps: []resource.TestStep{
-			{
-				PreConfig: func() {
-					resetScopeObservations()
-					holdFirstGroup.Store(true)
-					secondGroupSubmittedWhileFirstHeld.Store(false)
-					proxyMode.Store(multiGroupScheduling)
-				},
-				Config: attached,
-				Check: composeVRFsChecks(
-					VrfsModelHelperStateCheck(vrfsAttachmentResourceName, *attachedModel, path.Empty()),
-					checkScheduling,
-					checkVRFAttachment(client, cfg.ND.Fabric, vrfNames[0], switchID, true, "", "deployed"),
-				),
-			},
-			{
-				PreConfig: func() {
-					// Stop the synthetic scheduling responses and prove that both exact
-					// controller rows really reached the prior deploy's terminal state
-					// before cleanup begins.
-					proxyMode.Store(0)
-					requireVRFAttachmentsTerminalForTest(t, client, cfg.ND.Fabric, vrfNames, switchID, true, "deployed")
-					resetScopeObservations()
-					cleanupDetachSubmitted.Store(false)
-					cleanupRemoveSubmitted.Store(false)
-					proxyMode.Store(multiGroupCleanup)
-				},
-				Config: empty,
-				Check: composeVRFsChecks(
-					VrfsModelHelperStateCheck(vrfsAttachmentResourceName, *emptyModel, path.Empty()),
-					resource.TestCheckResourceAttr(vrfsAttachmentResourceName, "vrfs.%", "0"),
-					checkCleanupSubmissions,
-					checkVRFsAbsent(client, cfg.ND.Fabric, vrfNames...),
-				),
-			},
-			{
-				Config:             empty,
-				PlanOnly:           true,
-				ExpectNonEmptyPlan: false,
-			},
+			{Config: attached, PreConfig: begin(false), Check: resource.ComposeTestCheckFunc(
+				verify(false),
+				checkVRFAttachment(client, fabric, names[0], switchID, true, "", "deployed"),
+				checkVRFAttachment(client, fabric, names[1], switchID, true, "", "deployed"),
+			)},
+			{Config: empty, PreConfig: begin(true), Check: resource.ComposeTestCheckFunc(verify(true), checkVRFsAbsent(client, fabric, names...))},
+			{Config: empty, PlanOnly: true},
 		},
 	})
 }
@@ -2755,15 +2556,12 @@ func TestAccVrfsResourceSameFabricWorkflowReservation(t *testing.T) {
 	queryPath := fabricPath + "/vrfAttachments/query"
 	previewPath := fabricPath + "/vrfActions/preview"
 	deployPath := fabricPath + "/vrfActions/deploy"
-	inventoryPath := fabricPath + "/switches"
 	var proxyEnabled atomic.Bool
 	proxyEnabled.Store(true)
 	var observationMu sync.Mutex
 	workflowOwner := ""
-	ownerTerminal := false
-	ownerSyncAt := time.Time{}
-	ownerPendingObservations := 0
-	ownerSyncObservations := 0
+	ownerTerminalAt := time.Time{}
+	ownerObservations := 0
 	scopeErrors := make([]string, 0)
 	previewCounts := make(map[string]int)
 	deployCounts := make(map[string]int)
@@ -2864,30 +2662,6 @@ func TestAccVrfsResourceSameFabricWorkflowReservation(t *testing.T) {
 			return false
 		}
 		requestPath := req.URL.EscapedPath()
-		if req.Method == http.MethodGet && requestPath == inventoryPath {
-			observationMu.Lock()
-			if !ownerTerminal || !ownerSyncAt.IsZero() {
-				observationMu.Unlock()
-				return false
-			}
-			ownerSyncObservations++
-			serial := switchByVRF[workflowOwner]
-			status := "inSync"
-			first := ownerSyncObservations == 1
-			if first {
-				status = "pending"
-			} else {
-				ownerSyncAt = time.Now()
-			}
-			observationMu.Unlock()
-			if first {
-				startWrite(cfg.ND.Fabric, http.MethodPost)
-			}
-			writeVRFsProxyJSON(w, http.StatusOK, map[string]any{
-				"switches": []map[string]any{{"serialNumber": serial, "additionalData": map[string]any{"configSyncStatus": status}}},
-			})
-			return true
-		}
 		if req.Method != http.MethodPost {
 			return false
 		}
@@ -2941,16 +2715,19 @@ func TestAccVrfsResourceSameFabricWorkflowReservation(t *testing.T) {
 			ownerSubmitted := deployCounts[vrfName] != 0
 			otherSubmitted := deployCounts[vrfName] != 0 && vrfName != workflowOwner
 			if isOwner && ownerSubmitted {
-				ownerPendingObservations++
-				first := ownerPendingObservations == 1
+				ownerObservations++
+				first := ownerObservations == 1
 				status := "pending"
-				if ownerPendingObservations >= 3 {
+				if ownerObservations >= 3 {
 					status = "deployed"
-					ownerTerminal = true
+					if ownerTerminalAt.IsZero() {
+						ownerTerminalAt = time.Now()
+					}
 				}
 				observationMu.Unlock()
 				if first {
 					startWrite(cfg.ND.Fabric, http.MethodPut)
+					startWrite(cfg.ND.Fabric, http.MethodPost)
 					startWrite(otherFabric, http.MethodPut)
 				}
 				writeQueryResponse(w, vrfName, switchID, status)
@@ -3032,18 +2809,15 @@ func TestAccVrfsResourceSameFabricWorkflowReservation(t *testing.T) {
 		if workflowOwner == "" {
 			return errors.New("no attachment workflow acquired the fabric reservation")
 		}
-		if ownerPendingObservations < 3 || !ownerTerminal {
-			return fmt.Errorf("the first workflow did not cross the synthetic nonconverged barrier: observations=%d terminal=%t", ownerPendingObservations, ownerTerminal)
-		}
-		if ownerSyncObservations < 2 || ownerSyncAt.IsZero() {
-			return errors.New("the first workflow did not poll from pending through final switch synchronization")
+		if ownerObservations < 3 || ownerTerminalAt.IsZero() {
+			return fmt.Errorf("the first workflow did not poll the exact attachment from pending to deployed: observations=%d", ownerObservations)
 		}
 		for _, operation := range []string{"same-fabric PUT", "same-fabric POST"} {
-			if written := probeWrites[operation]; written.IsZero() || written.Before(ownerSyncAt) {
-				return fmt.Errorf("%s must reach the controller after final switch synchronization", operation)
+			if written := probeWrites[operation]; written.IsZero() || written.Before(ownerTerminalAt) {
+				return fmt.Errorf("%s must reach the controller after terminal attachment convergence", operation)
 			}
 		}
-		if written := probeWrites["other-fabric PUT"]; written.IsZero() || !written.Before(ownerSyncAt) {
+		if written := probeWrites["other-fabric PUT"]; written.IsZero() || !written.Before(ownerTerminalAt) {
 			return errors.New("the other-fabric PUT did not reach the controller while deployment was in progress")
 		}
 		for _, vrfName := range vrfNames {
@@ -3055,10 +2829,10 @@ func TestAccVrfsResourceSameFabricWorkflowReservation(t *testing.T) {
 		if otherName == workflowOwner {
 			otherName = vrfNames[1]
 		}
-		if firstPreviewAt[otherName].Before(ownerSyncAt) {
-			return errors.New("the second workflow preview preceded final switch synchronization of the first workflow")
+		if firstPreviewAt[otherName].Before(ownerTerminalAt) {
+			return errors.New("the second workflow preview preceded terminal attachment convergence of the first workflow")
 		}
-		if written := attachmentWriteAt[otherName]; written.IsZero() || (!written.Before(firstPreviewAt[workflowOwner]) && written.Before(ownerSyncAt)) {
+		if written := attachmentWriteAt[otherName]; written.IsZero() || (!written.Before(firstPreviewAt[workflowOwner]) && written.Before(ownerTerminalAt)) {
 			return errors.New("the second resource attachment write overlapped the first workflow's deployment")
 		}
 		return nil
@@ -4029,12 +3803,10 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 	previewPath, deployPath := fabricPath+"/vrfActions/preview", fabricPath+"/vrfActions/deploy"
 	var scopeMu sync.Mutex
 	var expectedScopes map[string][]string
-	var seenScopes map[[2]string]struct{}
+	var seenScopes map[[3]string]struct{}
 	var rejectedScope bool
-	var expectedSwitches map[string]struct{}
-	var pendingReads map[string]int
-	var inventoryReads int
-	var rejectPreview, rejectDefinition string
+	var pendingConfigReads int
+	var rejectDeploy, rejectDefinition string
 	var rejectedDefinitionWrites int
 	var retryOnly bool
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
@@ -4055,39 +3827,8 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 			http.Error(w, "scope switch retry fixture blocked an unexpected write", http.StatusBadRequest)
 			return true
 		}
-		if req.Method == http.MethodGet {
-			if endpoint == fabricPath+"/switches" && len(seenScopes) > 0 {
-				inventoryReads++
-				for serial := range expectedSwitches {
-					if pendingReads[serial] == 0 {
-						rejectedScope = true
-					}
-				}
-				statusA := "inSync"
-				if inventoryReads == 1 {
-					// Pending config can be empty on a switch that still reports outOfSync.
-					statusA = "outOfSync"
-				}
-				statusB := "outOfSync"
-				if _, selected := expectedSwitches[serialB]; selected {
-					statusB = "inSync"
-				}
-				writeVRFSyncInventory(w, map[string]string{serialA: statusA, serialB: statusB})
-				return true
-			}
-			for _, serial := range []string{serialA, serialB} {
-				if endpoint != fabricPath+"/switches/"+url.PathEscape(serial)+"/pendingConfig" {
-					continue
-				}
-				if _, selected := expectedSwitches[serial]; !selected || len(seenScopes) != 2*len(expectedScopes) {
-					rejectedScope = true
-					http.Error(w, "deploy scope fixture blocked an unexpected switch refresh", http.StatusBadRequest)
-					return true
-				}
-				pendingReads[serial]++
-				writeVRFsProxyJSON(w, http.StatusOK, map[string]any{"pendingConfigs": []string{}})
-				return true
-			}
+		if req.Method == http.MethodGet && strings.HasPrefix(endpoint, fabricPath+"/switches/") && strings.HasSuffix(endpoint, "/pendingConfig") {
+			pendingConfigReads++
 		}
 		if req.Method != http.MethodPost || endpoint != previewPath && endpoint != deployPath && endpoint != fabricPath+"/vrfAttachments" {
 			return false
@@ -4120,23 +3861,25 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 			}
 			return false
 		}
-		if len(scope.VRFNames) != 1 || !slices.Equal(scope.SwitchIDs, expectedScopes[scope.VRFNames[0]]) || len(scope.SwitchIDs) == 0 {
+		if len(scope.VRFNames) == 0 || len(scope.SwitchIDs) == 0 {
 			rejectedScope = true
 			http.Error(w, "deploy scope fixture blocked an unexpected VRF or switch set", http.StatusBadRequest)
 			return true
 		}
-		key := [2]string{endpoint, scope.VRFNames[0]}
-		if _, duplicate := seenScopes[key]; duplicate {
-			rejectedScope = true
-			http.Error(w, "deploy scope fixture blocked a duplicate submission", http.StatusBadRequest)
-			return true
-		}
-		seenScopes[key] = struct{}{}
-		if rejectPreview == scope.VRFNames[0] {
-			if endpoint == deployPath {
-				rejectedScope = true
+		for _, name := range scope.VRFNames {
+			for _, serial := range scope.SwitchIDs {
+				key := [3]string{endpoint, name, serial}
+				_, duplicate := seenScopes[key]
+				if duplicate || !slices.Contains(expectedScopes[name], serial) {
+					rejectedScope = true
+					http.Error(w, "deploy scope fixture blocked a duplicate or unselected pair", http.StatusBadRequest)
+					return true
+				}
+				seenScopes[key] = struct{}{}
 			}
-			writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]any{"message": "injected VRF deployment preview rejection"})
+		}
+		if endpoint == deployPath && slices.Contains(scope.VRFNames, rejectDeploy) {
+			writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]any{"message": "injected VRF deploy rejection"})
 			return true
 		}
 		return false
@@ -4154,19 +3897,18 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 		if rejectedScope {
 			return fmt.Errorf("deploy scope fixture received an invalid or duplicate submission")
 		}
-		if len(expected) != 0 && rejectPreview == "" && (inventoryReads != 2 || pendingReads[serialA] != 2) {
-			return fmt.Errorf("deploy scope did not refresh and recheck the out-of-sync selected switch: inventory=%d pending=%v", inventoryReads, pendingReads)
+		if pendingConfigReads != 0 {
+			return fmt.Errorf("deploy scope made %d pending configuration reads", pendingConfigReads)
 		}
-		if _, selected := expectedSwitches[serialB]; selected && rejectPreview == "" && pendingReads[serialB] != 1 {
-			return fmt.Errorf("deploy scope did not refresh the other selected switch exactly once: %v", pendingReads)
-		}
-		for name := range expected {
+		for name, serials := range expected {
 			for _, endpoint := range []string{previewPath, deployPath} {
-				if name == rejectPreview && endpoint == deployPath {
+				if name == rejectDeploy && endpoint == previewPath {
 					continue
 				}
-				if _, found := seenScopes[[2]string{endpoint, name}]; !found {
-					return fmt.Errorf("expected %s for VRF %q", endpoint, name)
+				for _, serial := range serials {
+					if _, found := seenScopes[[3]string{endpoint, name, serial}]; !found {
+						return fmt.Errorf("expected %s for VRF %q and switch %q", endpoint, name, serial)
+					}
 				}
 			}
 		}
@@ -4177,19 +3919,12 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 			scopeMu.Lock()
 			defer scopeMu.Unlock()
 			expectedScopes = expected
-			seenScopes = make(map[[2]string]struct{})
+			seenScopes = make(map[[3]string]struct{})
 			rejectedScope = false
-			rejectPreview, rejectDefinition = "", ""
+			rejectDeploy, rejectDefinition = "", ""
 			rejectedDefinitionWrites = 0
 			retryOnly = false
-			expectedSwitches = make(map[string]struct{})
-			for _, serials := range expected {
-				for _, serial := range serials {
-					expectedSwitches[serial] = struct{}{}
-				}
-			}
-			pendingReads = make(map[string]int)
-			inventoryReads = 0
+			pendingConfigReads = 0
 		}
 		step.Check = resource.ComposeTestCheckFunc(checkScopes, step.Check)
 		return step
@@ -4350,7 +4085,7 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 			startSeed()
 			scopeMu.Lock()
 			defer scopeMu.Unlock()
-			rejectPreview = excluded
+			rejectDeploy = excluded
 		}
 		// Reject the definition update before a new deployment policy is saved.
 		failedSwitch := withScopes(resource.TestStep{
@@ -4386,9 +4121,7 @@ func TestAccVrfsResourceDeployScopesManagementIP(t *testing.T) {
 			scopeMu.Lock()
 			defer scopeMu.Unlock()
 			retryOnly = true
-			// The first apply deployed the selected pair but could not verify its
-			// switch after the sibling failed. Only the sibling is redeployed.
-			expectedSwitches[serialA] = struct{}{}
+
 		}
 
 		resource.Test(t, resource.TestCase{
@@ -5740,13 +5473,17 @@ func TestAccVrfsResourceDetachRecovery(t *testing.T) {
 	fabricName := cfg.ND.Fabric
 	const freeform = "! Terraform detach recovery"
 	fabricPath := "/api/v1/manage/fabrics/" + fabricName
+	deployPath := fabricPath + "/vrfActions/deploy"
 	previewPath, attachmentPath := fabricPath+"/vrfActions/preview", fabricPath+"/vrfAttachments"
 	var previewFailures atomic.Int32
-	var detachCount atomic.Int32
+	var detachCount, cleanupDeploys, cleanupPreviews, wantDeploys atomic.Int32
 	var holdDetachStatus atomic.Bool
 	failPreview := func(count int32) {
 		previewFailures.Store(count)
 		detachCount.Store(0)
+		cleanupDeploys.Store(0)
+		cleanupPreviews.Store(0)
+		wantDeploys.Store(count + 1)
 		holdDetachStatus.Store(true)
 	}
 	// ND can complete a detach before it needs another deploy. Keep this
@@ -5761,9 +5498,16 @@ func TestAccVrfsResourceDetachRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
-		if req.Method != http.MethodPost || req.URL.Path != previewPath {
+		if req.Method != http.MethodPost || !holdDetachStatus.Load() || detachCount.Load() == 0 {
 			return false
 		}
+		if req.URL.Path == deployPath {
+			cleanupDeploys.Add(1)
+		}
+		if req.URL.Path != previewPath {
+			return false
+		}
+		cleanupPreviews.Add(1)
 		left := previewFailures.Load()
 		if left > 0 && previewFailures.CompareAndSwap(left, left-1) {
 			http.Error(w, "injected transient VRF cleanup preview failure", http.StatusServiceUnavailable)
@@ -5808,8 +5552,10 @@ func TestAccVrfsResourceDetachRecovery(t *testing.T) {
 	)
 	checkDetached := resource.ComposeTestCheckFunc(
 		func(_ *terraform.State) error {
-			if previewFailures.Load() != 0 || detachCount.Load() != 1 {
-				return fmt.Errorf("cleanup must retry preview without repeating detach")
+			if previewFailures.Load() != 0 || detachCount.Load() != 1 ||
+				cleanupDeploys.Load() != wantDeploys.Load() || cleanupPreviews.Load() != cleanupDeploys.Load() {
+				return fmt.Errorf("cleanup must preview each accepted deploy without repeating detach: deploys=%d previews=%d detaches=%d",
+					cleanupDeploys.Load(), cleanupPreviews.Load(), detachCount.Load())
 			}
 			return nil
 		},
@@ -5836,11 +5582,11 @@ func TestAccVrfsResourceDetachRecovery(t *testing.T) {
 			{Config: detached, PlanOnly: true},
 			{Config: attached, Check: checkDeployed},
 			{
-				// Reject the initial preview and both retries. The next apply
-				// can send a real preview without reattaching the VRF.
+				// Keep the detach pending through each accepted deploy's preview
+				// failure. The next apply can recover from the retained state.
 				PreConfig:   func() { failPreview(3) },
 				Config:      detached,
-				ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern("attachments did not converge within 2m0s after 3 submission attempts")),
+				ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern("did not converge within 60 status checks")),
 			},
 			{Config: detached, PlanOnly: true, ExpectNonEmptyPlan: true},
 			{Config: attached, PlanOnly: true, ExpectNonEmptyPlan: true},
@@ -6476,6 +6222,10 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 	t.Helper()
 	t.Setenv("ND_MAX_RETRIES", "0")
 	cfg, client, switchID := vrfsLifecycleSetup(t)
+	if len(cfg.ND.Switches) < 2 || cfg.ND.Switches[1] == "" || cfg.ND.Switches[1] == switchID {
+		t.Skip("nd.switches must contain two distinct serials for independent VRF batch rejection")
+	}
+	siblingSwitch := cfg.ND.Switches[1]
 	fabric := cfg.ND.Fabric
 	suffix := strings.ToUpper(acctest.RandStringFromCharSet(7, acctest.CharSetAlphaNum))
 	failedName := "TF_ACC_VRF_DEP_WARN_A_" + suffix
@@ -6490,7 +6240,7 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 	previewPath := fabricPath + "/vrfActions/preview"
 	deployPath := fabricPath + "/vrfActions/deploy"
 	var rejectFailedScope atomic.Bool
-	var rejectedPreviews atomic.Int32
+	var rejectedDeploys atomic.Int32
 	var definitionCreates atomic.Int32
 	var definitionPUTs atomic.Int32
 	var definitionRemoves atomic.Int32
@@ -6540,8 +6290,8 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 			deployCounts[name]++
 		}
 		countMu.Unlock()
-		if req.URL.EscapedPath() == previewPath && name == failedName && rejectFailedScope.CompareAndSwap(true, false) {
-			rejectedPreviews.Add(1)
+		if req.URL.EscapedPath() == deployPath && name == failedName && rejectFailedScope.CompareAndSwap(true, false) {
+			rejectedDeploys.Add(1)
 			writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]any{"message": "injected first-create deployment rejection"})
 			return true
 		}
@@ -6566,7 +6316,7 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 		siblingName: {
 			CoreData:   resource_vrfs.NDFCCoreDataValue{VrfDescription: "Create deploy warning sibling"},
 			Deploy:     !rootDeploy,
-			AttachList: attachments,
+			AttachList: map[string]resource_vrfs.NDFCAttachListValue{siblingSwitch: {FreeformConfig: freeformSentinel}},
 		},
 	})
 	if !helper.UpdateVrf(&model, failedName, func(vrf *resource_vrfs.NDFCVrfsValue) {
@@ -6587,11 +6337,11 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 	checkFirstApply := func(_ *terraform.State) error {
 		countMu.Lock()
 		defer countMu.Unlock()
-		if rejectedPreviews.Load() != 1 {
-			return fmt.Errorf("first create rejected %d target previews; expected one", rejectedPreviews.Load())
+		if rejectedDeploys.Load() != 1 {
+			return fmt.Errorf("first create rejected %d target deploys; expected one", rejectedDeploys.Load())
 		}
-		if previewCounts[failedName] != 1 || deployCounts[failedName] != 0 {
-			return fmt.Errorf("failed create scope submitted preview/deploy %d/%d; expected 1/0", previewCounts[failedName], deployCounts[failedName])
+		if previewCounts[failedName] != 0 || deployCounts[failedName] != 1 {
+			return fmt.Errorf("failed create scope submitted preview/deploy %d/%d; expected 0/1", previewCounts[failedName], deployCounts[failedName])
 		}
 		if previewCounts[siblingName] != 1 || deployCounts[siblingName] != 1 {
 			return fmt.Errorf("sibling create scope submitted preview/deploy %d/%d; expected 1/1", previewCounts[siblingName], deployCounts[siblingName])
@@ -6622,8 +6372,7 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 		}
 		for _, message := range []string{
 			"Completed nd_vrfs CRUD operation",
-			"Admitting attachment deployment group",
-			"Acquired attachment convergence workflow reservation",
+			"Submitted attachment deployment batch",
 			"Acquired attachment workflow deploy lock",
 			"Attachment deployment convergence completed",
 			"VRF mutation completed with partial remote progress",
@@ -6658,7 +6407,7 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t, "vrfs")
-			requireVRFsSwitchReady(t, client, fabric, switchID)
+			requireVRFsSwitchesClean(t, client, fabric, []string{switchID, siblingSwitch})
 		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             checkVRFsAbsent(client, fabric, failedName, siblingName),
@@ -6666,7 +6415,7 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 			{
 				PreConfig: func() {
 					resetCounts()
-					rejectedPreviews.Store(0)
+					rejectedDeploys.Store(0)
 					rejectFailedScope.Store(true)
 				},
 				Config:             config,
@@ -6709,14 +6458,6 @@ func testAccVrfsResourceCreateDeployWarningRetryScope(t *testing.T, rootDeploy b
 }
 
 func TestAccVrfsResourceDeploymentTimeoutRetry(t *testing.T) {
-	testAccVrfsResourceDeploymentTimeoutRetry(t, false)
-}
-
-func TestAccVrfsResourceSwitchSyncRetryWithoutVNI(t *testing.T) {
-	testAccVrfsResourceDeploymentTimeoutRetry(t, true)
-}
-
-func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 	t.Helper()
 	t.Setenv("ND_MAX_RETRIES", "0")
 	cfg, client, switchID := vrfsLifecycleSetup(t)
@@ -6739,32 +6480,19 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 	var checkedDiagnostic atomic.Bool
 	var previewCount atomic.Int32
 	var deployCount atomic.Int32
+	var pollCount atomic.Int32
 	var invalidScopes atomic.Int32
 	var recoveryPreviewCount atomic.Int32
 	var recoveryDeployCount atomic.Int32
 	var recoveryInvalidScopes atomic.Int32
-	var syncWindow atomic.Bool
-	var syncRecovery atomic.Bool
-	var checkedSyncDiagnostic atomic.Bool
-	var pendingAttempts atomic.Int32
-	var syncInventoryReads atomic.Int32
-	var syncRecoveryReads atomic.Int32
-	var syncRecoveryInventoryReads atomic.Int32
-	var unexpectedSyncRequests atomic.Int32
-	var driftRetry atomic.Bool
-	var driftReads atomic.Int32
-	var driftInjected atomic.Bool
-	var hideVNI atomic.Bool
 
 	pendingRows := make([]map[string]any, 0, len(switchIDs))
-	unresolved := make([]string, 0, len(switchIDs))
 	for _, serial := range switchIDs {
 		pendingRows = append(pendingRows, map[string]any{
 			"vrfName": vrfName, "switchId": serial, "attach": true, "status": "pending",
 			"errorMessage": "interface Vlan3000\n  description " + configSentinel,
 			"extraConfig":  "", "instanceValues": map[string]any{},
 		})
-		unresolved = append(unresolved, fmt.Sprintf("%q/%q=attach:true,status:pending", vrfName, serial))
 	}
 	pendingBody, err := json.Marshal(map[string]any{
 		"attachments": pendingRows,
@@ -6793,64 +6521,16 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 						holdPending.Store(false)
 						timeoutWindow.Store(false)
 						recoveryWindow.Store(false)
-						syncWindow.Store(false)
-						syncRecovery.Store(false)
-						driftRetry.Store(false)
 						break
 					}
 				}
 			}
 		}
-		if driftRetry.Load() && driftInjected.Load() && req.Method == http.MethodGet &&
-			requestPath == fabricPath+"/switches/"+url.PathEscape(switchIDs[1])+"/pendingConfig" {
-			http.Error(w, "fixture stopped switch verification after the drift deployment", http.StatusBadRequest)
-			return true
-		}
-		if req.Method == http.MethodGet && (syncWindow.Load() && recoveryDeployCount.Load() > 0 || syncRecovery.Load()) {
-			if requestPath == fabricPath+"/switches" {
-				status := "pending"
-				if syncRecovery.Load() {
-					status = "inSync"
-					syncRecoveryInventoryReads.Add(1)
-				} else {
-					syncInventoryReads.Add(1)
-				}
-				writeVRFSyncInventory(w, map[string]string{switchIDs[0]: "inSync", switchIDs[1]: status})
-				return true
-			}
-			for index, serial := range switchIDs {
-				if requestPath != fabricPath+"/switches/"+url.PathEscape(serial)+"/pendingConfig" {
-					continue
-				}
-				if omitVNI && syncWindow.Load() {
-					pendingAttempts.Add(1)
-					http.Error(w, "fixture rejected switch verification with no VNI", http.StatusBadRequest)
-					return true
-				}
-				config := []string{}
-				if syncRecovery.Load() {
-					if index == 0 {
-						unexpectedSyncRequests.Add(1)
-					}
-					syncRecoveryReads.Add(1)
-				} else if index == 1 {
-					pendingAttempts.Add(1)
-					config = append(config, "description "+configSentinel)
-				}
-				writeVRFsProxyJSON(w, http.StatusOK, map[string]any{"pendingConfigs": config})
-				return true
-			}
-		}
-		if syncRecovery.Load() && strings.HasPrefix(requestPath, fabricPath+"/") &&
-			req.Method != http.MethodGet && requestPath != queryPath {
-			unexpectedSyncRequests.Add(1)
-			http.Error(w, "switch sync retry fixture blocked a mutation", http.StatusBadRequest)
-			return true
-		}
 		if req.Method == http.MethodPost && requestPath == queryPath && holdPending.Load() {
 			replace := true
 			var query struct {
-				VRFNames []string `json:"vrfNames"`
+				VRFNames  []string `json:"vrfNames"`
+				SwitchIDs []string `json:"switchIds"`
 			}
 			body, readErr := io.ReadAll(req.Body)
 			if readErr != nil || json.Unmarshal(body, &query) != nil || len(query.VRFNames) != 1 || query.VRFNames[0] != vrfName {
@@ -6859,6 +6539,9 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 			req.Body = io.NopCloser(bytes.NewReader(body))
 			req.ContentLength = int64(len(body))
 			if replace {
+				if len(query.SwitchIDs) != 0 {
+					pollCount.Add(1)
+				}
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusOK)
 				_, _ = w.Write(pendingBody)
@@ -6879,13 +6562,9 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 			VRFNames  []string `json:"vrfNames"`
 			SwitchIDs []string `json:"switchIds"`
 		}
-		expectedSwitches := switchIDs
-		if driftRetry.Load() {
-			expectedSwitches = switchIDs[1:]
-		}
 		invalidScope := readErr != nil || json.Unmarshal(body, &scope) != nil ||
 			len(scope.VRFNames) != 1 || scope.VRFNames[0] != vrfName ||
-			!slices.Equal(scope.SwitchIDs, expectedSwitches)
+			!slices.Equal(scope.SwitchIDs, switchIDs)
 		if recoveryActive {
 			if invalidScope {
 				recoveryInvalidScopes.Add(1)
@@ -6909,61 +6588,19 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 			http.Error(w, "fixture rejected a non-exact deployment scope", http.StatusBadRequest)
 			return true
 		}
+		if timeoutActive {
+			// Keep submission latency independent from the actual fabric. The
+			// Exact scoped submissions still share the real poll budget.
+			// The healthy retry later forwards its preview and deploy to ND.
+			status := http.StatusOK
+			if requestPath == deployPath {
+				status = http.StatusAccepted
+			}
+			writeVRFsProxyJSON(w, status, map[string]any{})
+			return true
+		}
 		return false
-	}, func(resp *http.Response) error {
-		if hideVNI.Load() && resp.Request.Method == http.MethodGet && resp.StatusCode == http.StatusOK &&
-			resp.Request.URL.EscapedPath() == fabricPath+"/vrfs/"+url.PathEscape(vrfName) {
-			body, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return err
-			}
-			var definition map[string]json.RawMessage
-			if err := json.Unmarshal(body, &definition); err != nil {
-				return err
-			}
-			delete(definition, "vrfId")
-			body, err = json.Marshal(definition)
-			if err != nil {
-				return err
-			}
-			replaceVRFsProxyResponse(resp, http.StatusOK, body)
-			return nil
-		}
-		if !driftRetry.Load() || resp.Request.Method != http.MethodPost || resp.Request.URL.EscapedPath() != queryPath ||
-			driftReads.Add(1) != 2 {
-			return nil
-		}
-		// The first query is Update preflight. Only the next exact
-		// reconciliation read should see the deployed attachment become pending.
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			return err
-		}
-		var envelope map[string]json.RawMessage
-		var rows []map[string]json.RawMessage
-		if json.Unmarshal(body, &envelope) != nil || json.Unmarshal(envelope["attachments"], &rows) != nil {
-			return fmt.Errorf("switch sync drift fixture received an invalid attachment response")
-		}
-		for _, row := range rows {
-			if string(row["switchId"]) != strconv.Quote(switchIDs[1]) || string(row["vrfName"]) != strconv.Quote(vrfName) ||
-				string(row["status"]) != `"deployed"` || string(row["attach"]) != "true" {
-				continue
-			}
-			row["status"] = json.RawMessage(`"pending"`)
-			envelope["attachments"], err = json.Marshal(rows)
-			if err != nil {
-				return err
-			}
-			encoded, err := json.Marshal(envelope)
-			if err != nil {
-				return err
-			}
-			replaceVRFsProxyResponse(resp, http.StatusOK, encoded)
-			driftInjected.Store(true)
-			return nil
-		}
-		return fmt.Errorf("switch sync drift fixture did not find the exact deployed attachment")
-	})
+	}, nil)
 	t.Setenv("TF_VAR_nd_url", proxy.URL)
 	t.Setenv("TF_VAR_nd_insecure", "true")
 	diagnosticLogMask := filepath.Join(t.TempDir(), "%s.log")
@@ -6988,55 +6625,10 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 	}
 	pending := vrfsConfigForStep(t, &stepCount, configMap, pendingModel)
 	deployed := vrfsConfigForStep(t, &stepCount, configMap, deployedModel)
-	if omitVNI {
-		resource.Test(t, resource.TestCase{
-			PreCheck: func() {
-				testAccPreCheck(t, "vrfs")
-				requireVRFsSwitchReady(t, client, fabric, switchID)
-			},
-			ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-			CheckDestroy:             checkVRFsAbsent(client, fabric, vrfName),
-			Steps: []resource.TestStep{
-				{Config: pending, Check: resource.ComposeTestCheckFunc(pendingChecks...)},
-				{
-					PreConfig: func() {
-						hideVNI.Store(true)
-						recoveryWindow.Store(true)
-						syncWindow.Store(true)
-					},
-					Config: deployed,
-					ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern(
-						fmt.Sprintf("pending configuration could not be read for switch %q", switchIDs[0]))),
-				},
-				{
-					PreConfig: func() {
-						// A later VNI read must not supply the identity that was
-						// missing when the attachment actually deployed.
-						hideVNI.Store(false)
-						recoveryWindow.Store(false)
-						syncWindow.Store(false)
-						syncRecovery.Store(true)
-						if recoveryPreviewCount.Load() != 1 || recoveryDeployCount.Load() != 1 || pendingAttempts.Load() != 1 {
-							t.Fatal("expected exactly one successful attachment deployment and one failed switch verification")
-						}
-					},
-					Config: deployed,
-					ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern(
-						fmt.Sprintf("VRF attachment %q/%q switch sync retry has no previously verified VNI", vrfName, switchIDs[0]))),
-				},
-			},
-		})
-		if syncRecoveryReads.Load() != 0 || syncRecoveryInventoryReads.Load() != 0 || unexpectedSyncRequests.Load() != 0 {
-			t.Error("switch sync retry without verified VNI sent a switch verification read or mutation")
-		}
-		return
-	}
 	timeoutDiagnostic := regexp.MustCompile(`(?s)` +
-		vrfsWrappedDiagnosticPattern(fmt.Sprintf("VRF %q attachments did not converge within 2m0s after 3 submission attempts", vrfName)) + `.*` +
-		vrfsWrappedDiagnosticPattern(fmt.Sprintf("unresolved=%v", unresolved)) + `.*` +
-		vrfsWrappedDiagnosticPattern("Nexus Dashboard reported an attachment error"))
-	syncDiagnostic := regexp.MustCompile(vrfsWrappedDiagnosticPattern(
-		fmt.Sprintf("switch sync could not be verified for affected switches [%q status=pending pending_entries=1]", switchIDs[1])))
+		regexp.QuoteMeta(vrfName) + `.*` +
+		vrfsWrappedDiagnosticPattern("controller error present") + `.*` +
+		vrfsWrappedDiagnosticPattern("did not converge within 60 status checks"))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
@@ -7046,15 +6638,11 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             checkVRFsAbsent(client, fabric, vrfName),
 		ErrorCheck: func(err error) error {
-			if (timeoutWindow.Load() || syncWindow.Load()) && strings.Contains(err.Error(), configSentinel) {
+			if timeoutWindow.Load() && strings.Contains(err.Error(), configSentinel) {
 				return fmt.Errorf("Terraform exposed controller configuration in a deployment timeout diagnostic")
 			}
 			if timeoutWindow.Load() && timeoutDiagnostic.MatchString(err.Error()) {
 				checkedDiagnostic.Store(true)
-				return nil
-			}
-			if syncWindow.Load() && syncDiagnostic.MatchString(err.Error()) {
-				checkedSyncDiagnostic.Store(true)
 				return nil
 			}
 			return err
@@ -7068,6 +6656,7 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 				PreConfig: func() {
 					previewCount.Store(0)
 					deployCount.Store(0)
+					pollCount.Store(0)
 					invalidScopes.Store(0)
 					holdPending.Store(true)
 					timeoutWindow.Store(true)
@@ -7083,7 +6672,7 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 					if err != nil {
 						t.Fatalf("read deployment timeout log: %v", err)
 					}
-					if !bytes.Contains(logData, []byte("Attachment deployment group timed out")) {
+					if !bytes.Contains(logData, []byte("Attachment deployment convergence completed")) {
 						t.Fatal("deployment timeout marker was missing from the test log")
 					}
 					if bytes.Contains(logData, []byte(configSentinel)) {
@@ -7091,6 +6680,9 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 					}
 					if previews, deploys := previewCount.Load(), deployCount.Load(); previews != 3 || deploys != 3 {
 						t.Fatalf("deployment timeout submitted preview/deploy %d/%d times; expected 3/3", previews, deploys)
+					}
+					if polls := pollCount.Load(); polls != 60 {
+						t.Fatalf("deployment timeout did %d guarded status checks; expected a shared budget of 60", polls)
 					}
 					if count := invalidScopes.Load(); count != 0 {
 						t.Fatalf("deployment timeout sent %d non-exact scopes", count)
@@ -7101,102 +6693,78 @@ func testAccVrfsResourceDeploymentTimeoutRetry(t *testing.T, omitVNI bool) {
 					timeoutWindow.Store(false)
 					recoveryWindow.Store(true)
 					holdPending.Store(false)
-					syncWindow.Store(true)
 				},
 				Config:           deployed,
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: retryChecks},
-			},
-			{
-				PreConfig: func() {
-					syncWindow.Store(false)
-					if !checkedSyncDiagnostic.Load() || pendingAttempts.Load() < 3 || syncInventoryReads.Load() < 3 {
-						t.Fatalf("expected an exact switch sync timeout after at least three read/recheck attempts, got pending=%d inventory=%d",
-							pendingAttempts.Load(), syncInventoryReads.Load())
-					}
-					logData, err := os.ReadFile(diagnosticLogPath)
-					if err != nil || bytes.Contains(logData, []byte(configSentinel)) {
-						t.Fatal("switch sync diagnostics could not be verified as free of controller configuration")
-					}
-					if previews, deploys := recoveryPreviewCount.Load(), recoveryDeployCount.Load(); previews != 1 || deploys != 1 {
-						t.Fatalf("switch sync timeout submitted preview/deploy %d/%d times; expected 1/1", previews, deploys)
-					}
-					if count := recoveryInvalidScopes.Load(); count != 0 {
-						t.Fatalf("deployment timeout recovery sent %d non-exact scopes", count)
-					}
-					recoveryPreviewCount.Store(0)
-					recoveryDeployCount.Store(0)
-					recoveryInvalidScopes.Store(0)
-				},
-				Config: deployed,
-				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
-					vrfsPlanCheckFunc(func() { driftRetry.Store(true) }),
-				}},
-				ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern(
-					fmt.Sprintf("pending configuration could not be read for switch %q", switchIDs[1]))),
-			},
-			{
-				PreConfig: func() {
+				Check: composeVRFsChecks([]resource.TestCheckFunc{func(_ *terraform.State) error {
 					recoveryWindow.Store(false)
-					driftRetry.Store(false)
-					syncRecovery.Store(true)
-					if !driftInjected.Load() || recoveryPreviewCount.Load() != 1 || recoveryDeployCount.Load() != 1 ||
-						recoveryInvalidScopes.Load() != 0 {
-						t.Fatal("pending drift during fresh attachment reconciliation must deploy only the affected attachment")
+					if previews, deploys := recoveryPreviewCount.Load(), recoveryDeployCount.Load(); previews != 1 || deploys != 1 || recoveryInvalidScopes.Load() != 0 {
+						return fmt.Errorf("attachment timeout retry sent preview/deploy %d/%d or an inexact scope", previews, deploys)
 					}
-				},
-				Config: deployed,
-				Check: composeVRFsChecks([]resource.TestCheckFunc{
-					func(_ *terraform.State) error {
-						syncRecovery.Store(false)
-						if reads, unexpected := syncRecoveryReads.Load(), unexpectedSyncRequests.Load(); reads != 1 || unexpected != 0 {
-							return fmt.Errorf("switch sync retry wanted one pending read on the unresolved switch and no writes, got %d reads and %d unexpected requests", reads, unexpected)
-						}
-						return nil
-					},
-				}, deployedChecks...),
+					return nil
+				}}, deployedChecks...),
 			},
 			{Config: deployed, PlanOnly: true, ExpectNonEmptyPlan: false},
 		},
 	})
 }
 
-func TestAccVrfsResourceCreateSwitchSyncRejection(t *testing.T) {
+func readVRFDeploymentScopeForTest(req *http.Request) (vrfNames, switchIDs []string, err error) {
+	body, err := io.ReadAll(req.Body)
+	if err != nil {
+		return nil, nil, err
+	}
+	req.Body = io.NopCloser(bytes.NewReader(body))
+	req.ContentLength = int64(len(body))
+	var scope struct {
+		VRFNames  []string `json:"vrfNames"`
+		SwitchIDs []string `json:"switchIds"`
+	}
+	if err := json.Unmarshal(body, &scope); err != nil {
+		return nil, nil, err
+	}
+	return scope.VRFNames, scope.SwitchIDs, nil
+}
+
+func TestAccVrfsResourceCreateAttachmentConvergenceIgnoresSwitchSync(t *testing.T) {
 	t.Setenv("ND_MAX_RETRIES", "0")
 	cfg, client, serial := vrfsLifecycleSetup(t)
 	fabric := cfg.ND.Fabric
 	name := "TF_ACC_VRF_SYNC_CREATE_" + strings.ToUpper(acctest.RandStringFromCharSet(7, acctest.CharSetAlphaNum))
 	fabricPath := "/api/v1/manage/fabrics/" + url.PathEscape(fabric)
-	pendingPath := fabricPath + "/switches/" + url.PathEscape(serial) + "/pendingConfig"
-	var submitted atomic.Bool
-	var pendingReads atomic.Int32
-	var rejectedScope atomic.Bool
+	previewPath, deployPath := fabricPath+"/vrfActions/preview", fabricPath+"/vrfActions/deploy"
+	var active, rejectedScope atomic.Bool
+	var previews, deploys, switchReads atomic.Int32
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
-		switch req.URL.EscapedPath() {
-		case fabricPath + "/vrfActions/preview", fabricPath + "/vrfActions/deploy":
-			if req.Method == http.MethodPost {
-				var scope struct {
-					VRFNames  []string `json:"vrfNames"`
-					SwitchIDs []string `json:"switchIds"`
-				}
-				body, err := io.ReadAll(req.Body)
-				if err != nil || json.Unmarshal(body, &scope) != nil ||
-					!slices.Equal(scope.VRFNames, []string{name}) || !slices.Equal(scope.SwitchIDs, []string{serial}) {
-					rejectedScope.Store(true)
-					http.Error(w, "Create switch sync fixture blocked an unexpected deployment scope", http.StatusBadRequest)
-					return true
-				}
-				req.Body = io.NopCloser(bytes.NewReader(body))
-				req.ContentLength = int64(len(body))
-				if req.URL.EscapedPath() == fabricPath+"/vrfActions/deploy" {
-					submitted.Store(true)
-				}
-			}
-		case pendingPath:
-			if req.Method == http.MethodGet && submitted.Load() {
-				pendingReads.Add(1)
-				http.Error(w, "fixture rejected pending configuration read", http.StatusBadRequest)
+		if !active.Load() {
+			return false
+		}
+		endpoint := req.URL.EscapedPath()
+		if req.Method == http.MethodGet && deploys.Load() > 0 {
+			switch endpoint {
+			case fabricPath + "/switches":
+				switchReads.Add(1)
+				writeVRFSyncInventory(w, map[string]string{serial: "outOfSync"})
+				return true
+			case fabricPath + "/switches/" + url.PathEscape(serial) + "/pendingConfig":
+				switchReads.Add(1)
+				writeVRFsProxyJSON(w, http.StatusOK, map[string]any{"pendingConfigs": []string{"description unrelated fixture config"}})
 				return true
 			}
+		}
+		if req.Method != http.MethodPost || (endpoint != previewPath && endpoint != deployPath) {
+			return false
+		}
+		names, switches, err := readVRFDeploymentScopeForTest(req)
+		if err != nil || !slices.Equal(names, []string{name}) || !slices.Equal(switches, []string{serial}) {
+			rejectedScope.Store(true)
+			http.Error(w, "fixture received an unexpected VRF deployment scope", http.StatusBadRequest)
+			return true
+		}
+		if endpoint == previewPath {
+			previews.Add(1)
+		} else {
+			deploys.Add(1)
 		}
 		return false
 	}, nil)
@@ -7204,6 +6772,16 @@ func TestAccVrfsResourceCreateSwitchSyncRejection(t *testing.T) {
 	t.Setenv("TF_VAR_nd_insecure", "true")
 	config := vrfsConfigForStep(t, new(int), map[string]string{"RscName": "attachment_crud", "UseProviderVariables": "true"},
 		vrfsAttachmentModel(fabric, name, serial, true, "", false, true))
+	check := func(_ *terraform.State) error {
+		active.Store(false)
+		if previews.Load() != 1 || deploys.Load() != 1 || rejectedScope.Load() {
+			return fmt.Errorf("Create did not send one exact VRF preview and deploy")
+		}
+		if reads := switchReads.Load(); reads != 0 {
+			return fmt.Errorf("Create made %d post-deployment switch verification reads", reads)
+		}
+		return nil
+	}
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t, "vrfs")
@@ -7214,18 +6792,236 @@ func TestAccVrfsResourceCreateSwitchSyncRejection(t *testing.T) {
 		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             checkVRFsAbsent(client, fabric, name),
-		Steps: []resource.TestStep{{
-			Config: config,
-			ExpectError: regexp.MustCompile(`(?s)Unable to Create VRFs.*` + vrfsWrappedDiagnosticPattern(
-				fmt.Sprintf("pending configuration could not be read for switch %q", serial))),
-		}},
+		Steps: []resource.TestStep{
+			{Config: config, PreConfig: func() { active.Store(true) },
+				Check: composeVRFsChecks([]resource.TestCheckFunc{check}, vrfsParityRowChecks(client, fabric, name, serial, serial, "", "deployed")...)},
+			{Config: config, PlanOnly: true},
+		},
 	})
-	if got := pendingReads.Load(); got != 1 {
-		t.Errorf("Create switch verification rejection performed %d pending reads, want 1", got)
+}
+
+func TestAccVrfsResourceObsoleteSwitchSyncRetryMarkers(t *testing.T) {
+	t.Setenv("ND_MAX_RETRIES", "0")
+	cfg, client, serial := vrfsLifecycleSetup(t)
+	if len(cfg.ND.Switches) < 2 || cfg.ND.Switches[1] == "" || cfg.ND.Switches[1] == serial {
+		t.Skip("nd.switches must contain two distinct serials for independent VRF batch rejection")
 	}
-	if rejectedScope.Load() {
-		t.Error("Create switch verification rejection received an invalid deployment scope")
+	failedSerial := cfg.ND.Switches[1]
+	fabric := cfg.ND.Fabric
+	suffix := strings.ToUpper(acctest.RandStringFromCharSet(7, acctest.CharSetAlphaNum))
+	withVNI, withoutVNI, failed := "TF_ACC_VRF_OLD_A_"+suffix, "TF_ACC_VRF_OLD_B_"+suffix, "TF_ACC_VRF_OLD_C_"+suffix
+	names := []string{withVNI, withoutVNI, failed}
+	fabricPath := "/api/v1/manage/fabrics/" + url.PathEscape(fabric)
+	previewPath, deployPath := fabricPath+"/vrfActions/preview", fabricPath+"/vrfActions/deploy"
+	const (
+		seeding = iota + 1
+		retrying
+	)
+	var phase atomic.Int32
+	legacyNames := []string{withVNI, withoutVNI}
+	var rejectedDeploys, attempts, previews, deploys, switchReads, unexpectedWrites atomic.Int32
+	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
+		endpoint := req.URL.EscapedPath()
+		state := phase.Load()
+		if state == 0 {
+			return false
+		}
+		if req.Method == http.MethodPost && (endpoint == previewPath || endpoint == deployPath) {
+			names, switches, err := readVRFDeploymentScopeForTest(req)
+			if state == retrying {
+				attempts.Add(1)
+			}
+			legacyScope := state == seeding && slices.Equal(names, legacyNames) && slices.Equal(switches, []string{serial})
+			failedScope := slices.Equal(names, []string{failed}) && slices.Equal(switches, []string{failedSerial})
+			if err != nil || !legacyScope && !failedScope {
+				http.Error(w, "invalid deployment scope", http.StatusBadRequest)
+				return true
+			}
+			if state == seeding && failedScope && endpoint == deployPath {
+				rejectedDeploys.Add(1)
+				http.Error(w, "seed real attachment recovery", http.StatusBadRequest)
+				return true
+			}
+			if state == retrying {
+				if endpoint == previewPath {
+					previews.Add(1)
+				} else {
+					deploys.Add(1)
+				}
+			}
+			return false
+		}
+		if state == retrying && req.Method == http.MethodGet {
+			switch endpoint {
+			case fabricPath + "/switches/" + url.PathEscape(serial) + "/pendingConfig":
+				switchReads.Add(1)
+				writeVRFsProxyJSON(w, http.StatusOK, map[string]any{"pendingConfigs": []string{"description unrelated fixture config"}})
+				return true
+			case fabricPath + "/switches":
+				if deploys.Load() > 0 {
+					switchReads.Add(1)
+					writeVRFSyncInventory(w, map[string]string{serial: "outOfSync", failedSerial: "outOfSync"})
+					return true
+				}
+			}
+		}
+		if state == retrying && strings.HasPrefix(endpoint, fabricPath+"/") && req.Method != http.MethodGet &&
+			endpoint != fabricPath+"/vrfAttachments/query" {
+			unexpectedWrites.Add(1)
+		}
+		return false
+	}, nil)
+	t.Setenv("TF_VAR_nd_url", proxy.URL)
+	t.Setenv("TF_VAR_nd_insecure", "true")
+	values := make(map[string]resource_vrfs.NDFCVrfsValue, len(names))
+	for _, name := range legacyNames {
+		values[name] = vrfsLifecycleValue("VRF deploy retry compatibility", serial, "", true)
 	}
+	values[failed] = vrfsLifecycleValue("VRF deploy retry compatibility", failedSerial, "", true)
+	var model *resource_vrfs.NDFCVrfsModel
+	helper.GenerateVrfsObject(&model, fabric, false, values)
+	config := vrfsConfigForStep(t, new(int), map[string]string{"RscName": "attachment_crud", "UseProviderVariables": "true"}, model)
+	attachmentStatePath := func(name, switchID string) tfjsonpath.Path {
+		return tfjsonpath.New("vrfs").AtMapKey(name).AtMapKey("attach_list").AtMapKey(switchID).AtMapKey("attach_state")
+	}
+	workDir := t.TempDir()
+	var recordedVNI int64
+	checkSeed := resource.ComposeTestCheckFunc(
+		resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, withVNI, serial, serial, "", "deployed")...),
+		resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, withoutVNI, serial, serial, "", "deployed")...),
+		resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, failed, failedSerial, failedSerial, "", "pending")...),
+		func(_ *terraform.State) error {
+			if rejectedDeploys.Load() != 1 {
+				return fmt.Errorf("legacy retry fixture did not seed a genuine attachment retry")
+			}
+			row, err := readVRFDefinitionForTest(client, fabric, withVNI)
+			if err != nil {
+				return err
+			}
+			if row.VRFID == nil || row.FabricName != fabric || row.VRFName != withVNI {
+				return fmt.Errorf("the deployed legacy marker fixture has no verified exact VNI")
+			}
+			recordedVNI = *row.VRFID
+			return nil
+		},
+	)
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t, "vrfs")
+			requireVRFsSwitchReady(t, client, fabric, serial)
+			requireVRFsSwitchReady(t, client, fabric, failedSerial)
+		},
+		WorkingDir:               workDir,
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             checkVRFsAbsent(client, fabric, names...),
+		ErrorCheck: func(err error) error {
+			phase.Store(0)
+			return err
+		},
+		Steps: []resource.TestStep{
+			{Config: config, PreConfig: func() { phase.Store(seeding) }, Check: checkSeed, ExpectNonEmptyPlan: true},
+			{Config: config, PreConfig: func() {
+				if err := seedLegacyVRFSwitchSyncRetryMarkers(workDir, withVNI, withoutVNI, failed, serial, failedSerial, recordedVNI); err != nil {
+					t.Fatal(err)
+				}
+				phase.Store(retrying)
+			}, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+				plancheck.ExpectResourceAction(vrfsAttachmentResourceName, plancheck.ResourceActionUpdate),
+				plancheck.ExpectUnknownValue(vrfsAttachmentResourceName, attachmentStatePath(failed, failedSerial)),
+				plancheck.ExpectKnownValue(vrfsAttachmentResourceName, attachmentStatePath(withVNI, serial), knownvalue.StringExact("deployed")),
+				plancheck.ExpectKnownValue(vrfsAttachmentResourceName, attachmentStatePath(withoutVNI, serial), knownvalue.StringExact("deployed")),
+			}}, Check: resource.ComposeTestCheckFunc(
+				func(_ *terraform.State) error {
+					phase.Store(0)
+					if attempts.Load() != 2 || previews.Load() != 1 || deploys.Load() != 1 || switchReads.Load() != 0 || unexpectedWrites.Load() != 0 {
+						return fmt.Errorf("legacy markers perturbed the real retry: requests=%d preview=%d deploy=%d switch reads=%d other writes=%d",
+							attempts.Load(), previews.Load(), deploys.Load(), switchReads.Load(), unexpectedWrites.Load())
+					}
+					return nil
+				},
+				resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, withVNI, serial, serial, "", "deployed")...),
+				resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, withoutVNI, serial, serial, "", "deployed")...),
+				resource.ComposeTestCheckFunc(vrfsParityRowChecks(client, fabric, failed, failedSerial, failedSerial, "", "deployed")...),
+			)},
+			{Config: config, PlanOnly: true},
+		},
+	})
+}
+
+// Append both historical sync-only forms to the genuine retry persisted by
+// Terraform. Change only this fixture resource's private state payload.
+func seedLegacyVRFSwitchSyncRetryMarkers(workDir, withVNI, withoutVNI, failed, serial, failedSerial string, vni int64) error {
+	paths, err := filepath.Glob(filepath.Join(workDir, "work*", "terraform.tfstate"))
+	if err != nil || len(paths) != 1 {
+		return fmt.Errorf("expected one isolated VRF acceptance state file, found %d", len(paths))
+	}
+	raw, err := os.ReadFile(paths[0])
+	if err != nil {
+		return fmt.Errorf("could not read isolated VRF acceptance state")
+	}
+	var snapshot map[string]json.RawMessage
+	var resources []map[string]json.RawMessage
+	if json.Unmarshal(raw, &snapshot) != nil || json.Unmarshal(snapshot["resources"], &resources) != nil || len(resources) != 1 ||
+		string(resources[0]["type"]) != `"nd_vrfs"` || string(resources[0]["name"]) != `"attachment_crud"` {
+		return fmt.Errorf("unexpected resource in isolated VRF acceptance state")
+	}
+	var instances []map[string]json.RawMessage
+	if json.Unmarshal(resources[0]["instances"], &instances) != nil || len(instances) != 1 {
+		return fmt.Errorf("expected one instance of the exact VRF fixture")
+	}
+	var private []byte
+	var records map[string][]byte
+	if json.Unmarshal(instances[0]["private"], &private) != nil || json.Unmarshal(private, &records) != nil {
+		return fmt.Errorf("could not decode the private VRF fixture data")
+	}
+	const retryKey = "nd_vrfs_deploy_retry_pairs_v1"
+	type retryPair struct {
+		VRFName        string `json:"vrf_name"`
+		SwitchID       string `json:"switch_id"`
+		VRFID          *int64 `json:"vrf_id,omitempty"`
+		SwitchSyncOnly bool   `json:"switch_sync_only,omitempty"`
+	}
+	var retry struct {
+		Version int         `json:"version"`
+		Pairs   []retryPair `json:"pairs"`
+	}
+	if json.Unmarshal(records[retryKey], &retry) != nil || retry.Version != 1 || len(retry.Pairs) != 1 || retry.Pairs[0].VRFName != failed ||
+		retry.Pairs[0].SwitchID != failedSerial || retry.Pairs[0].SwitchSyncOnly {
+		return fmt.Errorf("expected the exact stored genuine VRF attachment deploy retry")
+	}
+	retry.Pairs = append(retry.Pairs,
+		retryPair{VRFName: withVNI, SwitchID: serial, VRFID: &vni, SwitchSyncOnly: true},
+		retryPair{VRFName: withoutVNI, SwitchID: serial, SwitchSyncOnly: true},
+	)
+	setJSON := func(object map[string]json.RawMessage, key string, value any) error {
+		encoded, err := json.Marshal(value)
+		if err == nil {
+			object[key] = encoded
+		}
+		return err
+	}
+	records[retryKey], err = json.Marshal(retry)
+	if err != nil {
+		return err
+	}
+	private, err = json.Marshal(records)
+	if err != nil {
+		return err
+	}
+	if err := setJSON(instances[0], "private", private); err != nil {
+		return err
+	}
+	if err := setJSON(resources[0], "instances", instances); err != nil {
+		return err
+	}
+	if err := setJSON(snapshot, "resources", resources); err != nil {
+		return err
+	}
+	encoded, err := json.Marshal(snapshot)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(paths[0], encoded, 0600)
 }
 
 func TestAccVrfsResourceTRMUpdateSafety(t *testing.T) {
@@ -10078,7 +9874,7 @@ func TestAccVrfsResourceRollbackAttachmentOwnership(t *testing.T) {
 	removePath := fabricPath + "/vrfActions/remove"
 	var injectCreate, checkingRollback, replacing, cleanupFinished atomic.Bool
 	var peerQueries, unfinishedQueries, unsafeWrites, rollbackRemoves, replacementRemoves atomic.Int32
-	var detachRequests, failedPreviews, retryPreviews, retryDeploys atomic.Int32
+	var detachRequests, failedDeploys, retryPreviews, retryDeploys atomic.Int32
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
 		rollback, retry := checkingRollback.Load(), replacing.Load()
 		if req.Method != http.MethodPost || !rollback && !retry {
@@ -10119,14 +9915,14 @@ func TestAccVrfsResourceRollbackAttachmentOwnership(t *testing.T) {
 			return true
 		case previewPath, deployPath:
 			if !slices.Equal(payload.VRFNames, []string{pendingName}) || !slices.Equal(payload.SwitchIDs, []string{pendingSwitch}) ||
-				path == deployPath && rollback {
+				path == previewPath && rollback {
 				unsafeWrites.Add(1)
 				http.Error(w, "rollback fixture rejected an unexpected cleanup scope", http.StatusInternalServerError)
 				return true
 			}
 			if rollback {
-				failedPreviews.Add(1)
-				http.Error(w, "injected rollback cleanup preview failure", http.StatusBadRequest)
+				failedDeploys.Add(1)
+				http.Error(w, "injected rollback cleanup deploy failure", http.StatusBadRequest)
 				return true
 			}
 			if path == previewPath {
@@ -10229,8 +10025,8 @@ func TestAccVrfsResourceRollbackAttachmentOwnership(t *testing.T) {
 					if writes, removes := unsafeWrites.Load(), rollbackRemoves.Load(); writes != 0 || removes != 1 {
 						t.Fatalf("rollback sent %d unsafe writes and %d eligible removes; expected zero and one", writes, removes)
 					}
-					if detaches, previews := detachRequests.Load(), failedPreviews.Load(); detaches != 1 || previews != 1 {
-						t.Fatalf("rollback sent %d detaches and %d previews for the ordinary attachment; expected one each", detaches, previews)
+					if detaches, deploys := detachRequests.Load(), failedDeploys.Load(); detaches != 1 || deploys != 1 {
+						t.Fatalf("rollback sent %d detaches and %d deploys for the ordinary attachment; expected one each", detaches, deploys)
 					}
 					for _, name := range survivors {
 						if err := checkVRFDefinition(client, fabric, name, description)(nil); err != nil {
@@ -11116,16 +10912,25 @@ func testAccVrfsResourceAttachmentReconcileSkippedDeploy(t *testing.T, rootDeplo
 			req.Body = io.NopCloser(bytes.NewReader(body))
 			req.ContentLength = int64(len(body))
 			if !retrying.Load() || err != nil || json.Unmarshal(body, &scope) != nil ||
-				len(scope.VRFNames) != 1 || counts[scope.VRFNames[0]] == nil || !slices.Equal(scope.SwitchIDs, []string{target}) {
+				len(scope.VRFNames) == 0 || !slices.Equal(scope.SwitchIDs, []string{target}) {
 				invalidScopes.Add(1)
 				http.Error(w, "skipped deployment fixture rejected an unexpected scope", http.StatusBadRequest)
 				return true
 			}
-			scopeCounts := counts[scope.VRFNames[0]]
-			if path == previewPath {
-				scopeCounts.previews.Add(1)
-			} else {
-				scopeCounts.deploys.Add(1)
+			seen := make(map[string]bool)
+			for _, name := range scope.VRFNames {
+				scopeCounts := counts[name]
+				if scopeCounts == nil || seen[name] {
+					invalidScopes.Add(1)
+					http.Error(w, "skipped deployment fixture rejected a duplicate or unexpected VRF", http.StatusBadRequest)
+					return true
+				}
+				seen[name] = true
+				if path == previewPath {
+					scopeCounts.previews.Add(1)
+				} else {
+					scopeCounts.deploys.Add(1)
+				}
 			}
 		}
 		return false
@@ -12023,8 +11828,8 @@ func TestAccVrfsResourceAttachmentExpressions(t *testing.T) {
 	createPath, removePath := fabricPath+"vrfs", fabricPath+"vrfActions/remove"
 	attachmentPath := fabricPath + "vrfAttachments"
 	previewPath, deployPath := fabricPath+"vrfActions/preview", fabricPath+"vrfActions/deploy"
-	var blockWrites, failPreview atomic.Bool
-	var unexpectedWrites, rejectedPreviews, attachments, deploys atomic.Int32
+	var blockWrites, failDeploy atomic.Bool
+	var unexpectedWrites, rejectedDeploys, attachments, deploys atomic.Int32
 	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
 		path := req.URL.EscapedPath()
 		if !strings.HasPrefix(path, fabricPath) || (req.Method == http.MethodPost && path == attachmentPath+"/query") ||
@@ -12070,13 +11875,12 @@ func TestAccVrfsResourceAttachmentExpressions(t *testing.T) {
 			if *scope.Attachments[0].Attach {
 				attachments.Add(1)
 			}
-		case previewPath:
-			if failPreview.CompareAndSwap(true, false) {
-				rejectedPreviews.Add(1)
-				http.Error(w, "injected preview failure for deploy retry", http.StatusBadRequest)
+		case deployPath:
+			if failDeploy.CompareAndSwap(true, false) {
+				rejectedDeploys.Add(1)
+				http.Error(w, "injected deploy failure for retry", http.StatusBadRequest)
 				return true
 			}
-		case deployPath:
 			deploys.Add(1)
 		}
 		req.Body = io.NopCloser(bytes.NewReader(body))
@@ -12150,7 +11954,7 @@ func TestAccVrfsResourceAttachmentExpressions(t *testing.T) {
 			{
 				PreConfig: func() {
 					allowFixtureWrites()
-					failPreview.Store(true)
+					failDeploy.Store(true)
 				},
 				Config:             computedSelector,
 				ConfigPlanChecks:   mapUnknown,
@@ -12166,7 +11970,7 @@ func TestAccVrfsResourceAttachmentExpressions(t *testing.T) {
 							return fmt.Errorf("expression fixture returned an unexpected VRF identity or description")
 						}
 						ownedID = *actual.VRFID
-						if attachments.Load() != 1 || rejectedPreviews.Load() != 1 || deploys.Load() != 0 {
+						if attachments.Load() != 1 || rejectedDeploys.Load() != 1 || deploys.Load() != 0 {
 							return fmt.Errorf("selector fixture did not attach the resolved pair and leave one deploy retry")
 						}
 						return nil
@@ -12174,18 +11978,18 @@ func TestAccVrfsResourceAttachmentExpressions(t *testing.T) {
 				}, vrfsParityRowChecks(client, fabric, name, selector, serial, "", "pending")...),
 			},
 			{
-				PreConfig: func() { failPreview.Store(true) },
+				PreConfig: func() { failDeploy.Store(true) },
 				Config:    computedVRF,
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectUnknownValue("terraform_data.vrf_host_validation", tfjsonpath.New("output")),
 					plancheck.ExpectUnknownValue(vrfsAttachmentResourceName, tfjsonpath.New("vrfs").AtMapKey(name)),
 					plancheck.ExpectResourceAction(vrfsAttachmentResourceName, plancheck.ResourceActionUpdate),
 				}},
-				ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern("attachment preview failed")),
+				ExpectError: regexp.MustCompile(vrfsWrappedDiagnosticPattern("attachment deploy failed")),
 			},
 			{
 				PreConfig: func() {
-					if attachments.Load() != 1 || rejectedPreviews.Load() != 2 || deploys.Load() != 0 {
+					if attachments.Load() != 1 || rejectedDeploys.Load() != 2 || deploys.Load() != 0 {
 						t.Fatal("unknown VRF expression did not keep the pending deploy retry without repeating attachment")
 					}
 				},
@@ -13680,4 +13484,310 @@ func readVRFDefinitionForTest(client *nd.Client, fabricName, name string) (vrfsD
 		return decoded, fmt.Errorf("VRF %q read check returned malformed JSON", name)
 	}
 	return decoded, nil
+}
+
+func TestAccVrfsResourceAttachmentFabricSafety(t *testing.T) {
+	testAccResourceAttachmentFabricSafety(t, "vrf", false)
+}
+
+func TestAccVrfsResourceAttachmentFabricRollback(t *testing.T) {
+	testAccResourceAttachmentFabricSafety(t, "vrf", true)
+}
+
+func TestAccVrfsResourceDefinitionRemovalRetry(t *testing.T) {
+	testAccDefinitionRemovalRetry(t, "vrf")
+}
+
+func TestAccVrfsResourceNetworkDependency(t *testing.T) {
+	const name = "network_dependency"
+	const address = "nd_vrfs." + name
+	const description = "VRF removal dependency fixture"
+	cfg, client, leafA := vrfsLifecycleSetup(t)
+	t.Cleanup(client.HttpClient.CloseIdleConnections)
+	if len(cfg.ND.Switches) < 2 || cfg.ND.Switches[1] == "" || cfg.ND.Switches[1] == leafA {
+		t.Skip("nd.switches must contain two distinct independent leaves for the VRF dependency test")
+	}
+	fabric, leafB := cfg.ND.Fabric, cfg.ND.Switches[1]
+	prefix := "TF_ACC_VRF_CLEAN_" + strings.ToUpper(acctest.RandStringFromCharSet(7, acctest.CharSetAlphaNum)) + "_"
+	blue, keep, web := prefix+"BLUE", prefix+"KEEP", prefix+"WEB"
+	switches := []string{leafA, leafB}
+	t.Cleanup(func() {
+		if t.Failed() {
+			sweepVRFsByPrefixForTest(t, client, fabric, prefix, switches)
+		}
+	})
+
+	blueVRF := vrfsLifecycleValue(description, leafA, "", true)
+	blueVRF.AttachList[leafB] = resource_vrfs.NDFCAttachListValue{}
+	keepVRF := vrfsLifecycleValue(description, leafB, "", true)
+	var stepCount int
+	configMap := map[string]string{"RscName": name, "UseProviderVariables": "true"}
+	config := func(values map[string]resource_vrfs.NDFCVrfsValue) string {
+		return vrfsConfigForStep(t, &stepCount, configMap, &resource_vrfs.NDFCVrfsModel{
+			FabricName: fabric,
+			Vrfs:       values,
+		})
+	}
+	initial := config(map[string]resource_vrfs.NDFCVrfsValue{blue: blueVRF, keep: keepVRF})
+	updated := config(map[string]resource_vrfs.NDFCVrfsValue{keep: keepVRF})
+
+	fabricPath := "/api/v1/manage/fabrics/" + url.PathEscape(fabric)
+	listPath := fabricPath + "/networks"
+	webPath := listPath + "/" + url.PathEscape(web)
+	vrfRemovePath := fabricPath + "/vrfActions/remove"
+	vrfAttachmentPath := fabricPath + "/vrfAttachments"
+	cleanupActionPaths := []string{fabricPath + "/vrfActions/deploy", fabricPath + "/vrfActions/preview"}
+	row := func(fabricName, networkName, vrfName, mode string) networksDefinitionResponse {
+		return networksDefinitionResponse{FabricName: fabricName, NetworkName: networkName, VrfName: vrfName, NetworkMode: mode}
+	}
+	page := func(w http.ResponseWriter, network networksDefinitionResponse, total, remaining int) {
+		writeVRFsProxyJSON(w, http.StatusOK, map[string]any{
+			"networks": []networksDefinitionResponse{network},
+			"meta": map[string]any{
+				"counts": map[string]int{"total": total, "remaining": remaining},
+			},
+		})
+	}
+	var trace struct {
+		sync.Mutex
+		mode      string
+		reads     []string
+		mutations []string
+	}
+	proxy := vrfsAcceptanceProxy(t, cfg, func(w http.ResponseWriter, req *http.Request) bool {
+		trace.Lock()
+		defer trace.Unlock()
+		endpoint := req.URL.EscapedPath()
+		if trace.mode == "" || t.Failed() || !strings.HasPrefix(endpoint, "/api/v1/manage/") {
+			return false
+		}
+		if req.Method == http.MethodGet {
+			if endpoint == listPath {
+				query := req.URL.Query()
+				offset := query.Get("offset")
+				pageSize, err := strconv.Atoi(query.Get("max"))
+				if len(query) != 3 || query.Get("sort") != "networkName:asc" || err != nil || pageSize < 1 {
+					trace.reads = append(trace.reads, "unexpected list parameters: "+query.Encode())
+					writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]string{"message": "invalid dependency fixture query"})
+					return true
+				}
+				trace.reads = append(trace.reads, "list "+offset)
+				switch {
+				case trace.mode == "forbidden":
+					writeVRFsProxyJSON(w, http.StatusForbidden, map[string]string{"message": "fixture denied Network list access"})
+				case trace.mode == "counts":
+					page(w, row(fabric, web, blue, "layer3"), 2, 0)
+				case offset == "0":
+					page(w, row(fabric, "TF_ACC_NO_VRF", "NA", "layer2"), 2, 1)
+				case offset == "1" && trace.mode == "foreign":
+					page(w, row("other_fabric", web, blue, "layer3"), 2, 0)
+				case offset == "1" && trace.mode == "case":
+					page(w, row(fabric, web, strings.ToLower(blue), "layer3"), 2, 0)
+				case offset == "1":
+					page(w, row(fabric, web, blue, "layer3"), 2, 0)
+				default:
+					writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]string{"message": "invalid dependency fixture offset"})
+				}
+				return true
+			}
+			if endpoint == webPath && trace.mode == "case" {
+				trace.reads = append(trace.reads, "get WEB 200")
+				writeVRFsProxyJSON(w, http.StatusOK, row(fabric, web, strings.ToLower(blue), "layer3"))
+				return true
+			}
+			return false
+		}
+		if req.Method == http.MethodPost && strings.HasSuffix(endpoint, "/query") {
+			return false
+		}
+		trace.mutations = append(trace.mutations, req.Method+" "+endpoint)
+		if trace.mode == "stale" {
+			raw, err := readNetworkPortRequest(req)
+			var request struct {
+				VRFNames    []string `json:"vrfNames"`
+				SwitchIDs   []string `json:"switchIds"`
+				Attachments []struct {
+					VRFName  string `json:"vrfName"`
+					SwitchID string `json:"switchId"`
+					Attach   *bool  `json:"attach"`
+				} `json:"attachments"`
+			}
+			if req.Method == http.MethodPost && err == nil && json.Unmarshal(raw, &request) == nil &&
+				slices.Contains(trace.reads, "get WEB 404") {
+				switch {
+				case endpoint == vrfRemovePath && slices.Equal(request.VRFNames, []string{blue}):
+					return false
+				case endpoint == vrfAttachmentPath && len(request.Attachments) == len(switches):
+					serials := make([]string, 0, len(switches))
+					for _, pair := range request.Attachments {
+						if pair.VRFName == blue && pair.Attach != nil && !*pair.Attach {
+							serials = append(serials, pair.SwitchID)
+						}
+					}
+					if slices.Equal(slices.Sorted(slices.Values(serials)), slices.Sorted(slices.Values(switches))) {
+						return false
+					}
+				case slices.Contains(cleanupActionPaths, endpoint) && slices.Equal(request.VRFNames, []string{blue}) &&
+					slices.Equal(slices.Sorted(slices.Values(request.SwitchIDs)), slices.Sorted(slices.Values(switches))):
+					return false
+				}
+			}
+		}
+		writeVRFsProxyJSON(w, http.StatusBadRequest, map[string]string{"message": "fixture blocked an unexpected mutation"})
+		return true
+	}, func(resp *http.Response) error {
+		trace.Lock()
+		defer trace.Unlock()
+		if trace.mode != "" && resp.Request.Method == http.MethodGet && strings.Contains(resp.Request.URL.EscapedPath(), "/networks") {
+			if resp.Request.URL.EscapedPath() == webPath {
+				trace.reads = append(trace.reads, fmt.Sprintf("get WEB %d", resp.StatusCode))
+			} else {
+				trace.reads = append(trace.reads, "unexpected Network read: "+resp.Request.URL.EscapedPath())
+			}
+		}
+		return nil
+	})
+	t.Setenv("TF_VAR_nd_url", proxy.URL)
+	t.Setenv("TF_VAR_nd_insecure", "true") // Loopback proxy certificate.
+	start := func(mode string) {
+		trace.Lock()
+		defer trace.Unlock()
+		trace.mode, trace.reads, trace.mutations = mode, nil, nil
+	}
+	verify := func(wantReads []string, expectMutation bool) {
+		trace.Lock()
+		defer trace.Unlock()
+		trace.mode = ""
+		if !slices.Equal(trace.reads, wantReads) || (len(trace.mutations) > 0) != expectMutation {
+			t.Fatalf("VRF dependency trace reads=%v writes=%v, expected reads=%v and mutation=%t",
+				trace.reads, trace.mutations, wantReads, expectMutation)
+		}
+	}
+	checkKeep := resource.ComposeTestCheckFunc(
+		checkVRFDefinition(client, fabric, keep, description),
+		checkVRFAttachment(client, fabric, keep, leafB, true, "", "deployed"),
+	)
+	checkBoth := resource.ComposeTestCheckFunc(
+		checkVRFDefinition(client, fabric, blue, description),
+		checkVRFAttachment(client, fabric, blue, leafA, true, "", "deployed"),
+		checkVRFAttachment(client, fabric, blue, leafB, true, "", "deployed"),
+		checkKeep,
+	)
+	verifyBlocked := func(reads ...string) {
+		verify(reads, false)
+		if err := checkBoth(nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	seed := func() {
+		fabricAPI := api.NewFabricAPI(client, fabric)
+		fabricAPI.FabricName = url.PathEscape(fabric)
+		var remote struct {
+			Name       string `json:"name"`
+			Category   string `json:"category"`
+			Management struct {
+				Type string `json:"type"`
+			} `json:"management"`
+		}
+		body, err := fabricAPI.Get(nd.NoLogPayload)
+		if err != nil || json.Unmarshal(body, &remote) != nil || remote.Name != fabric || remote.Category != "fabric" ||
+			(remote.Management.Type != "vxlanIbgp" && remote.Management.Type != "vxlanEbgp") {
+			t.Fatal("could not verify standalone VXLAN dependency fixture fabric")
+		}
+		if _, err := createUnownedNetworkFixture(t, client, fabric, web, blue, remote.Management.Type, description); err != nil {
+			t.Fatal(err)
+		}
+		for _, leaf := range switches {
+			if err := checkNetworkAttachmentAbsentOrTerminal(client, fabric, web, leaf)(nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	diagnostic := func(title, detail string) *regexp.Regexp {
+		return regexp.MustCompile(vrfsWrappedDiagnosticPattern(title) + `[\s\S]*` + vrfsWrappedDiagnosticPattern(detail))
+	}
+	blockedMessage := fmt.Sprintf("Cannot remove VRF %q from fabric %q because Network %q still references it. Remove the Network or move it to another VRF first, then retry.",
+		blue, fabric, web)
+	readMessage := fmt.Sprintf("Cannot verify Network references for VRFs scheduled for removal from fabric %q.", fabric)
+	caseMessage := fmt.Sprintf("Cannot remove VRF %q from fabric %q because Network %q references it as %q with different letter case. Remove the Network or move it to another VRF first, then retry.",
+		blue, fabric, web, strings.ToLower(blue))
+	updateError := "Unable to Update VRFs"
+	removeFromMapPlan := resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+		plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+	}}
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t, "vrfs")
+			requireVRFsSwitchesClean(t, client, fabric, switches)
+			if err := checkVRFsAbsent(client, fabric, blue, keep)(nil); err != nil {
+				t.Fatal(err)
+			}
+		},
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			checkVRFsAbsent(client, fabric, blue, keep),
+			checkNetworksAbsent(client, fabric, web),
+		),
+		Steps: []resource.TestStep{
+			{Config: initial, Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(address, "vrfs.%", "2"), checkBoth)},
+			{
+				Config: updated, PlanOnly: true, ExpectNonEmptyPlan: true,
+				PreConfig: func() { seed(); start("plan") },
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig:   func() { verify(nil, false); start("block") },
+				ExpectError: diagnostic(updateError, blockedMessage),
+			},
+			{
+				Config: initial, Destroy: true,
+				PreConfig:   func() { verifyBlocked("list 0", "list 1", "get WEB 200"); start("block") },
+				ExpectError: diagnostic("Unable to Delete VRFs", blockedMessage),
+			},
+			{
+				Config: initial, PlanOnly: true,
+				PreConfig: func() { verifyBlocked("list 0", "list 1", "get WEB 200"); start("plan") },
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig:   func() { verify(nil, false); start("case") },
+				ExpectError: diagnostic(updateError, caseMessage),
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig:   func() { verifyBlocked("list 0", "list 1", "get WEB 200"); start("foreign") },
+				ExpectError: diagnostic(updateError, readMessage+" The Network list contained an invalid identity or a row from another fabric."),
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig:   func() { verifyBlocked("list 0", "list 1"); start("counts") },
+				ExpectError: diagnostic(updateError, readMessage+" Nexus Dashboard returned inconsistent Network list pagination."),
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig:   func() { verifyBlocked("list 0"); start("forbidden") },
+				ExpectError: diagnostic(updateError, readMessage+" Nexus Dashboard denied access to the Network list (HTTP 403)."),
+			},
+			{
+				Config: updated, ConfigPlanChecks: removeFromMapPlan,
+				PreConfig: func() {
+					verifyBlocked("list 0")
+					if err := removeUnownedNetworkFixture(client, fabric, web, blue, description); err != nil {
+						t.Fatal(err)
+					}
+					start("stale")
+				},
+				Check: resource.ComposeTestCheckFunc(
+					func(_ *terraform.State) error {
+						verify([]string{"list 0", "list 1", "get WEB 404"}, true)
+						return nil
+					},
+					resource.TestCheckResourceAttr(address, "vrfs.%", "1"),
+					checkVRFsAbsent(client, fabric, blue),
+					checkKeep,
+				),
+			},
+			{Config: updated, PlanOnly: true},
+		},
+	})
 }
