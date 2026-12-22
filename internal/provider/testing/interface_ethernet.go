@@ -115,10 +115,9 @@ func RemoveInterface(
 	delete(model.Interfaces, ifName)
 }
 
-// ModifyInterfaceEthernetObject modifies top-level and per-interface fields on an
-// existing model. Supported top-level keys: "deploy". Per-interface keys are
-// passed as "Ethernet1/21.access_vlan" (ifName.fieldName).
-func ModifyInterfaceEthernetObject(
+// ModifyInterfaceCommonObject modifies top-level and per-interface fields on an
+// existing interface model. Per-interface keys use "ifName.fieldName" format.
+func ModifyInterfaceCommonObject(
 	obj **resource_interface_common.NDFCInterfaceCommonModel,
 	values map[string]interface{},
 ) {
@@ -150,6 +149,14 @@ func ModifyInterfaceEthernetObject(
 		}
 	}
 	*obj = model
+}
+
+// ModifyInterfaceEthernetObject preserves the Ethernet-specific helper name.
+func ModifyInterfaceEthernetObject(
+	obj **resource_interface_common.NDFCInterfaceCommonModel,
+	values map[string]interface{},
+) {
+	ModifyInterfaceCommonObject(obj, values)
 }
 
 func splitInterfaceKey(key string) (ifName, field string) {

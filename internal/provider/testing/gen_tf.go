@@ -391,6 +391,7 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 		case *resource_interface_common.NDFCInterfaceCommonModel:
 			args["InterfaceEthernet"] = v
 			args["RscName"] = rscName
+			args["RscType"] = cfg["RscType"]
 			err = t.ExecuteTemplate(&output, "ND_INTERFACE_ETHERNET_RSC", args)
 			if err != nil {
 				panic(fmt.Sprintf("Failed to execute ND_INTERFACE_ETHERNET_RSC template: %v", err))

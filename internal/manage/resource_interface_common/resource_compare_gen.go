@@ -1,11 +1,3 @@
-// Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
-//
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-//
-// SPDX-License-Identifier: MPL-2.0
-
 // Code generated;  DO NOT EDIT.
 
 package resource_interface_common
@@ -1176,6 +1168,210 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 			return retVal
 		}
 	}
+	if v.ConfigData.NetworkOS.Policy.CopyDescription != nil && c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		if *v.ConfigData.NetworkOS.Policy.CopyDescription != *c.ConfigData.NetworkOS.Policy.CopyDescription {
+			log.Printf("v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription, *c.ConfigData.NetworkOS.Policy.CopyDescription)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription)
+		} else if c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *c.ConfigData.NetworkOS.Policy.CopyDescription)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.FexId != nil && c.ConfigData.NetworkOS.Policy.FexId != nil {
+		if *v.ConfigData.NetworkOS.Policy.FexId != *c.ConfigData.NetworkOS.Policy.FexId {
+			log.Printf("v.ConfigData.NetworkOS.Policy.FexId=%v, c.ConfigData.NetworkOS.Policy.FexId=%v", *v.ConfigData.NetworkOS.Policy.FexId, *c.ConfigData.NetworkOS.Policy.FexId)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.FexId != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.FexId=%v", *v.ConfigData.NetworkOS.Policy.FexId)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.FexId != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.FexId=%v", *c.ConfigData.NetworkOS.Policy.FexId)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil && c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpPortPriority != *c.ConfigData.NetworkOS.Policy.LacpPortPriority {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority, *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpRate != "" {
+		if v.ConfigData.NetworkOS.Policy.LacpRate != c.ConfigData.NetworkOS.Policy.LacpRate {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil && c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpSuspend != *c.ConfigData.NetworkOS.Policy.LacpSuspend {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend, *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend)
+		} else if c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil && c.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v, c.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v", *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence, *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v", *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+		} else if c.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v", *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.MirrorConfig != nil && c.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+		if *v.ConfigData.NetworkOS.Policy.MirrorConfig != *c.ConfigData.NetworkOS.Policy.MirrorConfig {
+			log.Printf("v.ConfigData.NetworkOS.Policy.MirrorConfig=%v, c.ConfigData.NetworkOS.Policy.MirrorConfig=%v", *v.ConfigData.NetworkOS.Policy.MirrorConfig, *c.ConfigData.NetworkOS.Policy.MirrorConfig)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.MirrorConfig=%v", *v.ConfigData.NetworkOS.Policy.MirrorConfig)
+		} else if c.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.MirrorConfig=%v", *c.ConfigData.NetworkOS.Policy.MirrorConfig)
+		}
+	}
+	if v.ConfigData.NetworkOS.Policy.NbrInterfaceName != "" {
+		if v.ConfigData.NetworkOS.Policy.NbrInterfaceName != c.ConfigData.NetworkOS.Policy.NbrInterfaceName {
+			log.Printf("v.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v, c.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v", v.ConfigData.NetworkOS.Policy.NbrInterfaceName, c.ConfigData.NetworkOS.Policy.NbrInterfaceName)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v, c.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v", v.ConfigData.NetworkOS.Policy.NbrInterfaceName, c.ConfigData.NetworkOS.Policy.NbrInterfaceName)
+	}
+	if v.ConfigData.NetworkOS.Policy.NbrSwitchId != "" {
+		if v.ConfigData.NetworkOS.Policy.NbrSwitchId != c.ConfigData.NetworkOS.Policy.NbrSwitchId {
+			log.Printf("v.ConfigData.NetworkOS.Policy.NbrSwitchId=%v, c.ConfigData.NetworkOS.Policy.NbrSwitchId=%v", v.ConfigData.NetworkOS.Policy.NbrSwitchId, c.ConfigData.NetworkOS.Policy.NbrSwitchId)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.NbrSwitchId=%v, c.ConfigData.NetworkOS.Policy.NbrSwitchId=%v", v.ConfigData.NetworkOS.Policy.NbrSwitchId, c.ConfigData.NetworkOS.Policy.NbrSwitchId)
+	}
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration != "" {
+		if v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration)
+	}
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription != "" {
+		if v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription != c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription)
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil && c.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+		if *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId, *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v", *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration != "" {
+		if v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration)
+	}
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription != "" {
+		if v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription != c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription)
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil && c.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+		if *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId, *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v", *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.PeerSwitchId != "" {
+		if v.ConfigData.NetworkOS.Policy.PeerSwitchId != c.ConfigData.NetworkOS.Policy.PeerSwitchId {
+			log.Printf("v.ConfigData.NetworkOS.Policy.PeerSwitchId=%v, c.ConfigData.NetworkOS.Policy.PeerSwitchId=%v", v.ConfigData.NetworkOS.Policy.PeerSwitchId, c.ConfigData.NetworkOS.Policy.PeerSwitchId)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.PeerSwitchId=%v, c.ConfigData.NetworkOS.Policy.PeerSwitchId=%v", v.ConfigData.NetworkOS.Policy.PeerSwitchId, c.ConfigData.NetworkOS.Policy.PeerSwitchId)
+	}
+
+	if v.ConfigData.NetworkOS.Policy.PortChannelConfiguration != "" {
+		if v.ConfigData.NetworkOS.Policy.PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.PortChannelConfiguration {
+			log.Printf("v.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration)
+	}
+	if v.ConfigData.NetworkOS.Policy.PortChannelDescription != "" {
+		if v.ConfigData.NetworkOS.Policy.PortChannelDescription != c.ConfigData.NetworkOS.Policy.PortChannelDescription {
+			log.Printf("v.ConfigData.NetworkOS.Policy.PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.PortChannelDescription, c.ConfigData.NetworkOS.Policy.PortChannelDescription)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.PortChannelDescription, c.ConfigData.NetworkOS.Policy.PortChannelDescription)
+	}
+	if v.ConfigData.NetworkOS.Policy.SwitchRole != "" {
+		if v.ConfigData.NetworkOS.Policy.SwitchRole != c.ConfigData.NetworkOS.Policy.SwitchRole {
+			log.Printf("v.ConfigData.NetworkOS.Policy.SwitchRole=%v, c.ConfigData.NetworkOS.Policy.SwitchRole=%v", v.ConfigData.NetworkOS.Policy.SwitchRole, c.ConfigData.NetworkOS.Policy.SwitchRole)
+			return RequiresUpdate
+		}
+	} else {
+		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.SwitchRole=%v, c.ConfigData.NetworkOS.Policy.SwitchRole=%v", v.ConfigData.NetworkOS.Policy.SwitchRole, c.ConfigData.NetworkOS.Policy.SwitchRole)
+	}
+
 	if cf {
 		return ControlFlagUpdate
 	}
@@ -1198,10 +1394,9 @@ func (v *NDFCAssociationListValue) CreatePlan(c NDFCAssociationListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PVlan = new(int64)
+		log.Printf("Copy from state: v.PVlan=nil, c.PVlan=%v", *c.PVlan)
+		*v.PVlan = *c.PVlan
 	}
 
 	if v.SVlan != nil && c.SVlan != nil {
@@ -1217,10 +1412,9 @@ func (v *NDFCAssociationListValue) CreatePlan(c NDFCAssociationListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.SVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.SVlan = new(int64)
+		log.Printf("Copy from state: v.SVlan=nil, c.SVlan=%v", *c.SVlan)
+		*v.SVlan = *c.SVlan
 	}
 
 	return action
@@ -1242,10 +1436,9 @@ func (v *NDFCMappingListValue) CreatePlan(c NDFCMappingListValue, cf *bool) int 
 			action = RequiresUpdate
 		}
 	} else if c.PVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PVlan = new(int64)
+		log.Printf("Copy from state: v.PVlan=nil, c.PVlan=%v", *c.PVlan)
+		*v.PVlan = *c.PVlan
 	}
 
 	if v.SVlan != nil && c.SVlan != nil {
@@ -1261,10 +1454,9 @@ func (v *NDFCMappingListValue) CreatePlan(c NDFCMappingListValue, cf *bool) int 
 			action = RequiresUpdate
 		}
 	} else if c.SVlan != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.SVlan = new(int64)
+		log.Printf("Copy from state: v.SVlan=nil, c.SVlan=%v", *c.SVlan)
+		*v.SVlan = *c.SVlan
 	}
 
 	return action
@@ -1293,10 +1485,9 @@ func (v *NDFCIgmpGroupRangesValue) CreatePlan(c NDFCIgmpGroupRangesValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.Prefix != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
 	}
 
 	return action
@@ -1329,10 +1520,9 @@ func (v *NDFCMstPathCostListValue) CreatePlan(c NDFCMstPathCostListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PathCost != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PathCost = new(int64)
+		log.Printf("Copy from state: v.PathCost=nil, c.PathCost=%v", *c.PathCost)
+		*v.PathCost = *c.PathCost
 	}
 
 	return action
@@ -1365,10 +1555,9 @@ func (v *NDFCMstPortPrioListValue) CreatePlan(c NDFCMstPortPrioListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.PortPriority != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.PortPriority = new(int64)
+		log.Printf("Copy from state: v.PortPriority=nil, c.PortPriority=%v", *c.PortPriority)
+		*v.PortPriority = *c.PortPriority
 	}
 
 	return action
@@ -1408,10 +1597,9 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 			action = RequiresUpdate
 		}
 	} else if c.CustomerInnerVlanId != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.CustomerInnerVlanId = new(int64)
+		log.Printf("Copy from state: v.CustomerInnerVlanId=nil, c.CustomerInnerVlanId=%v", *c.CustomerInnerVlanId)
+		*v.CustomerInnerVlanId = *c.CustomerInnerVlanId
 	}
 
 	if v.ProviderVlanId != nil && c.ProviderVlanId != nil {
@@ -1427,10 +1615,9 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 			action = RequiresUpdate
 		}
 	} else if c.ProviderVlanId != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.ProviderVlanId = new(int64)
+		log.Printf("Copy from state: v.ProviderVlanId=nil, c.ProviderVlanId=%v", *c.ProviderVlanId)
+		*v.ProviderVlanId = *c.ProviderVlanId
 	}
 
 	return action
@@ -1459,10 +1646,9 @@ func (v *NDFCSecondaryIpListValue) CreatePlan(c NDFCSecondaryIpListValue, cf *bo
 			action = RequiresUpdate
 		}
 	} else if c.Prefix != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
 	}
 
 	return action
@@ -1522,6 +1708,10 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 				break
 			}
 		}
+	}
+	if len(v.ConfigData.NetworkOS.Policy.TemplateConfig) == 0 && len(c.ConfigData.NetworkOS.Policy.TemplateConfig) > 0 {
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.TemplateConfig empty, c has %d entries", len(c.ConfigData.NetworkOS.Policy.TemplateConfig))
+		v.ConfigData.NetworkOS.Policy.TemplateConfig = c.ConfigData.NetworkOS.Policy.TemplateConfig
 	}
 
 	if v.ConfigData.NetworkOS.Policy.AdminState != nil && c.ConfigData.NetworkOS.Policy.AdminState != nil {
@@ -1601,10 +1791,9 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 			action = RequiresUpdate
 		}
 	} else if c.ConfigData.NetworkOS.Policy.Bandwidth != nil {
-		if action == ActionNone || action == RequiresUpdate {
-			action = RequiresUpdate
-		}
-
+		v.ConfigData.NetworkOS.Policy.Bandwidth = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.Bandwidth=nil, c.ConfigData.NetworkOS.Policy.Bandwidth=%v", *c.ConfigData.NetworkOS.Policy.Bandwidth)
+		*v.ConfigData.NetworkOS.Policy.Bandwidth = *c.ConfigData.NetworkOS.Policy.Bandwidth
 	}
 
 	if v.ConfigData.NetworkOS.Policy.BandwidthCapacityPercent != nil && c.ConfigData.NetworkOS.Policy.BandwidthCapacityPercent != nil {
@@ -2604,5 +2793,227 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 			}
 		}
 	}
+
+	if v.ConfigData.NetworkOS.Policy.CopyDescription != nil && c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		if *v.ConfigData.NetworkOS.Policy.CopyDescription != *c.ConfigData.NetworkOS.Policy.CopyDescription {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *v.ConfigData.NetworkOS.Policy.CopyDescription, *c.ConfigData.NetworkOS.Policy.CopyDescription)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.CopyDescription=%v, c.nil", *v.ConfigData.NetworkOS.Policy.CopyDescription)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.CopyDescription != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.CopyDescription=%v", *c.ConfigData.NetworkOS.Policy.CopyDescription)
+		v.ConfigData.NetworkOS.Policy.CopyDescription = new(bool)
+		*v.ConfigData.NetworkOS.Policy.CopyDescription = *c.ConfigData.NetworkOS.Policy.CopyDescription
+	}
+
+	if v.ConfigData.NetworkOS.Policy.FexId != nil && c.ConfigData.NetworkOS.Policy.FexId != nil {
+		if *v.ConfigData.NetworkOS.Policy.FexId != *c.ConfigData.NetworkOS.Policy.FexId {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.FexId=%v, c.ConfigData.NetworkOS.Policy.FexId=%v", *v.ConfigData.NetworkOS.Policy.FexId, *c.ConfigData.NetworkOS.Policy.FexId)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.FexId != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.FexId=%v, c.ConfigData.NetworkOS.Policy.FexId=nil", *v.ConfigData.NetworkOS.Policy.FexId)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.FexId != nil {
+		v.ConfigData.NetworkOS.Policy.FexId = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.FexId=nil, c.ConfigData.NetworkOS.Policy.FexId=%v", *c.ConfigData.NetworkOS.Policy.FexId)
+		*v.ConfigData.NetworkOS.Policy.FexId = *c.ConfigData.NetworkOS.Policy.FexId
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil && c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpPortPriority != *c.ConfigData.NetworkOS.Policy.LacpPortPriority {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *v.ConfigData.NetworkOS.Policy.LacpPortPriority, *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpPortPriority=%v, c.ConfigData.NetworkOS.Policy.LacpPortPriority=nil", *v.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.LacpPortPriority != nil {
+		v.ConfigData.NetworkOS.Policy.LacpPortPriority = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.LacpPortPriority=nil, c.ConfigData.NetworkOS.Policy.LacpPortPriority=%v", *c.ConfigData.NetworkOS.Policy.LacpPortPriority)
+		*v.ConfigData.NetworkOS.Policy.LacpPortPriority = *c.ConfigData.NetworkOS.Policy.LacpPortPriority
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpRate != c.ConfigData.NetworkOS.Policy.LacpRate {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpRate=%v, c.ConfigData.NetworkOS.Policy.LacpRate=%v", v.ConfigData.NetworkOS.Policy.LacpRate, c.ConfigData.NetworkOS.Policy.LacpRate)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil && c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpSuspend != *c.ConfigData.NetworkOS.Policy.LacpSuspend {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *v.ConfigData.NetworkOS.Policy.LacpSuspend, *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpSuspend=%v, c.nil", *v.ConfigData.NetworkOS.Policy.LacpSuspend)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.LacpSuspend != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.LacpSuspend=%v", *c.ConfigData.NetworkOS.Policy.LacpSuspend)
+		v.ConfigData.NetworkOS.Policy.LacpSuspend = new(bool)
+		*v.ConfigData.NetworkOS.Policy.LacpSuspend = *c.ConfigData.NetworkOS.Policy.LacpSuspend
+	}
+
+	if v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil && c.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+		if *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v, c.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v", *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence, *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v, c.nil", *v.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.LacpVpcConvergence != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.LacpVpcConvergence=%v", *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence)
+		v.ConfigData.NetworkOS.Policy.LacpVpcConvergence = new(bool)
+		*v.ConfigData.NetworkOS.Policy.LacpVpcConvergence = *c.ConfigData.NetworkOS.Policy.LacpVpcConvergence
+	}
+
+	if v.ConfigData.NetworkOS.Policy.MirrorConfig != nil && c.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+		if *v.ConfigData.NetworkOS.Policy.MirrorConfig != *c.ConfigData.NetworkOS.Policy.MirrorConfig {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.MirrorConfig=%v, c.ConfigData.NetworkOS.Policy.MirrorConfig=%v", *v.ConfigData.NetworkOS.Policy.MirrorConfig, *c.ConfigData.NetworkOS.Policy.MirrorConfig)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.MirrorConfig=%v, c.nil", *v.ConfigData.NetworkOS.Policy.MirrorConfig)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.MirrorConfig != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.MirrorConfig=%v", *c.ConfigData.NetworkOS.Policy.MirrorConfig)
+		v.ConfigData.NetworkOS.Policy.MirrorConfig = new(bool)
+		*v.ConfigData.NetworkOS.Policy.MirrorConfig = *c.ConfigData.NetworkOS.Policy.MirrorConfig
+	}
+
+	if v.ConfigData.NetworkOS.Policy.NbrInterfaceName != c.ConfigData.NetworkOS.Policy.NbrInterfaceName {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v, c.ConfigData.NetworkOS.Policy.NbrInterfaceName=%v", v.ConfigData.NetworkOS.Policy.NbrInterfaceName, c.ConfigData.NetworkOS.Policy.NbrInterfaceName)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.NbrSwitchId != c.ConfigData.NetworkOS.Policy.NbrSwitchId {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.NbrSwitchId=%v, c.ConfigData.NetworkOS.Policy.NbrSwitchId=%v", v.ConfigData.NetworkOS.Policy.NbrSwitchId, c.ConfigData.NetworkOS.Policy.NbrSwitchId)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer1PortChannelConfiguration)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription != c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer1PortChannelDescription)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil && c.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+		if *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId, *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer1PortChannelId=nil", *v.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.Peer1PortChannelId != nil {
+		v.ConfigData.NetworkOS.Policy.Peer1PortChannelId = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.Peer1PortChannelId=nil, c.ConfigData.NetworkOS.Policy.Peer1PortChannelId=%v", *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId)
+		*v.ConfigData.NetworkOS.Policy.Peer1PortChannelId = *c.ConfigData.NetworkOS.Policy.Peer1PortChannelId
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.Peer2PortChannelConfiguration)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription != c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription, c.ConfigData.NetworkOS.Policy.Peer2PortChannelDescription)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil && c.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+		if *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v", *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId, *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v, c.ConfigData.NetworkOS.Policy.Peer2PortChannelId=nil", *v.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.Peer2PortChannelId != nil {
+		v.ConfigData.NetworkOS.Policy.Peer2PortChannelId = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.Peer2PortChannelId=nil, c.ConfigData.NetworkOS.Policy.Peer2PortChannelId=%v", *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId)
+		*v.ConfigData.NetworkOS.Policy.Peer2PortChannelId = *c.ConfigData.NetworkOS.Policy.Peer2PortChannelId
+	}
+
+	if v.ConfigData.NetworkOS.Policy.PeerSwitchId != c.ConfigData.NetworkOS.Policy.PeerSwitchId {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PeerSwitchId=%v, c.ConfigData.NetworkOS.Policy.PeerSwitchId=%v", v.ConfigData.NetworkOS.Policy.PeerSwitchId, c.ConfigData.NetworkOS.Policy.PeerSwitchId)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.PortChannelConfiguration != c.ConfigData.NetworkOS.Policy.PortChannelConfiguration {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration=%v", v.ConfigData.NetworkOS.Policy.PortChannelConfiguration, c.ConfigData.NetworkOS.Policy.PortChannelConfiguration)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.PortChannelDescription != c.ConfigData.NetworkOS.Policy.PortChannelDescription {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.PortChannelDescription=%v, c.ConfigData.NetworkOS.Policy.PortChannelDescription=%v", v.ConfigData.NetworkOS.Policy.PortChannelDescription, c.ConfigData.NetworkOS.Policy.PortChannelDescription)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.SwitchRole != c.ConfigData.NetworkOS.Policy.SwitchRole {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.SwitchRole=%v, c.ConfigData.NetworkOS.Policy.SwitchRole=%v", v.ConfigData.NetworkOS.Policy.SwitchRole, c.ConfigData.NetworkOS.Policy.SwitchRole)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
 	return action
 }

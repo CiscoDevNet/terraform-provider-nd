@@ -1141,3 +1141,196 @@ resource:
         mandatory: true
         validator: 'Between(4, 32)'
         example: 30
+
+    - model_name: copyDescription
+      tf_name: copy_description
+      description: Copy the VPC port-channel description to its member interfaces.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: fexId
+      tf_name: fex_id
+      description: Fabric Extender identifier for a VPC FEX port-channel policy.
+      type: Int64
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: lacpPortPriority
+      tf_name: lacp_port_priority
+      description: LACP port priority for a VPC port-channel member.
+      type: Int64
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: lacpRate
+      tf_name: lacp_rate
+      description: LACP control packet transmission rate.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: lacpSuspend
+      tf_name: lacp_suspend
+      description: Controls whether a member is suspended when LACP packets are not received.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: lacpVpcConvergence
+      tf_name: lacp_vpc_convergence
+      description: Enables LACP convergence behavior for VPC port-channels.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: mirrorConfig
+      tf_name: mirror_config
+      description: Controls whether peer one's configuration is mirrored to peer two.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: nbrInterfaceName
+      tf_name: nbr_interface_name
+      description: Neighbor interface name used by the VPC uplink policy.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: nbrSwitchId
+      tf_name: nbr_switch_id
+      description: Switch identifier for the neighbor associated with a VPC uplink.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer1PortChannelConfiguration
+      tf_name: peer1_port_channel_configuration
+      description: Additional configuration for peer one's VPC port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer1PortChannelDescription
+      tf_name: peer1_port_channel_description
+      description: Description for peer one's VPC port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer1PortChannelId
+      tf_name: peer1_port_channel_id
+      description: Port-channel identifier assigned to peer one in a VPC pair.
+      type: Int64
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer2PortChannelConfiguration
+      tf_name: peer2_port_channel_configuration
+      description: Additional configuration for peer two's VPC port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer2PortChannelDescription
+      tf_name: peer2_port_channel_description
+      description: Description for peer two's VPC port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer2PortChannelId
+      tf_name: peer2_port_channel_id
+      description: Port-channel identifier assigned to peer two in a VPC pair.
+      type: Int64
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peerSwitchId
+      tf_name: peer_switch_id
+      description: Serial number or identifier of the other switch in a VPC pair.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer1MemberPorts
+      tf_name: peer1_member_ports
+      description: Member interface names associated with peer one's VPC port-channel.
+      type: List:String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: peer2MemberPorts
+      tf_name: peer2_member_ports
+      description: Member interface names associated with peer two's VPC port-channel.
+      type: List:String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: portChannelConfiguration
+      tf_name: port_channel_configuration
+      description: Additional configuration for a standalone VPC host port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: portChannelDescription
+      tf_name: port_channel_description
+      description: Description for a standalone VPC host port-channel.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]
+
+    - model_name: switchRole
+      tf_name: switch_role
+      description: Role of the switch in the VPC uplink topology.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      ndfc_nested: [configData, networkOS, policy]

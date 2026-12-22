@@ -1,5 +1,5 @@
 {{define "ND_INTERFACE_ETHERNET_RSC"}}
-resource "nd_interface_ethernet" "{{.RscName}}" {
+resource "{{.RscType}}" "{{.RscName}}" {
 {{with .InterfaceEthernet}}
     fabric_name = "{{.FabricName}}"
     switch_id   = "{{.SwitchId}}"
@@ -19,6 +19,9 @@ resource "nd_interface_ethernet" "{{.RscName}}" {
             {{- with .Policy}}
             {{- if .PolicyType}}
             policy_type = "{{.PolicyType}}"
+            {{- end}}
+            {{- if .PeerSwitchId}}
+            peer_switch_id = "{{.PeerSwitchId}}"
             {{- end}}
             {{- if .TemplateName}}
             template_name = "{{.TemplateName}}"
