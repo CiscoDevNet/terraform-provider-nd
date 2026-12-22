@@ -23,4 +23,5 @@ files:
   - interface_ethernet.yaml
   - deploy_history.yaml
   - switch_config.yaml
+  - policy.yaml
   #- sample.yaml
