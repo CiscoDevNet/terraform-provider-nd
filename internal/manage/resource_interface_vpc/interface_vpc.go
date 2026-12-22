@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
 const ModuleKey = "manage"
@@ -124,12 +125,20 @@ func (r *interfaceVpcResource) Create(ctx context.Context, req resource.CreateRe
 // Read refreshes the configured interfaces from ND. If none of the requested
 // interfaces remain, the resource is removed from Terraform state.
 func (r *interfaceVpcResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var model InterfaceVpcModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &model)...)
-	if resp.Diagnostics.HasError() || !r.configured(&resp.Diagnostics) {
+	var state InterfaceVpcModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	found := resource_interface_common.RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &model)
+	if !r.configured(&resp.Diagnostics) {
+		return
+	}
+	tflog.Debug(ctx, "Reading VPC interfaces", map[string]interface{}{
+		"fabric_name": state.FabricName.ValueString(),
+		"switch_id":   state.SwitchId.ValueString(),
+	})
+
+	found := resource_interface_common.RscGetInterfaces(ctx, r.manageClient.ApiClient, &resp.Diagnostics, &state)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -137,9 +146,8 @@ func (r *interfaceVpcResource) Read(ctx context.Context, req resource.ReadReques
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	if !resp.Diagnostics.HasError() {
-		resp.Diagnostics.Append(resp.State.Set(ctx, &model)...)
-	}
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 // Update reconciles planned interfaces with prior state and live ND data.

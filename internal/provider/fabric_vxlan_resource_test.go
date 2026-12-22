@@ -134,9 +134,15 @@ func TestAccFabricVxlanResourceCRUD(t *testing.T) {
 	})
 }
 
-// TestAccFabricVxlanResourceImportExisting verifies importing an existing VXLAN fabric.
-func TestAccFabricVxlanResourceImportExisting(t *testing.T) {
-	testAccImportExistingFabric(t, "nd_fabric_vxlan", "vxlan", "vxlanIbgp", "vxlanEbgp")
+// TestAccFabricVxlanResourceImport creates a VXLAN fabric, removes it from
+// Terraform state, and imports it back.
+func TestAccFabricVxlanResourceImport(t *testing.T) {
+	testAccFabricImportAfterStateRemoval(t, "nd_fabric_vxlan", "_vxlan_import",
+		func(fabricName string) *helper.FabricTestResource {
+			fabricRsc := new(resource_fabric_common.NDFCFabricCommonModel)
+			helper.GenerateFabricVxlanObject(&fabricRsc, fabricName, "55000", "vxlanIbgp", nil)
+			return helper.VxlanResource(fabricRsc)
+		})
 }
 
 // TestAccFabricVxlanResourceDrift verifies that when a fabric is deleted

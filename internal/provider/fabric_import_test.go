@@ -9,86 +9,118 @@
 package provider
 
 import (
-	"encoding/json"
 	"fmt"
-	"sort"
-	"strings"
 	"testing"
 
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/manage/api"
-	"terraform-provider-nd/internal/manage/resource_fabric_common"
 	helper "terraform-provider-nd/internal/provider/testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/netascode/go-nd"
 )
 
-type fabricImportTarget struct {
-	name   string
-	bgpAsn string
-}
-
-func testAccImportExistingFabric(t *testing.T, resourceType string, compatibleFabricTypes ...string) {
+// testAccFabricImportAfterStateRemoval creates a fabric, removes it from the
+// Terraform state while keeping it on ND, and then imports it back. The test
+// owns the fabric it imports, so it does not depend on fabrics already present
+// on the testbed.
+func testAccFabricImportAfterStateRemoval(t *testing.T, resourceType, nameSuffix string,
+	newFabric func(fabricName string) *helper.FabricTestResource) {
 	t.Helper()
 
 	cfg := helper.GetConfig("global")
-	target := findExistingFabric(t, cfg, compatibleFabricTypes...)
-	resourceAddress := resourceType + ".existing"
-	t.Logf("Selected existing %s fabric %q for import", resourceType, target.name)
+	fabricName := cfg.ND.Fabric + nameSuffix
+	const rscName = "fabric_import"
+	resourceAddress := resourceType + "." + rscName
 
-	providerConfig := new(string)
-	helper.GetTFConfigWithSingleResource(t.Name(), map[string]string{
+	x := map[string]string{
+		"RscType":  resourceType,
+		"RscName":  rscName,
 		"User":     cfg.ND.User,
 		"Password": cfg.ND.Password,
 		"Host":     cfg.ND.URL,
 		"Insecure": cfg.ND.Insecure,
-	}, nil, &providerConfig)
-	*providerConfig += fmt.Sprintf(`
-resource %q "existing" {
-  fabric_name = %q
-  bgp_asn     = %q
+	}
+
+	fabricRsc := newFabric(fabricName)
+
+	resourceConfig := new(string)
+	helper.GetTFConfigWithSingleResource(t.Name()+"_create", x, []interface{}{fabricRsc}, &resourceConfig)
+
+	providerConfig := new(string)
+	helper.GetTFConfigWithSingleResource(t.Name()+"_state_rm", x, nil, &providerConfig)
+	removedConfig := *providerConfig + fmt.Sprintf(`
+removed {
+  from = %s
+  lifecycle {
+    destroy = false
+  }
 }
-`, resourceType, target.name, target.bgpAsn)
+`, resourceAddress)
+
+	importConfig := *resourceConfig + fmt.Sprintf(`
+import {
+  to = %s
+  id = %q
+}
+`, resourceAddress, fabricName)
+
+	// Steps 2 and 3 leave the fabric outside Terraform state, so a failure there
+	// would otherwise leak it on ND and break the next run's create.
+	t.Cleanup(func() { deleteFabricIfPresent(t, cfg, fabricName) })
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t, "global") },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
+			// Step 1: Create the fabric that will be imported.
 			{
-				Config:       *providerConfig,
-				ResourceName: resourceAddress,
+				Config: *resourceConfig,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceAddress, "fabric_name", fabricName),
+				),
+			},
+			// Step 2: Remove the fabric from local state only; it must stay on ND.
+			{
 				PreConfig: func() {
-					t.Logf("Importing pre-existing fabric %q into %s", target.name, resourceAddress)
+					t.Logf("Removing %s from Terraform state without destroying fabric %q", resourceAddress, fabricName)
 				},
-				ImportState:   true,
-				ImportStateId: target.name,
-				ImportStateCheck: func(states []*terraform.InstanceState) error {
-					if len(states) != 1 {
-						return fmt.Errorf("expected one imported fabric state, got %d", len(states))
+				Config: removedConfig,
+				Check: func(s *terraform.State) error {
+					if _, ok := s.RootModule().Resources[resourceAddress]; ok {
+						return fmt.Errorf("%s is still in Terraform state after removal", resourceAddress)
 					}
-					if got := states[0].Attributes["fabric_name"]; got != target.name {
-						return fmt.Errorf("expected imported fabric_name %q, got %q", target.name, got)
-					}
-					if got := states[0].Attributes["bgp_asn"]; got != target.bgpAsn {
-						return fmt.Errorf("expected imported bgp_asn %q, got %q", target.bgpAsn, got)
+					if !fabricExists(t, cfg, fabricName) {
+						return fmt.Errorf("fabric %q was deleted from ND; expected only a state removal", fabricName)
 					}
 					return nil
 				},
+			},
+			// Step 3: Import the fabric by name. The plan must be a no-op import,
+			// which proves the imported state matches the configuration.
+			{
+				PreConfig: func() {
+					t.Logf("Importing fabric %q into %s", fabricName, resourceAddress)
+				},
+				Config: importConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceAddress, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceAddress, "fabric_name", fabricName),
+					resource.TestCheckResourceAttr(resourceAddress, "bgp_asn", fabricRsc.Model.Management.BgpAsn),
+				),
 			},
 		},
 	})
 }
 
-func findExistingFabric(t *testing.T, cfg *helper.Config, compatibleFabricTypes ...string) fabricImportTarget {
+func newFabricTestClient(t *testing.T, cfg *helper.Config) *nd.Client {
 	t.Helper()
-
-	compatibleTypes := make(map[string]struct{}, len(compatibleFabricTypes))
-	for _, fabricType := range compatibleFabricTypes {
-		compatibleTypes[strings.ToLower(fabricType)] = struct{}{}
-	}
-
 	client, err := nd.NewClient(
 		cfg.ND.URL, "/api/v1",
 		cfg.ND.User, cfg.ND.Password,
@@ -96,87 +128,27 @@ func findExistingFabric(t *testing.T, cfg *helper.Config, compatibleFabricTypes 
 		nd.MaxRetries(3),
 	)
 	if err != nil {
-		t.Fatalf("Failed to create ND client to list fabrics: %v", err)
+		t.Fatalf("Failed to create ND client: %v", err)
 	}
-
-	fabricsAPI := api.NewFabricAPI(&client, ndapi.DefaultFabric)
-	listData, err := fabricsAPI.Get()
-	if err != nil {
-		t.Fatalf("Failed to list existing fabrics: %v", err)
-	}
-
-	fabricNames, err := parseFabricNames(listData)
-	if err != nil {
-		t.Fatalf("Failed to parse fabric list response: %v", err)
-	}
-	sort.Strings(fabricNames)
-
-	for _, fabricName := range fabricNames {
-		fabricAPI := api.NewFabricAPI(&client, ndapi.DefaultFabric)
-		fabricAPI.FabricName = fabricName
-		fabricData, err := fabricAPI.Get()
-		if err != nil {
-			t.Logf("Skipping fabric %q because its details could not be read: %v", fabricName, err)
-			continue
-		}
-
-		var fabric resource_fabric_common.NDFCFabricCommonModel
-		if err := json.Unmarshal(fabricData, &fabric); err != nil {
-			t.Logf("Skipping fabric %q because its details could not be parsed: %v", fabricName, err)
-			continue
-		}
-
-		if _, ok := compatibleTypes[strings.ToLower(fabric.Management.FabricType)]; ok {
-			if fabric.Management.BgpAsn == "" {
-				t.Logf("Skipping fabric %q because it has no BGP ASN required by the resource schema", fabricName)
-				continue
-			}
-			return fabricImportTarget{name: fabricName, bgpAsn: fabric.Management.BgpAsn}
-		}
-	}
-
-	t.Fatalf("No existing fabric of type %v with a BGP ASN found to import; discovered fabrics: %v", compatibleFabricTypes, fabricNames)
-	return fabricImportTarget{}
+	return &client
 }
 
-func parseFabricNames(data []byte) ([]string, error) {
-	var response interface{}
-	if err := json.Unmarshal(data, &response); err != nil {
-		return nil, err
-	}
+func fabricExists(t *testing.T, cfg *helper.Config, fabricName string) bool {
+	t.Helper()
+	fabricAPI := api.NewFabricAPI(newFabricTestClient(t, cfg), ndapi.DefaultFabric)
+	fabricAPI.FabricName = fabricName
+	_, err := fabricAPI.Get()
+	return err == nil
+}
 
-	nameSet := make(map[string]struct{})
-	var visit func(interface{})
-	visit = func(value interface{}) {
-		switch typed := value.(type) {
-		case map[string]interface{}:
-			for key, child := range typed {
-				if key == "name" || key == "fabricName" {
-					if name, ok := child.(string); ok && strings.TrimSpace(name) != "" {
-						nameSet[strings.TrimSpace(name)] = struct{}{}
-					}
-				}
-				visit(child)
-			}
-		case []interface{}:
-			for _, child := range typed {
-				if name, ok := child.(string); ok && strings.TrimSpace(name) != "" {
-					nameSet[strings.TrimSpace(name)] = struct{}{}
-					continue
-				}
-				visit(child)
-			}
-		}
+func deleteFabricIfPresent(t *testing.T, cfg *helper.Config, fabricName string) {
+	t.Helper()
+	if !fabricExists(t, cfg, fabricName) {
+		return
 	}
-	visit(response)
-
-	if len(nameSet) == 0 {
-		return nil, fmt.Errorf("fabric list response contained no fabric names")
+	fabricAPI := api.NewFabricAPI(newFabricTestClient(t, cfg), ndapi.DefaultFabric)
+	fabricAPI.FabricName = fabricName
+	if res, err := fabricAPI.Delete(); err != nil {
+		t.Errorf("Failed to clean up fabric %q: %v: %s", fabricName, err, res.String())
 	}
-
-	names := make([]string, 0, len(nameSet))
-	for name := range nameSet {
-		names = append(names, name)
-	}
-	return names, nil
 }

@@ -30,6 +30,7 @@ import (
 	"terraform-provider-nd/internal/manage/resource_fabric_common"
 	"terraform-provider-nd/internal/manage/resource_interface_common"
 	"terraform-provider-nd/internal/manage/resource_inventory_switch"
+	"terraform-provider-nd/internal/manage/resource_policy"
 	"terraform-provider-nd/internal/manage/resource_vpc_pair"
 	"terraform-provider-nd/internal/manage/resource_vrfs"
 )
@@ -232,6 +233,17 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 				panic(fmt.Sprintf("Failed to execute ND_VRFS_RSC template: %v", err))
 			}
 
+		case *resource_policy.NDFCPolicyModel:
+			args["Policy"] = v
+			args["RscName"] = rscName
+			if i < len(dependsOnList) && dependsOnList[i] != "" {
+				args["DependsOn"] = dependsOnList[i]
+			}
+			err = t.ExecuteTemplate(&output, "ND_POLICY_RSC", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_POLICY_RSC template: %v", err))
+			}
+
 		case *resource_local_user.NDFCLocalUserModel:
 			args["LocalUser"] = v
 			args["RscName"] = rscName
@@ -267,6 +279,20 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 			err = t.ExecuteTemplate(&output, "ND_TENANT_DS", args)
 			if err != nil {
 				panic(fmt.Sprintf("Failed to execute ND_TENANT_DS template: %v", err))
+			}
+
+		case *SwitchConfigDataSourceTestData:
+			args["SwitchConfigDataSource"] = v
+			err = t.ExecuteTemplate(&output, "ND_SWITCH_CONFIG_DS", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_SWITCH_CONFIG_DS template: %v", err))
+			}
+
+		case *DeployHistoryDataSourceTestData:
+			args["DeployHistoryDataSource"] = v
+			err = t.ExecuteTemplate(&output, "ND_DEPLOY_HISTORY_DS", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_DEPLOY_HISTORY_DS template: %v", err))
 			}
 
 		case *resource_multi_cluster_connectivity.NDFCMultiClusterConnectivityModel:
@@ -365,9 +391,18 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 		case *resource_interface_common.NDFCInterfaceCommonModel:
 			args["InterfaceEthernet"] = v
 			args["RscName"] = rscName
+			args["RscType"] = cfg["RscType"]
 			err = t.ExecuteTemplate(&output, "ND_INTERFACE_ETHERNET_RSC", args)
 			if err != nil {
 				panic(fmt.Sprintf("Failed to execute ND_INTERFACE_ETHERNET_RSC template: %v", err))
+			}
+
+		case *InterfaceLoopbackTestResource:
+			args["InterfaceLoopback"] = v.Model
+			args["RscName"] = rscName
+			err = t.ExecuteTemplate(&output, "ND_INTERFACE_LOOPBACK_RSC", args)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_INTERFACE_LOOPBACK_RSC template: %v", err))
 			}
 
 		default:

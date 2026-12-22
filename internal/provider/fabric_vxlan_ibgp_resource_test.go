@@ -133,9 +133,15 @@ func TestAccFabricVxlanIbgpResourceCRUD(t *testing.T) {
 	})
 }
 
-// TestAccFabricVxlanIbgpResourceImportExisting verifies importing an existing VXLAN iBGP fabric.
-func TestAccFabricVxlanIbgpResourceImportExisting(t *testing.T) {
-	testAccImportExistingFabric(t, "nd_fabric_vxlan_ibgp", "vxlanIbgp")
+// TestAccFabricVxlanIbgpResourceImport creates a VXLAN iBGP fabric, removes it
+// from Terraform state, and imports it back.
+func TestAccFabricVxlanIbgpResourceImport(t *testing.T) {
+	testAccFabricImportAfterStateRemoval(t, "nd_fabric_vxlan_ibgp", "_ibgp_import",
+		func(fabricName string) *helper.FabricTestResource {
+			fabricRsc := new(resource_fabric_common.NDFCFabricCommonModel)
+			helper.GenerateFabricIbgpObject(&fabricRsc, fabricName, "55000", nil)
+			return helper.IbgpResource(fabricRsc)
+		})
 }
 
 // TestAccFabricVxlanIbgpResourceDrift verifies that when a fabric is deleted

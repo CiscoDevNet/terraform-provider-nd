@@ -24,8 +24,9 @@ func (v *FabricVxlanEbgpModel) GetFabricType() string {
 	return "vxlanEbgp"
 }
 
-// PreMarshal injects the fabric type before the payload is sent to the API.
-// FabricType is tf_hide in the schema, so it must be set here.
+// PreMarshal injects the fabric type and category before the payload is sent to the API.
+// FabricType and Category are tf_hide in the schema, so they must be set here.
 func (v *FabricVxlanEbgpModel) PreMarshal(_ context.Context, data *resource_fabric_common.NDFCFabricCommonModel) {
+	data.Category = "fabric"
 	data.Management.FabricType = "vxlanEbgp"
 }
