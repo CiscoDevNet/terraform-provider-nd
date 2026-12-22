@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strings"
 	"testing"
 
 	"terraform-provider-nd/internal/manage/resource_interface_common"
@@ -550,6 +551,86 @@ func TestAccInterfacePortChannel_PerEntrySwitchId(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
+// 10. TestAccInterfacePortChannel_ClearMembers
+//     member_interfaces is the complete member list: a list replaces the members,
+//     [] removes all of them, and a port-channel can be created with [].
+// ---------------------------------------------------------------------------
+
+func TestAccInterfacePortChannel_ClearMembers(t *testing.T) {
+	ctx := loadPCTestctx(t)
+	rn := pcRn("clear")
+
+	// entry renders one trunk port-channel with the given member_interfaces HCL value.
+	entry := func(name, description, members string) string {
+		return fmt.Sprintf(`
+    %q = {
+      mode              = "trunk"
+      network_os_type   = "nx-os"
+      policy_type       = "trunkPoHost"
+      description       = %q
+      allowed_vlans     = "none"
+      admin_state       = true
+      member_interfaces = %s
+    }`, name, description, members)
+	}
+	config := func(entries ...string) string {
+		return pcInlineConfig(ctx.configMap, "clear", fmt.Sprintf(`
+  fabric_name = %q
+  switch_id   = %q
+  deploy      = false
+  interfaces = {%s
+  }`, ctx.fabricName, ctx.switchId, strings.Join(entries, "")))
+	}
+
+	withMembers := config(entry("port-channel612", "clear members", `["eth1/55", "eth1/56"]`))
+	cleared := config(
+		entry("port-channel612", "clear members", `[]`),
+		entry("port-channel613", "created empty", `[]`),
+	)
+	readded := config(
+		entry("port-channel612", "clear members", `["eth1/55"]`),
+		entry("port-channel613", "created empty", `[]`),
+	)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t, "port_channel") },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			// Step 1: create with two members.
+			{
+				Config: withMembers,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rn, "interfaces.port-channel612.member_interfaces.#", "2"),
+					resource.TestCheckTypeSetElemAttr(rn, "interfaces.port-channel612.member_interfaces.*", "eth1/55"),
+					resource.TestCheckTypeSetElemAttr(rn, "interfaces.port-channel612.member_interfaces.*", "eth1/56"),
+				),
+			},
+			// Step 2: [] removes all members of port-channel612, and port-channel613 is created with [].
+			{
+				Config: cleared,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rn, "interfaces.port-channel612.member_interfaces.#", "0"),
+					resource.TestCheckResourceAttr(rn, "interfaces.port-channel613.member_interfaces.#", "0"),
+				),
+			},
+			// Step 3: idempotence, an empty list must not produce a diff.
+			{Config: cleared, PlanOnly: true, ExpectNonEmptyPlan: false},
+			// Step 4: add a member back to the empty port-channel.
+			{
+				Config: readded,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rn, "interfaces.port-channel612.member_interfaces.#", "1"),
+					resource.TestCheckTypeSetElemAttr(rn, "interfaces.port-channel612.member_interfaces.*", "eth1/55"),
+					resource.TestCheckResourceAttr(rn, "interfaces.port-channel613.member_interfaces.#", "0"),
+				),
+			},
+			// Step 5: idempotence.
+			{Config: readded, PlanOnly: true, ExpectNonEmptyPlan: false},
+		},
+	})
+}
+
+// ---------------------------------------------------------------------------
 // Plan-time validation (no ND connection)
 //
 // ValidateConfig runs before the provider is configured, so these cases need
@@ -650,6 +731,10 @@ func TestInterfacePortChannel_PlanTimeValidation(t *testing.T) {
       network_os_type = "nx-os"
       policy_type = "monitorPo"
       member_interfaces = ["eth1/40"]`), `Attribute not valid for this policy_type`},
+		{"trunk_without_member_interfaces", entry("port-channel900", trunk), `member_interfaces is required for this policy_type`},
+		{"l3_without_member_interfaces", entry("port-channel900", `      mode = "routed"
+      network_os_type = "nx-os"
+      policy_type = "l3Po"`), `member_interfaces is required for this policy_type`},
 	}
 
 	for _, tc := range cases {
@@ -662,6 +747,65 @@ func TestInterfacePortChannel_PlanTimeValidation(t *testing.T) {
 						Config:      pcInlineConfig(provider, "val", tc.body),
 						PlanOnly:    true,
 						ExpectError: regexp.MustCompile(`(?s)` + tc.expect),
+					},
+				},
+			})
+		})
+	}
+}
+
+// member_interfaces is only required for policy types that take members; monitorPo and
+// userDefined must pass validation without it, and [] is a valid value. Creating a resource
+// needs no ND access at plan time, so the plan succeeds offline (it is non-empty: three creates).
+func TestInterfacePortChannel_PlanTimeValidationAccepted(t *testing.T) {
+	if os.Getenv("TF_ACC_TERRAFORM_PATH") == "" {
+		if _, err := exec.LookPath("terraform"); err != nil {
+			t.Skip("terraform binary not found; skipping plan-time validation tests")
+		}
+	}
+
+	provider := map[string]string{
+		"User": "user", "Password": "pass", "Host": "https://127.0.0.1", "Insecure": "true",
+	}
+	entry := func(body string) string {
+		return fmt.Sprintf(`
+  fabric_name = "fabric"
+  switch_id   = "SERIAL001"
+  interfaces = {
+    "port-channel900" = {
+%s
+    }
+  }`, body)
+	}
+
+	cases := []struct {
+		name string
+		body string
+	}{
+		{"monitor_po_without_members", entry(`      mode = "unmanaged"
+      network_os_type = "nx-os"
+      policy_type = "monitorPo"`)},
+		{"user_defined_without_members", entry(`      mode = "trunk"
+      network_os_type = "nx-os"
+      policy_type = "userDefined"
+      template_name = "my_template"`)},
+		{"trunk_with_empty_members", entry(`      mode = "trunk"
+      network_os_type = "nx-os"
+      policy_type = "trunkPoHost"
+      allowed_vlans = "none"
+      member_interfaces = []`)},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			resource.UnitTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{
+					{
+						Config:             pcInlineConfig(provider, "val", tc.body),
+						PlanOnly:           true,
+						ExpectNonEmptyPlan: true,
 					},
 				},
 			})

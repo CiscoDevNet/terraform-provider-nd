@@ -180,6 +180,16 @@ func (v portChannelConfigValidator) ValidateResource(ctx context.Context, req re
 			continue
 		}
 
+		// member_interfaces is the full member list and is not computed: it is always
+		// required where the policy accepts members (monitorPo and userDefined do not),
+		// so ND-side differences show up as drift. Use [] for a port-channel with no members.
+		if e.MemberInterfaces.IsNull() && policyAllowedAttrs[policy]["member_interfaces"] {
+			resp.Diagnostics.AddAttributeError(entryPath.AtName("member_interfaces"),
+				"member_interfaces is required for this policy_type",
+				fmt.Sprintf("Interface %q uses policy_type=%q which takes member interfaces. Set member_interfaces to the "+
+					"list of member ports, or to [] for a port-channel with no members.", name, policy))
+		}
+
 		validatePolicyRules(&resp.Diagnostics, entryPath, name, policy, e, configured)
 	}
 }

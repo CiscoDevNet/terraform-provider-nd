@@ -278,9 +278,8 @@ func InterfacePortChannelResourceSchema(ctx context.Context) schema.Schema {
 						"member_interfaces": schema.SetAttribute{
 							ElementType:         types.StringType,
 							Optional:            true,
-							Computed:            true,
-							Description:         "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Omit to leave the members unchanged; set to `[]` to remove all members.",
-							MarkdownDescription: "Member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Omit to leave the members unchanged; set to `[]` to remove all members.",
+							Description:         "Complete list of member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Members that are present on ND but not in this list are removed; use `[]` for a port-channel with no members. Required for every policy_type except `monitorPo` and `userDefined`.",
+							MarkdownDescription: "Complete list of member interfaces of the port-channel, one entry per port (for example `[\"eth1/29\", \"eth1/30\"]`). Members that are present on ND but not in this list are removed; use `[]` for a port-channel with no members. Required for every policy_type except `monitorPo` and `userDefined`.",
 						},
 						"mode": schema.StringAttribute{
 							Required:            true,
