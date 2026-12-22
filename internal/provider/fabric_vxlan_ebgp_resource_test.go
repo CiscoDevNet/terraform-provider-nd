@@ -133,9 +133,15 @@ func TestAccFabricVxlanEbgpResourceCRUD(t *testing.T) {
 	})
 }
 
-// TestAccFabricVxlanEbgpResourceImportExisting verifies importing an existing VXLAN eBGP fabric.
-func TestAccFabricVxlanEbgpResourceImportExisting(t *testing.T) {
-	testAccImportExistingFabric(t, "nd_fabric_vxlan_ebgp", "vxlanEbgp")
+// TestAccFabricVxlanEbgpResourceImport creates a VXLAN eBGP fabric, removes it
+// from Terraform state, and imports it back.
+func TestAccFabricVxlanEbgpResourceImport(t *testing.T) {
+	testAccFabricImportAfterStateRemoval(t, "nd_fabric_vxlan_ebgp", "_ebgp_import",
+		func(fabricName string) *helper.FabricTestResource {
+			fabricRsc := new(resource_fabric_common.NDFCFabricCommonModel)
+			helper.GenerateFabricEbgpObject(&fabricRsc, fabricName, "55000", nil)
+			return helper.EbgpResource(fabricRsc)
+		})
 }
 
 // TestAccFabricVxlanEbgpResourceDrift verifies that when a fabric is deleted

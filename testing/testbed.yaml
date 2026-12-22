@@ -66,6 +66,10 @@ nd:
 
   # Switches used by vPC pair acceptance tests. If omitted, those tests skip.
   vpc_pair:
+    fabric: test_fabric_vxlan
+    # Optional: applied to the fabric before the tests deploy. Omit to leave
+    # the fabric unchanged.
+    next_generation_oam: false
     switches:
       - "SERIAL001"
       - "SERIAL002"
@@ -76,6 +80,18 @@ nd:
       switches:
         - "SERIAL001"
         - "SERIAL002"
+
+  # Fabric and switches used by policy acceptance tests. If omitted, those tests
+  # fall back to nd.fabric and the inventory leaf switches.
+  policy:
+    fabric: test_fabric_vxlan
+    # Optional: applied to the fabric before the tests deploy. Omit to leave
+    # the fabric unchanged.
+    next_generation_oam: false
+    switches:
+      - "SERIAL002"
+      - "SERIAL003"
+
   # Inventory-specific test configuration
   inventory:
     fabric: test_fabric_vxlan

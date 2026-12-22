@@ -147,7 +147,7 @@ func TestInterfaceEthernetCollisionWireForm(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			v := resource_interface_common.NDFCNetworkOSPolicyValue{
-				PolicyType: "routedHost",
+				PolicyType: "endPointLocator", // all three collision fields are integers
 				Mtu:        tc.mtu,
 				Prefix:     tc.prefix,
 				RoutingTag: tc.routingTag,

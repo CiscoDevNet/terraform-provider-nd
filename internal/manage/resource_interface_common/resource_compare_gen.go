@@ -1,11 +1,3 @@
-// Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
-//
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-//
-// SPDX-License-Identifier: MPL-2.0
-
 // Code generated;  DO NOT EDIT.
 
 package resource_interface_common
@@ -245,6 +237,34 @@ func (v NDFCVlanMappingEntriesValue) DeepEqual(c NDFCVlanMappingEntriesValue) in
 	return ValuesDeeplyEqual
 }
 
+func (v NDFCSecondaryIpListValue) DeepEqual(c NDFCSecondaryIpListValue) int {
+	cf := false
+	if v.Ip != c.Ip {
+		log.Printf("v.Ip=%v, c.Ip=%v", v.Ip, c.Ip)
+		return RequiresUpdate
+	}
+
+	if v.Prefix != nil && c.Prefix != nil {
+		if *v.Prefix != *c.Prefix {
+			log.Printf("v.Prefix=%v, c.Prefix=%v", *v.Prefix, *c.Prefix)
+			return RequiresUpdate
+		}
+	} else {
+		if v.Prefix != nil {
+			log.Printf("v.Prefix=%v", *v.Prefix)
+			return RequiresUpdate
+		} else if c.Prefix != nil {
+			log.Printf("c.Prefix=%v", *c.Prefix)
+			return RequiresUpdate
+		}
+	}
+
+	if cf {
+		return ControlFlagUpdate
+	}
+	return ValuesDeeplyEqual
+}
+
 func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	cf := false
 	if v.SwitchId != c.SwitchId {
@@ -296,13 +316,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 			log.Printf("c.ConfigData.NetworkOS.Policy.AdminState=%v", *c.ConfigData.NetworkOS.Policy.AdminState)
 		}
 	}
-	if v.ConfigData.NetworkOS.Policy.Description != "" {
-		if v.ConfigData.NetworkOS.Policy.Description != c.ConfigData.NetworkOS.Policy.Description {
-			log.Printf("v.ConfigData.NetworkOS.Policy.Description=%v, c.ConfigData.NetworkOS.Policy.Description=%v", v.ConfigData.NetworkOS.Policy.Description, c.ConfigData.NetworkOS.Policy.Description)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Description=%v, c.ConfigData.NetworkOS.Policy.Description=%v", v.ConfigData.NetworkOS.Policy.Description, c.ConfigData.NetworkOS.Policy.Description)
+	if v.ConfigData.NetworkOS.Policy.Description != c.ConfigData.NetworkOS.Policy.Description {
+		log.Printf("v.ConfigData.NetworkOS.Policy.Description=%v, c.ConfigData.NetworkOS.Policy.Description=%v", v.ConfigData.NetworkOS.Policy.Description, c.ConfigData.NetworkOS.Policy.Description)
+		return RequiresUpdate
 	}
 	if v.ConfigData.NetworkOS.Policy.Mtu != "" {
 		if v.ConfigData.NetworkOS.Policy.Mtu != c.ConfigData.NetworkOS.Policy.Mtu {
@@ -312,13 +328,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	} else {
 		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Mtu=%v, c.ConfigData.NetworkOS.Policy.Mtu=%v", v.ConfigData.NetworkOS.Policy.Mtu, c.ConfigData.NetworkOS.Policy.Mtu)
 	}
-	if v.ConfigData.NetworkOS.Policy.ExtraConfig != "" {
-		if v.ConfigData.NetworkOS.Policy.ExtraConfig != c.ConfigData.NetworkOS.Policy.ExtraConfig {
-			log.Printf("v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if v.ConfigData.NetworkOS.Policy.FreeformConfig != c.ConfigData.NetworkOS.Policy.FreeformConfig {
+		log.Printf("v.ConfigData.NetworkOS.Policy.FreeformConfig=%v, c.ConfigData.NetworkOS.Policy.FreeformConfig=%v", v.ConfigData.NetworkOS.Policy.FreeformConfig, c.ConfigData.NetworkOS.Policy.FreeformConfig)
+		return RequiresUpdate
 	}
 
 	if v.ConfigData.NetworkOS.Policy.AccessVlan != nil && c.ConfigData.NetworkOS.Policy.AccessVlan != nil {
@@ -476,13 +488,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	} else {
 		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Fec=%v, c.ConfigData.NetworkOS.Policy.Fec=%v", v.ConfigData.NetworkOS.Policy.Fec, c.ConfigData.NetworkOS.Policy.Fec)
 	}
-	if v.ConfigData.NetworkOS.Policy.GuardMode != "" {
-		if v.ConfigData.NetworkOS.Policy.GuardMode != c.ConfigData.NetworkOS.Policy.GuardMode {
-			log.Printf("v.ConfigData.NetworkOS.Policy.GuardMode=%v, c.ConfigData.NetworkOS.Policy.GuardMode=%v", v.ConfigData.NetworkOS.Policy.GuardMode, c.ConfigData.NetworkOS.Policy.GuardMode)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.GuardMode=%v, c.ConfigData.NetworkOS.Policy.GuardMode=%v", v.ConfigData.NetworkOS.Policy.GuardMode, c.ConfigData.NetworkOS.Policy.GuardMode)
+	if v.ConfigData.NetworkOS.Policy.GuardMode != c.ConfigData.NetworkOS.Policy.GuardMode {
+		log.Printf("v.ConfigData.NetworkOS.Policy.GuardMode=%v, c.ConfigData.NetworkOS.Policy.GuardMode=%v", v.ConfigData.NetworkOS.Policy.GuardMode, c.ConfigData.NetworkOS.Policy.GuardMode)
+		return RequiresUpdate
 	}
 	if v.ConfigData.NetworkOS.Policy.IfName != "" {
 		if v.ConfigData.NetworkOS.Policy.IfName != c.ConfigData.NetworkOS.Policy.IfName {
@@ -508,13 +516,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 		}
 	}
 
-	if v.ConfigData.NetworkOS.Policy.Ip != "" {
-		if v.ConfigData.NetworkOS.Policy.Ip != c.ConfigData.NetworkOS.Policy.Ip {
-			log.Printf("v.ConfigData.NetworkOS.Policy.Ip=%v, c.ConfigData.NetworkOS.Policy.Ip=%v", v.ConfigData.NetworkOS.Policy.Ip, c.ConfigData.NetworkOS.Policy.Ip)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Ip=%v, c.ConfigData.NetworkOS.Policy.Ip=%v", v.ConfigData.NetworkOS.Policy.Ip, c.ConfigData.NetworkOS.Policy.Ip)
+	if v.ConfigData.NetworkOS.Policy.Ip != c.ConfigData.NetworkOS.Policy.Ip {
+		log.Printf("v.ConfigData.NetworkOS.Policy.Ip=%v, c.ConfigData.NetworkOS.Policy.Ip=%v", v.ConfigData.NetworkOS.Policy.Ip, c.ConfigData.NetworkOS.Policy.Ip)
+		return RequiresUpdate
 	}
 
 	if v.ConfigData.NetworkOS.Policy.IpRedirects != nil && c.ConfigData.NetworkOS.Policy.IpRedirects != nil {
@@ -529,13 +533,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 			log.Printf("c.ConfigData.NetworkOS.Policy.IpRedirects=%v", *c.ConfigData.NetworkOS.Policy.IpRedirects)
 		}
 	}
-	if v.ConfigData.NetworkOS.Policy.Ipv6 != "" {
-		if v.ConfigData.NetworkOS.Policy.Ipv6 != c.ConfigData.NetworkOS.Policy.Ipv6 {
-			log.Printf("v.ConfigData.NetworkOS.Policy.Ipv6=%v, c.ConfigData.NetworkOS.Policy.Ipv6=%v", v.ConfigData.NetworkOS.Policy.Ipv6, c.ConfigData.NetworkOS.Policy.Ipv6)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.Ipv6=%v, c.ConfigData.NetworkOS.Policy.Ipv6=%v", v.ConfigData.NetworkOS.Policy.Ipv6, c.ConfigData.NetworkOS.Policy.Ipv6)
+	if v.ConfigData.NetworkOS.Policy.Ipv6 != c.ConfigData.NetworkOS.Policy.Ipv6 {
+		log.Printf("v.ConfigData.NetworkOS.Policy.Ipv6=%v, c.ConfigData.NetworkOS.Policy.Ipv6=%v", v.ConfigData.NetworkOS.Policy.Ipv6, c.ConfigData.NetworkOS.Policy.Ipv6)
+		return RequiresUpdate
 	}
 
 	if v.ConfigData.NetworkOS.Policy.Ipv6Prefix != nil && c.ConfigData.NetworkOS.Policy.Ipv6Prefix != nil {
@@ -623,21 +623,13 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 			log.Printf("c.ConfigData.NetworkOS.Policy.Netflow=%v", *c.ConfigData.NetworkOS.Policy.Netflow)
 		}
 	}
-	if v.ConfigData.NetworkOS.Policy.NetflowMonitor != "" {
-		if v.ConfigData.NetworkOS.Policy.NetflowMonitor != c.ConfigData.NetworkOS.Policy.NetflowMonitor {
-			log.Printf("v.ConfigData.NetworkOS.Policy.NetflowMonitor=%v, c.ConfigData.NetworkOS.Policy.NetflowMonitor=%v", v.ConfigData.NetworkOS.Policy.NetflowMonitor, c.ConfigData.NetworkOS.Policy.NetflowMonitor)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.NetflowMonitor=%v, c.ConfigData.NetworkOS.Policy.NetflowMonitor=%v", v.ConfigData.NetworkOS.Policy.NetflowMonitor, c.ConfigData.NetworkOS.Policy.NetflowMonitor)
+	if v.ConfigData.NetworkOS.Policy.NetflowMonitor != c.ConfigData.NetworkOS.Policy.NetflowMonitor {
+		log.Printf("v.ConfigData.NetworkOS.Policy.NetflowMonitor=%v, c.ConfigData.NetworkOS.Policy.NetflowMonitor=%v", v.ConfigData.NetworkOS.Policy.NetflowMonitor, c.ConfigData.NetworkOS.Policy.NetflowMonitor)
+		return RequiresUpdate
 	}
-	if v.ConfigData.NetworkOS.Policy.NetflowSampler != "" {
-		if v.ConfigData.NetworkOS.Policy.NetflowSampler != c.ConfigData.NetworkOS.Policy.NetflowSampler {
-			log.Printf("v.ConfigData.NetworkOS.Policy.NetflowSampler=%v, c.ConfigData.NetworkOS.Policy.NetflowSampler=%v", v.ConfigData.NetworkOS.Policy.NetflowSampler, c.ConfigData.NetworkOS.Policy.NetflowSampler)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.NetflowSampler=%v, c.ConfigData.NetworkOS.Policy.NetflowSampler=%v", v.ConfigData.NetworkOS.Policy.NetflowSampler, c.ConfigData.NetworkOS.Policy.NetflowSampler)
+	if v.ConfigData.NetworkOS.Policy.NetflowSampler != c.ConfigData.NetworkOS.Policy.NetflowSampler {
+		log.Printf("v.ConfigData.NetworkOS.Policy.NetflowSampler=%v, c.ConfigData.NetworkOS.Policy.NetflowSampler=%v", v.ConfigData.NetworkOS.Policy.NetflowSampler, c.ConfigData.NetworkOS.Policy.NetflowSampler)
+		return RequiresUpdate
 	}
 
 	if v.ConfigData.NetworkOS.Policy.OrphanPort != nil && c.ConfigData.NetworkOS.Policy.OrphanPort != nil {
@@ -795,13 +787,9 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 		}
 	}
 
-	if v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans != "" {
-		if v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans != c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans {
-			log.Printf("v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v", v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v", v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans)
+	if v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans != c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans {
+		log.Printf("v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans=%v", v.ConfigData.NetworkOS.Policy.PvlanAllowedVlans, c.ConfigData.NetworkOS.Policy.PvlanAllowedVlans)
+		return RequiresUpdate
 	}
 	if v.ConfigData.NetworkOS.Policy.PvlanMode != "" {
 		if v.ConfigData.NetworkOS.Policy.PvlanMode != c.ConfigData.NetworkOS.Policy.PvlanMode {
@@ -839,21 +827,13 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 			log.Printf("c.ConfigData.NetworkOS.Policy.Qos=%v", *c.ConfigData.NetworkOS.Policy.Qos)
 		}
 	}
-	if v.ConfigData.NetworkOS.Policy.QosPolicy != "" {
-		if v.ConfigData.NetworkOS.Policy.QosPolicy != c.ConfigData.NetworkOS.Policy.QosPolicy {
-			log.Printf("v.ConfigData.NetworkOS.Policy.QosPolicy=%v, c.ConfigData.NetworkOS.Policy.QosPolicy=%v", v.ConfigData.NetworkOS.Policy.QosPolicy, c.ConfigData.NetworkOS.Policy.QosPolicy)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.QosPolicy=%v, c.ConfigData.NetworkOS.Policy.QosPolicy=%v", v.ConfigData.NetworkOS.Policy.QosPolicy, c.ConfigData.NetworkOS.Policy.QosPolicy)
+	if v.ConfigData.NetworkOS.Policy.QosPolicy != c.ConfigData.NetworkOS.Policy.QosPolicy {
+		log.Printf("v.ConfigData.NetworkOS.Policy.QosPolicy=%v, c.ConfigData.NetworkOS.Policy.QosPolicy=%v", v.ConfigData.NetworkOS.Policy.QosPolicy, c.ConfigData.NetworkOS.Policy.QosPolicy)
+		return RequiresUpdate
 	}
-	if v.ConfigData.NetworkOS.Policy.QueuingPolicy != "" {
-		if v.ConfigData.NetworkOS.Policy.QueuingPolicy != c.ConfigData.NetworkOS.Policy.QueuingPolicy {
-			log.Printf("v.ConfigData.NetworkOS.Policy.QueuingPolicy=%v, c.ConfigData.NetworkOS.Policy.QueuingPolicy=%v", v.ConfigData.NetworkOS.Policy.QueuingPolicy, c.ConfigData.NetworkOS.Policy.QueuingPolicy)
-			return RequiresUpdate
-		}
-	} else {
-		log.Printf("Skipping - v.ConfigData.NetworkOS.Policy.QueuingPolicy=%v, c.ConfigData.NetworkOS.Policy.QueuingPolicy=%v", v.ConfigData.NetworkOS.Policy.QueuingPolicy, c.ConfigData.NetworkOS.Policy.QueuingPolicy)
+	if v.ConfigData.NetworkOS.Policy.QueuingPolicy != c.ConfigData.NetworkOS.Policy.QueuingPolicy {
+		log.Printf("v.ConfigData.NetworkOS.Policy.QueuingPolicy=%v, c.ConfigData.NetworkOS.Policy.QueuingPolicy=%v", v.ConfigData.NetworkOS.Policy.QueuingPolicy, c.ConfigData.NetworkOS.Policy.QueuingPolicy)
+		return RequiresUpdate
 	}
 	if v.ConfigData.NetworkOS.Policy.RoutingTag != "" {
 		if v.ConfigData.NetworkOS.Policy.RoutingTag != c.ConfigData.NetworkOS.Policy.RoutingTag {
@@ -1054,6 +1034,64 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 		}
 	}
 
+	if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil && c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		if *v.ConfigData.NetworkOS.Policy.RouteMapTag != *c.ConfigData.NetworkOS.Policy.RouteMapTag {
+			log.Printf("v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag, *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		} else if c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+			return RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.EnablePim != nil && c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		if *v.ConfigData.NetworkOS.Policy.EnablePim != *c.ConfigData.NetworkOS.Policy.EnablePim {
+			log.Printf("v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim, *c.ConfigData.NetworkOS.Policy.EnablePim)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.EnablePim != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim)
+		} else if c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.EnablePim=%v", *c.ConfigData.NetworkOS.Policy.EnablePim)
+		}
+	}
+	if v.ConfigData.NetworkOS.Policy.SecondaryIp != c.ConfigData.NetworkOS.Policy.SecondaryIp {
+		log.Printf("v.ConfigData.NetworkOS.Policy.SecondaryIp=%v, c.ConfigData.NetworkOS.Policy.SecondaryIp=%v", v.ConfigData.NetworkOS.Policy.SecondaryIp, c.ConfigData.NetworkOS.Policy.SecondaryIp)
+		return RequiresUpdate
+	}
+
+	if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil && c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		if *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback {
+			log.Printf("v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback, *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		} else if c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil && c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		if *v.ConfigData.NetworkOS.Policy.IsServiceReflect != *c.ConfigData.NetworkOS.Policy.IsServiceReflect {
+			log.Printf("v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect, *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+			return RequiresUpdate
+		}
+	} else {
+		if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+			log.Printf("v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		} else if c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+			log.Printf("c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		}
+	}
+
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {
 		log.Printf("len(v.ConfigData.NetworkOS.Policy.AssociationList)=%d, len(c.ConfigData.NetworkOS.Policy.AssociationList)=%d", len(v.ConfigData.NetworkOS.Policy.AssociationList), len(c.ConfigData.NetworkOS.Policy.AssociationList))
 		return RequiresUpdate
@@ -1115,6 +1153,17 @@ func (v NDFCInterfacesValue) DeepEqual(c NDFCInterfacesValue) int {
 	}
 	for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
 		retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].DeepEqual(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i])
+		if retVal != ValuesDeeplyEqual {
+			return retVal
+		}
+	}
+
+	if len(v.ConfigData.NetworkOS.Policy.SecondaryIpList) != len(c.ConfigData.NetworkOS.Policy.SecondaryIpList) {
+		log.Printf("len(v.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d, len(c.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d", len(v.ConfigData.NetworkOS.Policy.SecondaryIpList), len(c.ConfigData.NetworkOS.Policy.SecondaryIpList))
+		return RequiresUpdate
+	}
+	for i := range v.ConfigData.NetworkOS.Policy.SecondaryIpList {
+		retVal := v.ConfigData.NetworkOS.Policy.SecondaryIpList[i].DeepEqual(c.ConfigData.NetworkOS.Policy.SecondaryIpList[i])
 		if retVal != ValuesDeeplyEqual {
 			return retVal
 		}
@@ -1574,6 +1623,37 @@ func (v *NDFCVlanMappingEntriesValue) CreatePlan(c NDFCVlanMappingEntriesValue, 
 	return action
 }
 
+func (v *NDFCSecondaryIpListValue) CreatePlan(c NDFCSecondaryIpListValue, cf *bool) int {
+	action := ActionNone
+
+	if v.Ip != c.Ip {
+		log.Printf("Ip-Update: v.Ip=%v, c.Ip=%v", v.Ip, c.Ip)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.Prefix != nil && c.Prefix != nil {
+		if *v.Prefix != *c.Prefix {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update:: v.Prefix=%v, c.Prefix=%v", *v.Prefix, *c.Prefix)
+		}
+	} else if v.Prefix != nil {
+		log.Printf("Update: v.Prefix=%v, c.Prefix=nil", *v.Prefix)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.Prefix != nil {
+		v.Prefix = new(int64)
+		log.Printf("Copy from state: v.Prefix=nil, c.Prefix=%v", *c.Prefix)
+		*v.Prefix = *c.Prefix
+	}
+
+	return action
+}
+
 func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 	action := ActionNone
 
@@ -1666,8 +1746,8 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		}
 	}
 
-	if v.ConfigData.NetworkOS.Policy.ExtraConfig != c.ConfigData.NetworkOS.Policy.ExtraConfig {
-		log.Printf("Update: v.ConfigData.NetworkOS.Policy.ExtraConfig=%v, c.ConfigData.NetworkOS.Policy.ExtraConfig=%v", v.ConfigData.NetworkOS.Policy.ExtraConfig, c.ConfigData.NetworkOS.Policy.ExtraConfig)
+	if v.ConfigData.NetworkOS.Policy.FreeformConfig != c.ConfigData.NetworkOS.Policy.FreeformConfig {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.FreeformConfig=%v, c.ConfigData.NetworkOS.Policy.FreeformConfig=%v", v.ConfigData.NetworkOS.Policy.FreeformConfig, c.ConfigData.NetworkOS.Policy.FreeformConfig)
 		if action == ActionNone || action == RequiresUpdate {
 			action = RequiresUpdate
 		}
@@ -2523,6 +2603,85 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 		*v.ConfigData.NetworkOS.Policy.WanLink = *c.ConfigData.NetworkOS.Policy.WanLink
 	}
 
+	if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil && c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		if *v.ConfigData.NetworkOS.Policy.RouteMapTag != *c.ConfigData.NetworkOS.Policy.RouteMapTag {
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *v.ConfigData.NetworkOS.Policy.RouteMapTag, *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+		}
+	} else if v.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.RouteMapTag=%v, c.ConfigData.NetworkOS.Policy.RouteMapTag=nil", *v.ConfigData.NetworkOS.Policy.RouteMapTag)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.RouteMapTag != nil {
+		v.ConfigData.NetworkOS.Policy.RouteMapTag = new(int64)
+		log.Printf("Copy from state: v.ConfigData.NetworkOS.Policy.RouteMapTag=nil, c.ConfigData.NetworkOS.Policy.RouteMapTag=%v", *c.ConfigData.NetworkOS.Policy.RouteMapTag)
+		*v.ConfigData.NetworkOS.Policy.RouteMapTag = *c.ConfigData.NetworkOS.Policy.RouteMapTag
+	}
+
+	if v.ConfigData.NetworkOS.Policy.EnablePim != nil && c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		if *v.ConfigData.NetworkOS.Policy.EnablePim != *c.ConfigData.NetworkOS.Policy.EnablePim {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *v.ConfigData.NetworkOS.Policy.EnablePim, *c.ConfigData.NetworkOS.Policy.EnablePim)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.EnablePim=%v, c.nil", *v.ConfigData.NetworkOS.Policy.EnablePim)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.EnablePim != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.EnablePim=%v", *c.ConfigData.NetworkOS.Policy.EnablePim)
+		v.ConfigData.NetworkOS.Policy.EnablePim = new(bool)
+		*v.ConfigData.NetworkOS.Policy.EnablePim = *c.ConfigData.NetworkOS.Policy.EnablePim
+	}
+
+	if v.ConfigData.NetworkOS.Policy.SecondaryIp != c.ConfigData.NetworkOS.Policy.SecondaryIp {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.SecondaryIp=%v, c.ConfigData.NetworkOS.Policy.SecondaryIp=%v", v.ConfigData.NetworkOS.Policy.SecondaryIp, c.ConfigData.NetworkOS.Policy.SecondaryIp)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	}
+
+	if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil && c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		if *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback, *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v, c.nil", *v.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.AdvertiseLoopback != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.AdvertiseLoopback=%v", *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback)
+		v.ConfigData.NetworkOS.Policy.AdvertiseLoopback = new(bool)
+		*v.ConfigData.NetworkOS.Policy.AdvertiseLoopback = *c.ConfigData.NetworkOS.Policy.AdvertiseLoopback
+	}
+
+	if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil && c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		if *v.ConfigData.NetworkOS.Policy.IsServiceReflect != *c.ConfigData.NetworkOS.Policy.IsServiceReflect {
+			log.Printf("Update: v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *v.ConfigData.NetworkOS.Policy.IsServiceReflect, *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+			if action == ActionNone || action == RequiresUpdate {
+				action = RequiresUpdate
+			}
+		}
+	} else if v.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		log.Printf("Update: v.ConfigData.NetworkOS.Policy.IsServiceReflect=%v, c.nil", *v.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else if c.ConfigData.NetworkOS.Policy.IsServiceReflect != nil {
+		log.Printf("Copy from state: v.nil, c.ConfigData.NetworkOS.Policy.IsServiceReflect=%v", *c.ConfigData.NetworkOS.Policy.IsServiceReflect)
+		v.ConfigData.NetworkOS.Policy.IsServiceReflect = new(bool)
+		*v.ConfigData.NetworkOS.Policy.IsServiceReflect = *c.ConfigData.NetworkOS.Policy.IsServiceReflect
+	}
+
 	if len(v.ConfigData.NetworkOS.Policy.AssociationList) != len(c.ConfigData.NetworkOS.Policy.AssociationList) {
 		log.Printf("AssociationList-Update: len(v.ConfigData.NetworkOS.Policy.AssociationList)=%d, len(c.ConfigData.NetworkOS.Policy.AssociationList)=%d", len(v.ConfigData.NetworkOS.Policy.AssociationList), len(c.ConfigData.NetworkOS.Policy.AssociationList))
 		if action == ActionNone || action == RequiresUpdate {
@@ -2611,6 +2770,22 @@ func (v *NDFCInterfacesValue) CreatePlan(c NDFCInterfacesValue, cf *bool) int {
 	} else {
 		for i := range v.ConfigData.NetworkOS.Policy.VlanMappingEntries {
 			retVal := v.ConfigData.NetworkOS.Policy.VlanMappingEntries[i].CreatePlan(c.ConfigData.NetworkOS.Policy.VlanMappingEntries[i], cf)
+			if retVal != ActionNone {
+				if action == ActionNone || action == RequiresUpdate {
+					action = retVal
+				}
+			}
+		}
+	}
+
+	if len(v.ConfigData.NetworkOS.Policy.SecondaryIpList) != len(c.ConfigData.NetworkOS.Policy.SecondaryIpList) {
+		log.Printf("SecondaryIpList-Update: len(v.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d, len(c.ConfigData.NetworkOS.Policy.SecondaryIpList)=%d", len(v.ConfigData.NetworkOS.Policy.SecondaryIpList), len(c.ConfigData.NetworkOS.Policy.SecondaryIpList))
+		if action == ActionNone || action == RequiresUpdate {
+			action = RequiresUpdate
+		}
+	} else {
+		for i := range v.ConfigData.NetworkOS.Policy.SecondaryIpList {
+			retVal := v.ConfigData.NetworkOS.Policy.SecondaryIpList[i].CreatePlan(c.ConfigData.NetworkOS.Policy.SecondaryIpList[i], cf)
 			if retVal != ActionNone {
 				if action == ActionNone || action == RequiresUpdate {
 					action = retVal

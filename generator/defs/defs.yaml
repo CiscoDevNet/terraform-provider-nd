@@ -10,6 +10,7 @@ files:
   - fabric_vxlan_ebgp.yaml
   - vpc_pair.yaml
   - vrfs.yaml
+  - networks.yaml
   - fabric_external.yaml
   - local_user.yaml
   - backup.yaml
@@ -21,7 +22,13 @@ files:
   - tenant_domain.yaml
   - interface_common.yaml
   - interface_ethernet.yaml
+<<<<<<< HEAD
   - interface_datasource.yaml
+=======
+  - interface_vpc.yaml
+>>>>>>> refs/rewritten/feature-interface-vpc
   - deploy_history.yaml
+  - interface_loopback.yaml
   - switch_config.yaml
+  - policy.yaml
   #- sample.yaml

@@ -16,7 +16,6 @@ import (
 func defaultFabricExternalValues() map[string]interface{} {
 	return map[string]interface{}{
 		"license_tier":              "premier",
-		"category":                  "fabric",
 		"security_domain":           "all",
 		"sub_interface_dot1q_range": "2-511",
 	}

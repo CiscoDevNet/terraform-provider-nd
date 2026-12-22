@@ -29,12 +29,12 @@ import (
 // attributes (the user-provided template defines the shape).
 var policyAllowedAttrs = map[string]map[string]bool{
 	"iosXeAccess": toSet(
-		"access_vlan", "admin_state", "bpdu_guard", "description", "extra_config", "mtu", "speed",
+		"access_vlan", "admin_state", "bpdu_guard", "description", "freeform_config", "mtu", "speed",
 	),
 	"accessHost": toSet(
 		"access_vlan", "admin_state", "bandwidth", "bpdu_filter", "bpdu_guard", "cdp",
 		"debounce_linkup_timer", "debounce_timer", "description", "duplex_mode",
-		"error_detection_acl", "extra_config", "fec", "inherit_bandwidth", "link_type",
+		"error_detection_acl", "freeform_config", "fec", "inherit_bandwidth", "link_type",
 		"monitor", "mtu", "negotiate_auto", "netflow", "netflow_monitor", "netflow_sampler",
 		"orphan_port", "pfc", "port_type_edge_trunk", "qos", "qos_policy", "queuing_policy",
 		"speed", "storm_control", "storm_control_action",
@@ -43,13 +43,13 @@ var policyAllowedAttrs = map[string]map[string]bool{
 		"storm_control_unicast_level", "storm_control_unicast_level_pps",
 	),
 	"ipfmAccessHost": toSet(
-		"access_vlan", "admin_state", "bpdu_guard", "description", "extra_config", "mtu",
+		"access_vlan", "admin_state", "bpdu_guard", "description", "freeform_config", "mtu",
 		"port_type_edge_trunk", "ptp", "ptp_profile", "ptp_role", "ptp_vlan", "speed",
 	),
 	"dot1qTunnelHost": toSet(
 		"access_vlan", "admin_state", "bandwidth", "bpdu_filter", "bpdu_guard", "cdp",
 		"debounce_linkup_timer", "debounce_timer", "description", "duplex_mode",
-		"error_detection_acl", "extra_config", "fec", "inherit_bandwidth", "link_type",
+		"error_detection_acl", "freeform_config", "fec", "inherit_bandwidth", "link_type",
 		"mtu", "negotiate_auto", "netflow", "netflow_monitor", "netflow_sampler",
 		"orphan_port", "pfc", "port_type_edge_trunk", "qos", "qos_policy", "queuing_policy",
 		"speed", "storm_control", "storm_control_action",
@@ -58,58 +58,58 @@ var policyAllowedAttrs = map[string]map[string]bool{
 		"storm_control_unicast_level", "storm_control_unicast_level_pps",
 	),
 	"iosXeStackwiseDualActive": toSet(
-		"extra_config",
+		"freeform_config",
 	),
 	"iosXeStackwiseLinkMember": toSet(
-		"extra_config",
+		"freeform_config",
 	),
 	"pvlanHost": toSet(
 		"admin_state", "association_list", "bpdu_guard", "cdp", "description", "duplex_mode",
-		"extra_config", "mapping_list", "mtu", "orphan_port", "pfc", "port_type_edge_trunk",
+		"freeform_config", "mapping_list", "mtu", "orphan_port", "pfc", "port_type_edge_trunk",
 		"pvlan_allowed_vlans", "pvlan_mode", "pvlan_native_vlan",
 		"qos", "qos_policy", "queuing_policy", "speed",
 	),
 	"csrMultisiteIfcMember": toSet(
-		"cdp", "description", "extra_config", "if_name", "ip", "mask",
+		"cdp", "description", "freeform_config", "if_name", "ip", "mask",
 	),
 	"iosXeInternalL3PoMember": toSet(
-		"admin_state", "description", "extra_config", "port_channel_id", "port_channel_mode",
+		"admin_state", "description", "freeform_config", "port_channel_id", "port_channel_mode",
 	),
 	"iosXeNumbered": toSet(
-		"admin_state", "description", "extra_config", "ip", "mtu", "prefix", "speed", "v6prefix",
+		"admin_state", "description", "freeform_config", "ip", "mtu", "prefix", "speed", "v6prefix",
 	),
 	"iosXeRoutedHost": toSet(
-		"admin_state", "description", "extra_config", "ip", "mtu", "prefix", "speed", "vrf_interface",
+		"admin_state", "description", "freeform_config", "ip", "mtu", "prefix", "speed", "vrf_interface",
 	),
 	"iosXrRoutedHost": toSet(
-		"admin_state", "description", "extra_config", "ip", "mtu", "prefix", "vrf_interface",
+		"admin_state", "description", "freeform_config", "ip", "mtu", "prefix", "vrf_interface",
 	),
 	"dataBrokerL3Host": toSet(
 		"admin_state", "description", "ip", "prefix",
 	),
 	"endPointLocator": toSet(
-		"admin_state", "description", "extra_config", "ip", "ipv6", "ipv6_prefix",
+		"admin_state", "description", "freeform_config", "ip", "ipv6", "ipv6_prefix",
 		"mtu", "prefix", "routing_tag", "speed",
 	),
 	"ipfmL3Port": toSet(
 		"admin_state", "bandwidth_capacity_percent", "border_router", "description",
-		"extra_config", "igmp_group_ranges", "ip", "mtu", "prefix", "ptp", "ptp_profile",
+		"freeform_config", "igmp_group_ranges", "ip", "mtu", "prefix", "ptp", "ptp_profile",
 		"ptp_role", "routing_tag", "security_group_proxy", "speed",
 		"unicast_bandwidth_percent", "vrf_interface", "wan_link",
 	),
 	"routedHost": toSet(
-		"admin_state", "description", "extra_config", "fec", "ip", "ip_redirects",
+		"admin_state", "description", "freeform_config", "fec", "ip", "ip_redirects",
 		"mtu", "netflow", "netflow_monitor", "netflow_sampler", "pfc",
 		"pim_dr_priority", "pim_sparse", "prefix", "qos", "qos_policy",
 		"queuing_policy", "routing_tag", "speed", "vrf_interface",
 	),
 	"iosXeTrunkHost": toSet(
-		"admin_state", "allowed_vlans", "bpdu_guard", "description", "extra_config",
+		"admin_state", "allowed_vlans", "bpdu_guard", "description", "freeform_config",
 		"mtu", "speed",
 	),
 	"classicHost": toSet(
 		"admin_state", "allowed_vlans", "bpdu_guard", "cdp", "description", "duplex_mode",
-		"extra_config", "guard_mode", "mst_path_cost_list", "mst_port_prio_list",
+		"freeform_config", "guard_mode", "mst_path_cost_list", "mst_port_prio_list",
 		"mtu", "netflow", "netflow_monitor", "netflow_sampler", "orphan_port",
 		"path_cost", "port_type_edge_trunk", "speed",
 	),
@@ -120,13 +120,13 @@ var policyAllowedAttrs = map[string]map[string]bool{
 		"admin_state", "description", "port_channel_id", "port_channel_mode",
 	),
 	"ipfmTrunkHost": toSet(
-		"admin_state", "allowed_vlans", "bpdu_guard", "description", "extra_config",
+		"admin_state", "allowed_vlans", "bpdu_guard", "description", "freeform_config",
 		"mtu", "port_type_edge_trunk", "ptp", "ptp_profile", "ptp_role", "ptp_vlan", "speed",
 	),
 	"trunkHost": toSet(
 		"admin_state", "allowed_vlans", "bandwidth", "bpdu_filter", "bpdu_guard", "cdp",
 		"debounce_linkup_timer", "debounce_timer", "description", "duplex_mode",
-		"error_detection_acl", "extra_config", "fec", "inherit_bandwidth", "link_type",
+		"error_detection_acl", "freeform_config", "fec", "inherit_bandwidth", "link_type",
 		"monitor", "mtu", "native_vlan", "negotiate_auto", "netflow", "netflow_monitor",
 		"netflow_sampler", "orphan_port", "pfc", "port_type_edge_trunk",
 		"qos", "qos_policy", "queuing_policy", "speed",
@@ -175,7 +175,7 @@ func configuredPolicyAttrs(e InterfacesValue) map[string]bool {
 		{"description", e.Description},
 		{"duplex_mode", e.DuplexMode},
 		{"error_detection_acl", e.ErrorDetectionAcl},
-		{"extra_config", e.ExtraConfig},
+		{"freeform_config", e.FreeformConfig},
 		{"fec", e.Fec},
 		{"guard_mode", e.GuardMode},
 		{"if_name", e.IfName},

@@ -8,7 +8,6 @@ description: |-
   If both nd_networks and nd_vrfs stay in the configuration, apply changes to detach or remove the dependent Networks first. Then apply the VRF detach or removal separately. If the entire nd_networks resource is being destroyed, Terraform can destroy it before updating the retained nd_vrfs resource in the same apply when an attribute reference or depends_on establishes the dependency. The same dependency orders a full destroy.
   Nexus Dashboard refuses to detach a VRF from a switch while a Network is attached to that VRF on the switch. It also refuses to remove a VRF definition while any Network references it. Deploying a Network can deploy a pending VRF attachment even when deploy = false, and Network cleanup can complete a pending VRF detach. Attaching a Network outside Terraform can implicitly attach its VRF. The next refresh shows the resulting attachment state.
   When destroying nd_vrfs, the provider reads the current attachments for the managed VRFs in Nexus Dashboard, including imported VRFs. It can detach eligible explicit attachments even if they are missing from Terraform state. It also completes cleanup for known explicit attachments with a pending detach. Destroy stops if ownership of a peer attachment or an unfinished detach is unclear.
-  See the VRF and Network attachment deployment guide ../guides/vrf-network-attachment-deployment.md.
 ---
 
 # nd_vrfs (Resource)
@@ -22,8 +21,6 @@ If both `nd_networks` and `nd_vrfs` stay in the configuration, apply changes to 
 Nexus Dashboard refuses to detach a VRF from a switch while a Network is attached to that VRF on the switch. It also refuses to remove a VRF definition while any Network references it. Deploying a Network can deploy a pending VRF attachment even when `deploy = false`, and Network cleanup can complete a pending VRF detach. Attaching a Network outside Terraform can implicitly attach its VRF. The next refresh shows the resulting attachment state.
 
 When destroying `nd_vrfs`, the provider reads the current attachments for the managed VRFs in Nexus Dashboard, including imported VRFs. It can detach eligible explicit attachments even if they are missing from Terraform state. It also completes cleanup for known explicit attachments with a pending detach. Destroy stops if ownership of a peer attachment or an unfinished detach is unclear.
-
-See the [VRF and Network attachment deployment guide](../guides/vrf-network-attachment-deployment.md).
 
 ## Example Usage
 

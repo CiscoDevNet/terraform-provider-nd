@@ -139,7 +139,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -163,7 +162,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -174,8 +172,6 @@ resource:
       description: Free-form description applied to the interface config.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -190,19 +186,16 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
       - policy
       example: default
     - model_name: extraConfig
-      tf_name: extra_config
-      description: Additional raw configuration appended to the interface.
+      tf_name: freeform_config
+      description: Additional CLI for the interface (freeform configuration).
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -214,7 +207,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -227,7 +219,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -238,8 +229,7 @@ resource:
       description: Configure the bandwidth value for this interface.
       type: Int64
       optional: true
-      computed: true
-      use_state: true
+      #computed: true
       ndfc_nested:
       - configData
       - networkOS
@@ -251,7 +241,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -264,7 +253,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -276,7 +264,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -288,7 +275,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -301,7 +287,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -313,7 +298,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -325,7 +309,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -337,7 +320,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -350,7 +332,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -362,7 +343,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -373,8 +353,6 @@ resource:
       description: Spanning-tree guard mode (root/none/loop/delete).
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -386,7 +364,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -398,7 +375,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -409,8 +385,6 @@ resource:
       description: IP address of the interface.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -423,7 +397,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -434,8 +407,6 @@ resource:
       description: IPv6 address of the interface.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -447,7 +418,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -459,7 +429,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -471,7 +440,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -484,7 +452,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -496,7 +463,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -509,7 +475,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -522,7 +487,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -533,8 +497,6 @@ resource:
       description: Layer 2 monitor name for netflow.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -545,8 +507,6 @@ resource:
       description: Netflow sampler name (N7K only).
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -559,7 +519,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -571,7 +530,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -584,7 +542,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -596,7 +553,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -609,7 +565,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -621,7 +576,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -633,7 +587,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -646,7 +599,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -660,7 +612,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -673,7 +624,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -685,7 +635,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -698,7 +647,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -710,7 +658,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -721,8 +668,6 @@ resource:
       description: Private-VLAN allowed VLANs (none or ranges).
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -734,7 +679,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -746,7 +690,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -759,7 +702,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -770,8 +712,6 @@ resource:
       description: Custom QoS policy name.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -782,8 +722,6 @@ resource:
       description: Queuing policy name.
       type: String
       optional: true
-      computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -797,7 +735,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -810,7 +747,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -822,7 +758,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -835,7 +770,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -847,7 +781,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -859,7 +792,6 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -871,7 +803,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -883,7 +814,6 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -895,7 +825,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -907,7 +836,6 @@ resource:
       type: Float64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -919,7 +847,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -931,7 +858,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -943,7 +869,6 @@ resource:
       type: Int64
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -956,7 +881,6 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -968,7 +892,6 @@ resource:
       type: String
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -981,7 +904,64 @@ resource:
       ndfc_type: bool
       optional: true
       computed: true
-      use_state: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+
+    - model_name: routeMapTag
+      tf_name: route_map_tag
+      description: Route-map tag associated with the interface IP (loopback policy).
+      type: Int64
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 12345
+    - model_name: enablePim
+      tf_name: enable_pim
+      description: Enable PIM sparse-mode on the interface (iosXeInternalLoopback policy).
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: false
+    - model_name: secondaryIp
+      tf_name: secondary_ip
+      description: Secondary IPv4 address (iosXeUnderlayLoopback policy).
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.3.0.2
+    - model_name: advertiseLoopback
+      tf_name: advertise_loopback
+      description: Advertise the loopback IP into the underlay (ipfmLoopback policy).
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: isServiceReflect
+      tf_name: is_service_reflect
+      description: Use the loopback as a service-reflection source (ipfmLoopback policy).
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
       ndfc_nested:
       - configData
       - networkOS
@@ -996,7 +976,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1021,7 +1000,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1046,7 +1024,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1071,7 +1048,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1096,7 +1072,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1121,7 +1096,6 @@ resource:
       type: List
       optional: true
       computed: true
-      use_state: true
       ndfc_nested:
       - configData
       - networkOS
@@ -1152,6 +1126,31 @@ resource:
         description: Service provider VLAN ID (1-4094).
         optional: true
         example: 200
+
+    - model_name: secondaryIpList
+      tf_name: secondary_ip_list
+      description: Secondary IPv4 addresses with prefix length (ipfmLoopback policy).
+        Order is preserved by ND.
+      type: List
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: ip
+        tf_name: ip
+        type: String
+        description: Secondary IPv4 address.
+        mandatory: true
+        example: 10.100.0.2
+      - model_name: prefix
+        tf_name: prefix
+        type: Int64
+        description: Subnet mask length (4-32).
+        mandatory: true
+        validator: 'Between(4, 32)'
+        example: 30
 
     - model_name: copyDescription
       tf_name: copy_description

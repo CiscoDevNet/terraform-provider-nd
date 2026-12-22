@@ -5,7 +5,6 @@ resource "nd_fabric_external" "test_resource_fabric_external_1" {
   telemetry_collection = false
   security_domain      = "all"
   bgp_asn              = "65001"
-  category             = "fabric"
   location = {
     latitude  = 37.77
     longitude = -122.41

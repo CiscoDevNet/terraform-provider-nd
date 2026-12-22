@@ -83,6 +83,18 @@ var PolicyToTemplate = map[string]string{
 
 	// Port-channel — unmanaged
 	"monitorPo": "int_monitor_port_channel",
+
+	// Loopback — ios-xe
+	"csr1kvLoopback":          "csr1kv_loopback",
+	"csrLoopback":             "csr_int_loopback",
+	"iosXeInternalLoopback":   "ios_xe_int_loopback_internal",
+	"iosXeLoopback":           "ios_xe_int_loopback",
+	"iosXeLoopbackShutNoshut": "ios_xe_int_loopback_admin_state",
+	"iosXeUnderlayLoopback":   "ios_xe_int_underlay_loopback",
+
+	// Loopback — nx-os
+	"ipfmLoopback": "int_ipfm_loopback",
+	"loopback":     "int_loopback",
 }
 
 // CamelToSnake converts a camelCase or PascalCase identifier to

@@ -1,0 +1,312 @@
+---
+resource:
+  name: interface_loopback
+  generate_tf_resource: true
+  skip_equality: false
+  parent_package: resource_interface_common
+  parent_model: interface_common
+  category: manage
+  doc_category: Interface Management
+  description: |-
+    Manages loopback interfaces on ND-managed switches within a fabric. Supports NX-OS and IOS-XE switches across all ND loopback policy types including `loopback`, `ipfmLoopback`, `iosXeLoopback`, `iosXeInternalLoopback`, `iosXeUnderlayLoopback`, and others.
+
+    Each `nd_interface_loopback` resource manages a set of loopback interfaces on one or more switches in a single fabric. Interfaces can optionally be deployed to the switches on apply with `deploy = true`.
+
+    Only attributes valid for the selected `policy_type` are accepted; invalid combinations are rejected at plan time via a per-policy allowlist.
+  import_id:
+    - "Trial_VXLAN/FDO22412H7U/loopback100"
+    - "Trial_VXLAN/FDO22412H7U/loopback100,loopback101"
+  import_desc:
+    - "fabric_name/switch_id/interface_name"
+    - "fabric_name/switch_id/comma_separated_interface_names"
+  attributes:
+  - model_name: id
+    tf_name: id
+    description: The unique identifier of the nd_interface_loopback resource.
+      Format `<fabric_name>/<switch_id>/<interface_names csv>`.
+    type: String
+    computed: true
+    payload_hide: true
+  - model_name: fabricName
+    tf_name: fabric_name
+    description: The name of the fabric that owns the interfaces.
+    type: String
+    mandatory: true
+    tf_requires_replace: true
+    payload_hide: true
+    example: Trial_VXLAN
+  - model_name: switchId
+    tf_name: switch_id
+    description: Default switch serial number or management IP address applied to
+      all interface entries. Accepts either a serial or an IP; IPs are resolved
+      internally. Mutually exclusive with per-interface switch_id — set it here
+      or on each interface entry, not both.
+    type: String
+    optional: true
+    tf_requires_replace: true
+    payload_hide: true
+    example: FDO22412H7U
+  - model_name: deploy
+    tf_name: deploy
+    description: When true, deploy the interface configuration to the switches
+      after create or update via /fabrics/{f}/interfaceActions/deploy.
+    type: Bool
+    ndfc_type: bool
+    default_value: "false"
+    payload_hide: true
+    example: true
+  - model_name: interfaces
+    tf_name: interfaces
+    description: Map of loopback interfaces keyed by interface name (e.g. `loopback100`).
+    type: Map
+    mandatory: true
+    bulk: true
+    example: loopback100
+    attributes:
+    - model_name: interfaceName
+      tf_name: interface_name
+      description: Interface name (populated from the map key).
+      type: String
+      tf_hide: true
+    - model_name: interfaceType
+      tf_name: interface_type
+      description: Interface type (fixed to `loopback` by the backend).
+      type: String
+      tf_hide: true
+    - model_name: switchId
+      tf_name: switch_id
+      description: Switch serial number or management IP address owning this
+        interface. Mutually exclusive with resource-level switch_id — set it
+        on each interface entry or at the resource level, not both.
+      type: String
+      optional: true
+      computed: true
+      use_state: true
+      requires_replace: true
+    - model_name: mode
+      tf_name: mode
+      description: Interface mode. Always `managed` for loopback; set by the provider.
+      type: String
+      tf_hide: true
+      ndfc_nested:
+      - configData
+    - model_name: networkOSType
+      tf_name: network_os_type
+      description: 'Network operating system of the switch. Allowed values: nx-os, ios-xe.'
+      type: String
+      mandatory: true
+      requires_replace: true
+      validator: 'OneOf("nx-os", "ios-xe")'
+      ndfc_nested:
+      - configData
+      - networkOS
+      enum_values:
+      - nx-os
+      - ios-xe
+      example: nx-os
+    - model_name: policyType
+      tf_name: policy_type
+      description: 'Loopback policy type. Allowed values for nx-os: loopback, ipfmLoopback.
+        Allowed values for ios-xe: csr1kvLoopback, csrLoopback, iosXeInternalLoopback,
+        iosXeLoopback, iosXeLoopbackShutNoshut, iosXeUnderlayLoopback. Use `userDefined`
+        to select a custom template via template_name and template_config.'
+      type: String
+      mandatory: true
+      validator: 'OneOf("loopback", "ipfmLoopback", "csr1kvLoopback", "csrLoopback", "iosXeInternalLoopback", "iosXeLoopback", "iosXeLoopbackShutNoshut", "iosXeUnderlayLoopback", "userDefined")'
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      enum_values:
+      - loopback
+      - ipfmLoopback
+      - csr1kvLoopback
+      - csrLoopback
+      - iosXeInternalLoopback
+      - iosXeLoopback
+      - iosXeLoopbackShutNoshut
+      - iosXeUnderlayLoopback
+      - userDefined
+      example: loopback
+    - model_name: templateName
+      tf_name: template_name
+      description: Name of the user-defined template. Required when
+        policy_type is `userDefined`; must be null otherwise.
+      type: String
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: templateConfig
+      tf_name: template_config
+      description: Name/value pairs defined by the selected user-defined template.
+        Required when policy_type is `userDefined`; must be null otherwise. Values are
+        strings — ND accepts arbitrary JSON values here, but Terraform narrows them to
+        strings; templates that need non-string values are not supported.
+      type: Map:String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: adminState
+      tf_name: admin_state
+      description: Administrative state. Set false to shut down the interface.
+        Defaults to true on ND.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: true
+    - model_name: description
+      tf_name: description
+      description: Interface description (1-254 characters; ios-xe iosXeLoopback and
+        iosXeInternalLoopback allow at most 200). Valid for all policies except
+        csr1kvLoopback and iosXeLoopbackShutNoshut.
+      type: String
+      optional: true
+      validator: 'LengthBetween(1, 254)'
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: Routing loopback
+    - model_name: extraConfig
+      tf_name: freeform_config
+      description: Additional CLI for the interface (freeform configuration). Not valid
+        for iosXeLoopbackShutNoshut.
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: ip
+      tf_name: ip
+      description: IPv4 address of the loopback. Not valid for csr1kvLoopback and
+        iosXeLoopbackShutNoshut.
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 10.10.10.1
+    - model_name: ipv6
+      tf_name: ipv6
+      description: IPv6 address of the loopback. Valid for loopback and
+        iosXeInternalLoopback policies.
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: vrfInterface
+      tf_name: vrf_interface
+      description: VRF name for the interface (1-32 characters). Valid for loopback,
+        ipfmLoopback, csrLoopback, iosXeLoopback and iosXeInternalLoopback. For
+        ipfmLoopback the provider sends `default` when unset (ND requires it).
+      type: String
+      optional: true
+      computed: true
+      validator: 'LengthBetween(1, 32)'
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: routeMapTag
+      tf_name: route_map_tag
+      description: Route-map tag associated with the interface IP. Valid for the
+        loopback (nx-os) policy only; ND default is 12345.
+      type: Int64
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: 12345
+    - model_name: routingTag
+      tf_name: routing_tag
+      description: Routing tag associated with the interface IP. Valid for the
+        ipfmLoopback policy only; sent to ND as a JSON string.
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: enablePim
+      tf_name: enable_pim
+      description: Enable PIM sparse-mode. Valid for iosXeInternalLoopback only;
+        ND default is false.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: secondaryIp
+      tf_name: secondary_ip
+      description: Secondary IPv4 address. Valid for iosXeUnderlayLoopback only.
+      type: String
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: advertiseLoopback
+      tf_name: advertise_loopback
+      description: Advertise the loopback IP into the underlay. Valid for
+        ipfmLoopback only; ND default is true.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: isServiceReflect
+      tf_name: is_service_reflect
+      description: Use the loopback as a service-reflection source. Valid for
+        ipfmLoopback only; ND default is false.
+      type: Bool
+      ndfc_type: bool
+      optional: true
+      computed: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+    - model_name: secondaryIpList
+      tf_name: secondary_ip_list
+      description: Secondary IPv4 addresses with prefix length. Valid for
+        ipfmLoopback only. Order is preserved by ND.
+      type: List
+      optional: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      attributes:
+      - model_name: ip
+        tf_name: ip
+        type: String
+        description: Secondary IPv4 address.
+        mandatory: true
+      - model_name: prefix
+        tf_name: prefix
+        type: Int64
+        description: Subnet mask length (4-32).
+        mandatory: true
+        validator: 'Between(4, 32)'
