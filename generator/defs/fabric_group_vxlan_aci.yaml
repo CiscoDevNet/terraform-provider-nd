@@ -333,3 +333,277 @@ resource:
       optional: true
       ndfc_nested:
         - management
+
+datasource:
+  name: fabric_group_vxlan_aci
+  generate_tf_resource: true
+  skip_equality: true
+  parent_package: resource_fabric_common
+  parent_model: fabric_common
+  category: manage
+  doc_category: Fabrics
+  description: Datasource of the VXLAN-ACI fabric group for Nexus Dashboard.
+  attributes:
+    - model_name: name
+      tf_name: fabric_name
+      description: The name of the fabric group VXLAN-ACI.
+      type: String
+      mandatory: true
+      validator: 'RegexMatches(regexp.MustCompile(`\S`), "must contain at least one non-whitespace character")'
+      example: tf-fabric-group-vxlan-aci
+
+    - model_name: category
+      tf_name: category
+      description: The category reported by Nexus Dashboard for the fabric group.
+      type: String
+      computed: true
+      tf_hide: true
+
+    - model_name: type
+      tf_name: fabric_type
+      description: The fabric group type reported in its management settings.
+      type: String
+      computed: true
+      tf_hide: true
+      ndfc_nested:
+        - management
+
+    - model_name: l2VniRange
+      tf_name: l2_vni_range
+      description: The overlay network identifier range configured on the fabric group.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: l3VniRange
+      tf_name: l3_vni_range
+      description: The overlay VRF identifier range configured on the fabric group.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: anycastGatewayMac
+      tf_name: anycast_gateway_mac
+      description: >-
+        The shared anycast gateway MAC address configured for the group's VTEPs,
+        in `xxxx.xxxx.xxxx` format.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteOverlayInterConnectType
+      tf_name: multisite_overlay_inter_connect_type
+      description: The multi-site overlay interconnect method configured on the fabric group.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: routeServerCollection
+      tf_name: route_server_collection
+      description: The route servers configured for the multi-site overlay interconnect.
+      type: List
+      computed: true
+      ndfc_nested:
+        - management
+      attributes:
+        - model_name: routeServerIp
+          tf_name: route_server_ip
+          description: The IPv4 or IPv6 address of the route server.
+          type: String
+          computed: true
+
+        - model_name: routeServerAsn
+          tf_name: route_server_asn
+          description: >-
+            The autonomous system number configured for the route server, returned as
+            a string in integer or dotted notation.
+          type: String
+          computed: true
+
+    - model_name: routeServerRedistributeDirectRouteMap
+      tf_name: route_server_redistribute_direct_route_map
+      description: >-
+        Whether the fabric group is configured to create multi-site overlay inter-fabric
+        links automatically on route servers.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: routeServerRoutingTag
+      tf_name: route_server_routing_tag
+      description: >-
+        The routing tag configured for the route-server IP for redistribute-direct
+        eBGP EVPN peering.
+      type: Int64
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: enableMsOverlayIfcBgpDesc
+      tf_name: enable_ms_overlay_ifc_bgp_desc
+      description: >-
+        Whether the fabric group is configured to generate BGP neighbor descriptions
+        for automatically created multi-site overlay inter-fabric links.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: autoMultisiteUnderlayInterConnect
+      tf_name: auto_multisite_underlay_inter_connect
+      description: Whether automatic multi-site underlay interconnect configuration is enabled.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteDelayRestore
+      tf_name: multisite_delay_restore
+      description: >-
+        The configured multi-site underlay and overlay control-plane convergence delay,
+        in seconds.
+      type: Int64
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteInterConnectBgpAuthentication
+      tf_name: multisite_inter_connect_bgp_authentication
+      description: Whether BGP authentication is enabled for the multi-site interconnect.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteInterConnectBgpAuthKeyType
+      tf_name: multisite_inter_connect_bgp_auth_key_type
+      description: The encryption type configured for multi-site interconnect BGP authentication.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteLoopbackId
+      tf_name: multisite_loopback_id
+      description: The multi-site loopback identifier configured for NX fabrics.
+      type: Int64
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: borderGatewayRoutingTag
+      tf_name: border_gateway_routing_tag
+      description: >-
+        The routing tag configured for loopback and DCI interface IP addresses on NX
+        fabrics.
+      type: Int64
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupTag
+      tf_name: security_group_tag
+      description: The security-group mode configured on the fabric group.
+      type: String
+      computed: true
+      ndfc_type: string
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupTagPrefix
+      tf_name: security_group_tag_prefix
+      description: The configured prefix for names of newly created security groups.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupTagMacSegmentation
+      tf_name: security_group_tag_mac_segmentation
+      description: Whether MAC-based segmentation is enabled for security groups.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupTagIdRange
+      tf_name: security_group_tag_id_range
+      description: The security-group tag identifier range configured on the fabric group.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupTagPreprovision
+      tf_name: security_group_tag_preprovision
+      description: >-
+        Whether the fabric group is configured to generate security-group configuration
+        for non-enforced VRFs.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: securityGroupStatus
+      tf_name: security_group_status
+      description: The current security-group status reported by Nexus Dashboard.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteLoopbackIpRange
+      tf_name: multisite_loopback_ip_range
+      description: The IPv4 CIDR range configured for the multi-site loopback.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteUnderlaySubnetRange
+      tf_name: multisite_underlay_subnet_range
+      description: The IPv4 CIDR range configured for point-to-point DCI links.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: multisiteUnderlaySubnetTargetMask
+      tf_name: multisite_underlay_subnet_target_mask
+      description: >-
+        The configured prefix length for subnets allocated from
+        `multisite_underlay_subnet_range`.
+      type: Int64
+      computed: true
+      ndfc_nested:
+        - management
+
+    - model_name: scheduledBackup
+      tf_name: scheduled_backup
+      description: Whether daily configuration backup is enabled.
+      type: Bool
+      computed: true
+      ndfc_type: bool
+      ndfc_nested:
+        - management
+
+    - model_name: scheduledBackupTime
+      tf_name: scheduled_backup_time
+      description: >-
+        The configured time for daily configuration backup, in UTC and 24-hour `HH:MM`
+        format.
+      type: String
+      computed: true
+      ndfc_nested:
+        - management

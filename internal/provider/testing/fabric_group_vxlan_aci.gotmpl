@@ -92,3 +92,12 @@ resource "nd_fabric_group_vxlan_aci" "{{.RscName}}" {
 {{- end}}
 }
 {{end}}
+
+{{define "ND_FABRIC_GROUP_VXLAN_ACI_DS"}}
+data "nd_fabric_group_vxlan_aci" {{printf "%q" .RscName}} {
+  fabric_name = {{printf "%q" .FabricName}}
+  {{- if .DependsOn}}
+  depends_on  = [{{.DependsOn}}]
+  {{- end}}
+}
+{{end}}

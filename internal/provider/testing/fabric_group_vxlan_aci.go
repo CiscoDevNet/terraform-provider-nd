@@ -20,6 +20,13 @@ type FabricGroupVxlanAciTestResource struct {
 	AdditionalAttributes             string // Raw HCL for unsupported-attribute tests.
 }
 
+// FabricGroupVxlanAciDataSourceTestData supplies the datasource lookup and its optional dependency.
+type FabricGroupVxlanAciDataSourceTestData struct {
+	RscName    string
+	FabricName string
+	DependsOn  string
+}
+
 // GenerateFabricGroupVxlanAciObject builds a minimal fabric-group model for
 // acceptance tests. Optional and computed values remain unset so tests can
 // verify API default hydration and import convergence.

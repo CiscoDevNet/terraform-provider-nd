@@ -189,6 +189,12 @@ func GetTFConfigWithSingleResource(tt string, cfg map[string]string, rscs []inte
 				panic(fmt.Sprintf("Failed to execute ND_FABRIC_GROUP_VXLAN_ACI_RSC template: %v", err))
 			}
 
+		case *FabricGroupVxlanAciDataSourceTestData:
+			err = t.ExecuteTemplate(&output, "ND_FABRIC_GROUP_VXLAN_ACI_DS", v)
+			if err != nil {
+				panic(fmt.Sprintf("Failed to execute ND_FABRIC_GROUP_VXLAN_ACI_DS template: %v", err))
+			}
+
 		case *FabricTestResource:
 			args[v.TemplateKey] = v.Model
 			args["RscName"] = rscName

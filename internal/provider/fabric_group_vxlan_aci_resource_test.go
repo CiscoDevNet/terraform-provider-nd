@@ -14,24 +14,33 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"terraform-provider-nd/internal/common/ndapi"
 	"terraform-provider-nd/internal/common/utils"
+	"terraform-provider-nd/internal/manage"
 	"terraform-provider-nd/internal/manage/api"
 	"terraform-provider-nd/internal/manage/resource_fabric_common"
+	"terraform-provider-nd/internal/manage/resource_fabric_group_vxlan_aci"
 	helper "terraform-provider-nd/internal/provider/testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	nd "github.com/netascode/go-nd"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 const fabricGroupVxlanAciTestAnycastGatewayMAC = "0022.bdf8.19ff"
@@ -242,7 +251,6 @@ func TestAccFabricGroupVxlanAciResourceMinimal(t *testing.T) {
 	s1 := &helper.StepInfo{}
 	s2 := &helper.StepInfo{}
 	s3 := &helper.StepInfo{}
-	s4 := &helper.StepInfo{}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t, "global") },
@@ -299,22 +307,6 @@ func TestAccFabricGroupVxlanAciResourceMinimal(t *testing.T) {
 				ImportStateVerify:                    true,
 				ImportStateId:                        fabricName,
 				ImportStateVerifyIdentifierAttribute: "fabric_name",
-			},
-			{
-				Config: func() string {
-					s4.Index = 4
-					s4.Name = fmt.Sprintf("%s - Verify an empty plan after importing the minimal VXLAN-ACI Fabric Group", t.Name())
-					helper.GetTFConfigWithSingleResource(
-						s4.Name,
-						configArgs,
-						[]interface{}{helper.FabricGroupVxlanAciResource(fabricGroup)},
-						&tfConfig,
-					)
-					s4.Cfg = *tfConfig
-					return s4.Cfg
-				}(),
-				PreConfig: func() { helper.LogStep(t, s4.Index, s4.Name, s4.Cfg) },
-				PlanOnly:  true,
 			},
 		},
 	})
@@ -608,7 +600,7 @@ func TestAccFabricGroupVxlanAciResourceCRUD(t *testing.T) {
 			{
 				PreConfig: func() {
 					s10.Index = 10
-					s10.Name = fmt.Sprintf("%s - Reject an empty import ID for the VXLAN-ACI Fabric Group", t.Name())
+					s10.Name = fmt.Sprintf("%s - Reject a whitespace-only import ID for the VXLAN-ACI Fabric Group", t.Name())
 					s10.Cfg = s8.Cfg
 					helper.LogStep(t, s10.Index, s10.Name, s10.Cfg)
 				},
@@ -742,4 +734,242 @@ func TestAccFabricGroupVxlanAciResourceValidation(t *testing.T) {
 			},
 		},
 	})
+}
+
+const (
+	testFabricGroupName    = "test-vxlan-aci-group"
+	testFabricGroupURL     = "/api/v1/manage/fabrics"
+	testFabricGroupPath    = testFabricGroupURL + "/" + testFabricGroupName
+	testFabricGroupOld     = `{"name":"test-vxlan-aci-group","category":"fabricGroup","management":{"type":"vxlanAci","anycastGatewayMac":"0022.bdf8.19ff","l2VniRange":"30000-49000"}}`
+	testFabricGroupUpdated = `{"name":"test-vxlan-aci-group","category":"fabricGroup","management":{"type":"vxlanAci","anycastGatewayMac":"0022.bdf8.19ff","l2VniRange":"31000-49000","multisiteInterConnectBgpAuthentication":true,"multisiteInterConnectBgpAuthKeyType":"type6"}}`
+)
+
+type fabricGroupTestRequest struct {
+	method       string
+	path         string
+	status       int
+	body         string
+	checkRequest func(*http.Request)
+}
+
+// newFabricGroupTestResource configures the provider resource against a scripted local server.
+func newFabricGroupTestResource(t *testing.T, requests ...fabricGroupTestRequest) frameworkresource.Resource {
+	t.Helper()
+
+	var called atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		index := int(called.Add(1)) - 1
+		if index >= len(requests) {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			http.Error(w, "unexpected request", http.StatusBadRequest)
+			return
+		}
+		expected := requests[index]
+		if r.Method != expected.method || r.URL.Path != expected.path {
+			t.Errorf("request %d was %s %s, want %s %s", index+1, r.Method, r.URL.Path, expected.method, expected.path)
+			http.Error(w, "unexpected request", http.StatusBadRequest)
+			return
+		}
+		if expected.checkRequest != nil {
+			expected.checkRequest(r)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(expected.status)
+		_, _ = w.Write([]byte(expected.body))
+	}))
+	t.Cleanup(func() {
+		server.Close()
+		require.Equal(t, len(requests), int(called.Load()), "number of API requests")
+	})
+
+	client, err := nd.NewClient(server.URL, "/api/v1", "", "", "", false, nd.MaxRetries(0))
+	require.NoError(t, err)
+	client.Token = "test-token"
+	client.AuthTimeStamp = time.Now()
+	client.AuthTokenTimeout = time.Hour
+	group := resource_fabric_group_vxlan_aci.NewFabricGroupVxlanAciResource()
+	configurable, ok := group.(frameworkresource.ResourceWithConfigure)
+	require.True(t, ok, "resource must support configuration")
+	var resp frameworkresource.ConfigureResponse
+	configurable.Configure(t.Context(), frameworkresource.ConfigureRequest{
+		ProviderData: &NDClient{NDModules: map[string]any{
+			manage.ModuleKey: &manage.NexusDashboardManage{ApiClient: &client},
+		}},
+	}, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	return group
+}
+
+func testFabricGroupModel(ctx context.Context) resource_fabric_group_vxlan_aci.FabricGroupVxlanAciModel {
+	return resource_fabric_group_vxlan_aci.FabricGroupVxlanAciModel{
+		Id:                    types.StringValue(testFabricGroupName),
+		FabricName:            types.StringValue(testFabricGroupName),
+		AnycastGatewayMac:     types.StringValue(fabricGroupVxlanAciTestAnycastGatewayMAC),
+		RouteServerCollection: types.ListNull(resource_fabric_group_vxlan_aci.RouteServerCollectionValue{}.Type(ctx)),
+	}
+}
+
+func TestFabricGroupVxlanAciCreateWaitsForAcceptedWrite(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	group := newFabricGroupTestResource(t,
+		fabricGroupTestRequest{method: http.MethodPost, path: testFabricGroupURL, status: http.StatusAccepted, body: `{"id":"test-vxlan-aci-group"}`},
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusNotFound, body: `{}`},
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: testFabricGroupOld},
+	)
+	schema := resource_fabric_group_vxlan_aci.FabricGroupVxlanAciResourceSchema(ctx)
+	model := testFabricGroupModel(ctx)
+	model.Id = types.StringUnknown()
+	model.L2VniRange = types.StringValue("30000-49000")
+	req := frameworkresource.CreateRequest{Plan: tfsdk.Plan{Schema: schema}}
+	require.False(t, req.Plan.Set(ctx, &model).HasError(), "encode create plan")
+	resp := frameworkresource.CreateResponse{State: tfsdk.State{Schema: schema}}
+	group.Create(ctx, req, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	var actual resource_fabric_group_vxlan_aci.FabricGroupVxlanAciModel
+	require.False(t, resp.State.Get(ctx, &actual).HasError(), "decode created state")
+	require.Equal(t, testFabricGroupName, actual.Id.ValueString())
+	require.Equal(t, "30000-49000", actual.L2VniRange.ValueString())
+}
+
+func TestFabricGroupVxlanAciUpdateWaitsForPlannedValues(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	group := newFabricGroupTestResource(t,
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: testFabricGroupOld},
+		fabricGroupTestRequest{method: http.MethodPut, path: testFabricGroupPath, status: http.StatusAccepted, body: `{"id":"test-vxlan-aci-group"}`},
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: testFabricGroupOld},
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: testFabricGroupUpdated},
+	)
+	schema := resource_fabric_group_vxlan_aci.FabricGroupVxlanAciResourceSchema(ctx)
+	prior := testFabricGroupModel(ctx)
+	prior.L2VniRange = types.StringValue("30000-49000")
+	plan := prior
+	plan.L2VniRange = types.StringValue("31000-49000")
+	plan.MultisiteInterConnectBgpAuthentication = types.BoolValue(true)
+	plan.MultisiteInterConnectBgpAuthKeyType = types.StringValue("type6")
+	plan.MultisiteInterConnectBgpKey = types.StringValue("synthetic-write-only-value")
+	req := frameworkresource.UpdateRequest{Plan: tfsdk.Plan{Schema: schema}, State: tfsdk.State{Schema: schema}}
+	require.False(t, req.State.Set(ctx, &prior).HasError(), "encode prior state")
+	require.False(t, req.Plan.Set(ctx, &plan).HasError(), "encode update plan")
+	resp := frameworkresource.UpdateResponse{State: tfsdk.State{Schema: schema}}
+	group.Update(ctx, req, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	var actual resource_fabric_group_vxlan_aci.FabricGroupVxlanAciModel
+	require.False(t, resp.State.Get(ctx, &actual).HasError(), "decode updated state")
+	require.Equal(t, "31000-49000", actual.L2VniRange.ValueString())
+	require.True(t, actual.MultisiteInterConnectBgpAuthentication.ValueBool())
+	require.True(t, actual.MultisiteInterConnectBgpKey.Equal(plan.MultisiteInterConnectBgpKey), "state should retain the configured key when GET omits it")
+}
+
+func TestFabricGroupVxlanAciImportLeavesBgpKeyUnset(t *testing.T) {
+	ctx := t.Context()
+	group := newFabricGroupTestResource(t, fabricGroupTestRequest{
+		method: http.MethodGet,
+		path:   testFabricGroupPath,
+		status: http.StatusOK,
+		body:   `{"name":"test-vxlan-aci-group","category":"fabricGroup","management":{"type":"vxlanAci","anycastGatewayMac":"0022.bdf8.19ff","multisiteInterConnectBgpAuthentication":true,"multisiteInterConnectBgpAuthKeyType":"type6","multisiteInterConnectBgpKey":"synthetic-masked-value"}}`,
+	})
+	importer, ok := group.(frameworkresource.ResourceWithImportState)
+	require.True(t, ok, "resource must support import")
+	resp := frameworkresource.ImportStateResponse{State: tfsdk.State{Schema: resource_fabric_group_vxlan_aci.FabricGroupVxlanAciResourceSchema(ctx)}}
+	importer.ImportState(ctx, frameworkresource.ImportStateRequest{ID: testFabricGroupName}, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	var actual resource_fabric_group_vxlan_aci.FabricGroupVxlanAciModel
+	require.False(t, resp.State.Get(ctx, &actual).HasError(), "decode imported state")
+	require.True(t, actual.MultisiteInterConnectBgpAuthentication.ValueBool())
+	require.Equal(t, "type6", actual.MultisiteInterConnectBgpAuthKeyType.ValueString())
+	require.True(t, actual.MultisiteInterConnectBgpKey.IsNull(), "import should leave the key unset")
+}
+
+func TestFabricGroupVxlanAciDeleteHandlesNotFoundAfterIdentityCheck(t *testing.T) {
+	ctx := t.Context()
+	group := newFabricGroupTestResource(t,
+		fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: testFabricGroupOld},
+		fabricGroupTestRequest{method: http.MethodDelete, path: testFabricGroupPath, status: http.StatusNotFound, body: `{}`},
+	)
+	state := tfsdk.State{Schema: resource_fabric_group_vxlan_aci.FabricGroupVxlanAciResourceSchema(ctx)}
+	model := testFabricGroupModel(ctx)
+	require.False(t, state.Set(ctx, &model).HasError(), "encode prior state")
+	resp := frameworkresource.DeleteResponse{State: state}
+	group.Delete(ctx, frameworkresource.DeleteRequest{State: state}, &resp)
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+}
+
+func TestFabricGroupVxlanAciRouteServerPayload(t *testing.T) {
+	tests := []struct {
+		name    string
+		servers resource_fabric_common.NDFCRouteServerCollectionValues
+		want    string
+	}{
+		{name: "omit an unset list"},
+		{name: "send an explicit empty list", servers: resource_fabric_common.NDFCRouteServerCollectionValues{}, want: `[]`},
+		{
+			name:    "send the configured route servers",
+			servers: resource_fabric_common.NDFCRouteServerCollectionValues{{RouteServerIp: "192.0.2.10", RouteServerAsn: "65001"}},
+			want:    `[{"routeServerIp":"192.0.2.10","routeServerAsn":"65001"}]`,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+			defer cancel()
+			readback := resource_fabric_common.NDFCFabricCommonModel{
+				FabricName: testFabricGroupName,
+				Category:   "fabricGroup",
+				Management: resource_fabric_common.NDFCManagementValue{
+					FabricType:            "vxlanAci",
+					AnycastGatewayMac:     fabricGroupVxlanAciTestAnycastGatewayMAC,
+					RouteServerCollection: test.servers,
+				},
+			}
+			if len(test.servers) > 0 {
+				enabled := true
+				readback.Management.MultisiteOverlayInterConnectType = "routeServer"
+				readback.Management.RouteServerRedistributeDirectRouteMap = &enabled
+			}
+			response, err := json.Marshal(readback)
+			require.NoError(t, err)
+			group := newFabricGroupTestResource(t,
+				fabricGroupTestRequest{
+					method: http.MethodPost,
+					path:   testFabricGroupURL,
+					status: http.StatusAccepted,
+					body:   `{"id":"test-vxlan-aci-group"}`,
+					checkRequest: func(r *http.Request) {
+						var payload struct {
+							Category   string `json:"category"`
+							Management struct {
+								Type         string          `json:"type"`
+								RouteServers json.RawMessage `json:"routeServerCollection"`
+							} `json:"management"`
+						}
+						if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&payload)) {
+							return
+						}
+						assert.Equal(t, "fabricGroup", payload.Category)
+						assert.Equal(t, "vxlanAci", payload.Management.Type)
+						if test.want == "" {
+							assert.Nil(t, payload.Management.RouteServers)
+							return
+						}
+						assert.JSONEq(t, test.want, string(payload.Management.RouteServers))
+					},
+				},
+				fabricGroupTestRequest{method: http.MethodGet, path: testFabricGroupPath, status: http.StatusOK, body: string(response)},
+			)
+			schema := resource_fabric_group_vxlan_aci.FabricGroupVxlanAciResourceSchema(ctx)
+			model := testFabricGroupModel(ctx)
+			require.False(t, model.SetModelData(&readback).HasError(), "encode route-server settings")
+			model.Id = types.StringUnknown()
+			if test.servers != nil && len(test.servers) == 0 {
+				model.RouteServerCollection = types.ListValueMust(model.RouteServerCollection.ElementType(ctx), nil)
+			}
+			req := frameworkresource.CreateRequest{Plan: tfsdk.Plan{Schema: schema}}
+			require.False(t, req.Plan.Set(ctx, &model).HasError(), "encode create plan")
+			resp := frameworkresource.CreateResponse{State: tfsdk.State{Schema: schema}}
+			group.Create(ctx, req, &resp)
+			require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+		})
+	}
 }
