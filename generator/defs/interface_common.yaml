@@ -968,6 +968,27 @@ resource:
       - policy
       example: false
 
+    - model_name: ports
+      tf_name: member_interfaces
+      description: Complete list of member interfaces of the port-channel, one entry
+        per port (for example `["eth1/29", "eth1/30"]`). Members that are present on
+        ND but not in this list are removed; use `[]` for a port-channel with no
+        members. Required for every policy_type except `monitorPo` and
+        `userDefined`.
+      type: List:String
+      optional: true
+      # Not computed: the configuration is the source of truth, so members that were
+      # added outside Terraform show up as drift in the plan.
+      # An empty list is a value (remove all members), not "unset": send
+      # "ports": [] and report an empty set instead of null.
+      include_empty: true
+      omitzero: true
+      ndfc_nested:
+      - configData
+      - networkOS
+      - policy
+      example: '["eth1/29"]'
+
     # --- Array-of-object attributes ---
 
     - model_name: associationList

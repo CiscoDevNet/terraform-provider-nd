@@ -1,0 +1,141 @@
+{{define "ND_INTERFACE_PORT_CHANNEL_RSC"}}
+resource "nd_interface_port_channel" "{{.RscName}}" {
+{{with .InterfacePortChannel}}
+    fabric_name = "{{.FabricName}}"
+    switch_id   = "{{.SwitchId}}"
+    deploy      = {{.Deploy}}
+    {{- if .Interfaces}}
+    interfaces = {
+        {{- range $ifName, $entry := .Interfaces}}
+        "{{$ifName}}" = {
+            {{- with $entry.ConfigData}}
+            {{- if .Mode}}
+            mode = "{{.Mode}}"
+            {{- end}}
+            {{- with .NetworkOS}}
+            {{- if .NetworkOsType}}
+            network_os_type = "{{.NetworkOsType}}"
+            {{- end}}
+            {{- with .Policy}}
+            {{- if .PolicyType}}
+            policy_type = "{{.PolicyType}}"
+            {{- end}}
+            {{- if .TemplateName}}
+            template_name = "{{.TemplateName}}"
+            {{- end}}
+            {{- if .MemberInterfaces}}
+            member_interfaces = {{quote_list .MemberInterfaces}}
+            {{- end}}
+            {{- if .AdminState}}
+            admin_state = {{deref_bool .AdminState}}
+            {{- end}}
+            {{- if .Description}}
+            description = "{{.Description}}"
+            {{- end}}
+            {{- if .Mtu}}
+            mtu = "{{.Mtu}}"
+            {{- end}}
+            {{- if .FreeformConfig}}
+            freeform_config = "{{.FreeformConfig}}"
+            {{- end}}
+            {{- if .Speed}}
+            speed = "{{.Speed}}"
+            {{- end}}
+            {{- if .DuplexMode}}
+            duplex_mode = "{{.DuplexMode}}"
+            {{- end}}
+            {{- if .AccessVlan}}
+            access_vlan = {{deref_int64 .AccessVlan}}
+            {{- end}}
+            {{- if .AllowedVlans}}
+            allowed_vlans = "{{.AllowedVlans}}"
+            {{- end}}
+            {{- if .NativeVlan}}
+            native_vlan = {{deref_int64 .NativeVlan}}
+            {{- end}}
+            {{- if .BpduFilter}}
+            bpdu_filter = "{{.BpduFilter}}"
+            {{- end}}
+            {{- if .BpduGuard}}
+            bpdu_guard = "{{.BpduGuard}}"
+            {{- end}}
+            {{- if .Cdp}}
+            cdp = {{deref_bool .Cdp}}
+            {{- end}}
+            {{- if .PortTypeEdgeTrunk}}
+            port_type_edge_trunk = {{deref_bool .PortTypeEdgeTrunk}}
+            {{- end}}
+            {{- if .PortChannelMode}}
+            port_channel_mode = "{{.PortChannelMode}}"
+            {{- end}}
+            {{- if .CopyDescription}}
+            copy_description = {{deref_bool .CopyDescription}}
+            {{- end}}
+            {{- if .LacpSuspend}}
+            lacp_suspend = {{deref_bool .LacpSuspend}}
+            {{- end}}
+            {{- if .LacpPortPriority}}
+            lacp_port_priority = {{deref_int64 .LacpPortPriority}}
+            {{- end}}
+            {{- if .LacpRate}}
+            lacp_rate = "{{.LacpRate}}"
+            {{- end}}
+            {{- if .LinkType}}
+            link_type = "{{.LinkType}}"
+            {{- end}}
+            {{- if .NegotiateAuto}}
+            negotiate_auto = {{deref_bool .NegotiateAuto}}
+            {{- end}}
+            {{- if .Monitor}}
+            monitor = {{deref_bool .Monitor}}
+            {{- end}}
+            {{- if .Netflow}}
+            netflow = {{deref_bool .Netflow}}
+            {{- end}}
+            {{- if .NetflowMonitor}}
+            netflow_monitor = "{{.NetflowMonitor}}"
+            {{- end}}
+            {{- if .Qos}}
+            qos = {{deref_bool .Qos}}
+            {{- end}}
+            {{- if .QosPolicy}}
+            qos_policy = "{{.QosPolicy}}"
+            {{- end}}
+            {{- if .Ip}}
+            ip = "{{.Ip}}"
+            {{- end}}
+            {{- if .Prefix}}
+            prefix = "{{.Prefix}}"
+            {{- end}}
+            {{- if .RoutingTag}}
+            routing_tag = "{{.RoutingTag}}"
+            {{- end}}
+            {{- if .VrfInterface}}
+            vrf_interface = "{{.VrfInterface}}"
+            {{- end}}
+            {{- if .PvlanMode}}
+            pvlan_mode = "{{.PvlanMode}}"
+            {{- end}}
+            {{- if .PvlanAllowedVlans}}
+            pvlan_allowed_vlans = "{{.PvlanAllowedVlans}}"
+            {{- end}}
+            {{- if .PvlanNativeVlan}}
+            pvlan_native_vlan = {{deref_int64 .PvlanNativeVlan}}
+            {{- end}}
+            {{- if .AssociationList}}
+            association_list = [
+                {{- range .AssociationList}}
+                { p_vlan = {{deref_int64 .PVlan}}, s_vlan = {{deref_int64 .SVlan}} },
+                {{- end}}
+            ]
+            {{- end}}
+            {{- end}}{{/* .Policy */}}
+            {{- end}}{{/* .NetworkOS */}}
+            {{- end}}{{/* .ConfigData */}}
+        }
+        {{- end}}{{/* range */}}
+    }
+    {{- end}}
+{{end}}
+}
+{{end}}

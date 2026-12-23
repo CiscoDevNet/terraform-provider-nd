@@ -346,6 +346,28 @@ func resolveSwitchIDs(ctx context.Context, dg *diag.Diagnostics, data *NDFCInter
 
 // ---- default implementations ---------------------------------------------
 
+// reconcileAfterFailedCreate aligns the model with what actually exists on ND
+// after a failed create, so the caller never persists state for interfaces
+// that were not created (destroy would otherwise DELETE a non-existent
+// interface and fail with "Invalid Interface").
+//
+//   - Some interfaces exist: the read-back replaces the model's entries with
+//     only those, so a retry does not duplicate them.
+//   - None exist (ND confirmed): the model's interfaces are cleared. The
+//     resource's Create treats an empty model as "write no state".
+//   - The read-back itself failed: the model is left unchanged, because we
+//     cannot tell what exists and must not orphan interfaces that do.
+func reconcileAfterFailedCreate(ctx context.Context, client *nd.Client, model InterfaceModel) {
+	var readDg diag.Diagnostics
+	found := RscGetInterfaces(ctx, client, &readDg, model)
+	if found || readDg.HasError() {
+		return
+	}
+	cleared := model.GetModelData()
+	cleared.Interfaces = make(map[string]NDFCInterfacesValue)
+	model.SetModelData(cleared)
+}
+
 // createDefault groups entries by switchId and POSTs one create payload per
 // switch. Deploy=true triggers a follow-up deploy call for the full set.
 func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, model InterfaceModel) {
@@ -382,6 +404,7 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		if err != nil {
 			dg.AddError("Error Creating Interfaces",
 				fmt.Sprintf("marshal failed for switch %q policy %q: %v", key.switchId, key.policyType, err))
+			reconcileAfterFailedCreate(ctx, client, model)
 			return
 		}
 		ifAPI := api.NewInterfaceAPI(client, fabricName)
@@ -398,6 +421,9 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 		if err != nil {
 			dg.AddError("Error Creating Interfaces",
 				fmt.Sprintf("create failed on switch %q policy %q: %v: %s", key.switchId, key.policyType, err, res.String()))
+			// An earlier group may already have been created, and ND may have
+			// accepted part of this one, so reconcile against ND before returning.
+			reconcileAfterFailedCreate(ctx, client, model)
 			return
 		}
 		// Parse HTTP 207 GenericBulkResponse and raise per-entry errors.
@@ -416,8 +442,7 @@ func createDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics,
 	// On partial failure, read back successfully-created entries into state
 	// so a retry does not duplicate them. Return without deploying.
 	if dg.HasError() {
-		var readDg diag.Diagnostics
-		RscGetInterfaces(ctx, client, &readDg, model) // best-effort; ignore read errors
+		reconcileAfterFailedCreate(ctx, client, model)
 		return
 	}
 
@@ -535,6 +560,20 @@ func readDefault(ctx context.Context, client *nd.Client, dg *diag.Diagnostics, m
 	}
 	if !foundAny {
 		return false
+	}
+	// member_interfaces tells "not set" (nil) from "empty" (non-nil, []) and ND may omit an empty
+	// ports list. Where the model had an empty list, keep the read-back an empty list so the state
+	// stays an empty set; where it was nil (not set, for example monitorPo) it stays nil (null).
+	for name, out := range fresh {
+		prev, ok := inData.Interfaces[name]
+		if !ok {
+			continue
+		}
+		if prev.ConfigData.NetworkOS.Policy.MemberInterfaces != nil &&
+			len(out.ConfigData.NetworkOS.Policy.MemberInterfaces) == 0 {
+			out.ConfigData.NetworkOS.Policy.MemberInterfaces = []string{}
+			fresh[name] = out
+		}
 	}
 	inData.Interfaces = fresh
 	if pu, ok := model.(InterfacePostUnmarshal); ok {
