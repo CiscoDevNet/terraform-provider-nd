@@ -29,4 +29,5 @@ files:
   - interface_loopback.yaml
   - switch_config.yaml
   - policy.yaml
+  - fabric_group_vxlan_aci.yaml
   #- sample.yaml
